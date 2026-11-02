@@ -1,13 +1,11 @@
 "use client";
-import { Check, Copy, Download } from '@tirbeo/design-tokens';
+import { Download } from '@tirbeo/design-tokens';
 
-import { useState } from "react";
-import { cn, PILL_BASE, PILL_FILL, Sheet } from "@/components/ig-ui";
+import { Sheet } from "@/components/ig-ui";
 import { downloadCodesPdf } from "@/lib/backup-codes";
 import type { RevealedCodes } from "@/lib/two-factor";
 import { useToast } from "@/lib/use-toast";
-import { haptic } from "@/lib/haptics";
-import { trackError, trackEvent } from "@/lib/telemetry";
+import { trackEvent } from "@/lib/telemetry";
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -29,25 +27,7 @@ export function BackupCodesSheet({
   stamp: string;
   onDone: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
   const toast = useToast();
-
-  function copyAll() {
-    navigator.clipboard
-      .writeText(set.codes.join("\n"))
-      .then(() => {
-        setCopied(true);
-        haptic("success");
-        // Counts only — the codes themselves never belong in telemetry.
-        trackEvent("settings.backup_codes_copied", { metadata: { count: set.codes.length } });
-        toast.success("Codes copied");
-        window.setTimeout(() => setCopied(false), 1800);
-      })
-      .catch((err) => {
-        trackError("backup-codes.copy", err);
-        toast.error("Couldn't reach the clipboard");
-      });
-  }
 
   function download() {
     downloadCodesPdf(set, stamp);
@@ -61,22 +41,13 @@ export function BackupCodesSheet({
       description="Save these now. Once you close this, they can't be shown again."
       onClose={onDone}
       footer={
-        <div className="flex flex-col gap-2.5 sm:flex-row-reverse sm:gap-3">
-          <button
-            type="button"
-            onClick={download}
-            className={cn(PILL_BASE, PILL_FILL.primary)}
-          >
+        <div className="sheet-actions">
+          <button type="button" onClick={onDone} className="sheet-pill sheet-pill-cancel">
+            Done
+          </button>
+          <button type="button" onClick={download} className="sheet-pill sheet-pill-confirm">
             <Download className="size-[18px]" />
             Download PDF
-          </button>
-          <button
-            type="button"
-            onClick={copyAll}
-            className={cn(PILL_BASE, PILL_FILL.outline)}
-          >
-            {copied ? <Check className="size-[18px]" /> : <Copy className="size-[18px]" />}
-            {copied ? "Copied" : "Copy all"}
           </button>
         </div>
       }

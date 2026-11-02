@@ -906,14 +906,9 @@ export function Sheet({
               </div>
             ) : null}
 
-            {/* Footer bar: inset from the sheet edges with its own top hairline,
-                so the actions read as a deliberate bar rather than buttons glued
-                to the panel's bottom corner. */}
-            {footer ? (
-              <div className="relative shrink-0 border-t border-divider bg-card px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-4 sm:px-5">
-                {footer}
-              </div>
-            ) : null}
+            {/* Native-alert footer: no padding of its own — the segments bleed
+                to the sheet edges and supply their own dividers. */}
+            {footer ? <div className="relative shrink-0">{footer}</div> : null}
           </div>
         </div>
       </div>
@@ -998,27 +993,27 @@ export function SheetActions({
   loading?: boolean;
 }) {
   const deferredClose = useContext(SheetDeferredClose);
-  /* The native-alert footer: full-bleed segments on hairline dividers. The
-     decision goes first — filled accent (red when it takes something away) —
-     with the quiet way out below/beside it. */
+  /* Two equal pills: the quiet way out (Cancel) on the left, the decision
+     (Save, red when it takes something away) on the right — stacked full-width
+     on a phone with the action under the thumb. */
   return (
     <div className="sheet-actions">
+      <button
+        type="button"
+        onClick={() => (deferredClose ? deferredClose() : onCancel())}
+        className="sheet-pill sheet-pill-cancel"
+      >
+        {cancelLabel}
+      </button>
       <button
         type="button"
         onClick={onConfirm}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
-        className={cn("sheet-action", confirmVariant === "danger" ? "sheet-action-danger" : "sheet-action-confirm")}
+        className={cn("sheet-pill", confirmVariant === "danger" ? "sheet-pill-danger" : "sheet-pill-confirm")}
       >
         {loading ? <Spinner size={16} /> : null}
         {confirmLabel}
-      </button>
-      <button
-        type="button"
-        onClick={() => (deferredClose ? deferredClose() : onCancel())}
-        className="sheet-action sheet-action-cancel"
-      >
-        {cancelLabel}
       </button>
     </div>
   );

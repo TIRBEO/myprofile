@@ -633,6 +633,8 @@ input[type="number"]::-webkit-outer-spin-button {
    makes leftover `px-*`/`text-*`/`h-*` on a `btn` element dead code; strip
    them at the call site rather than "fixing" them here.
    ───────────────────────────────────────────────────────────────── */
+/* One scale for every button in the app: the same 14px rounded rectangle,
+   everywhere, all the time. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -641,7 +643,7 @@ input[type="number"]::-webkit-outer-spin-button {
   min-height: 42px;
   padding: 0 18px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 14px;
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -661,90 +663,94 @@ input[type="number"]::-webkit-outer-spin-button {
   cursor: not-allowed;
 }
 
-/* The sheet footer is a native alert: full-bleed segments separated by
-   hairlines, text buttons carrying no background. The decision reads first —
-   bold accent (or red when it takes something away) — and Cancel follows in
-   muted ink. On phones the segments stack; from `sm` up they split the width
-   side by side like an iOS alert, divider down the middle. */
+/* The sheet footer is a deliberate bar, not an OS alert: inset from the panel's
+   edges under its own top hairline, holding two equal pills — the quiet way out
+   (Cancel) on the left and the decision (Save, red when it takes something away)
+   on the right. Stacked full-width on a phone with the action under the thumb;
+   side by side from `sm` up. */
 .sheet-actions {
   display: flex;
   flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.sheet-action {
-  appearance: none;
-  background: transparent;
-  border: 0;
+  gap: 10px;
   border-top: 1px solid var(--divider);
-  min-height: 52px;
-  padding: 0 16px;
-  font: inherit;
-  font-size: 17px;
+  background: var(--card);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet-pill {
+  appearance: none;
+  border: 0;
   cursor: pointer;
-  transition: background-color 140ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
-.sheet-action:hover:not(:disabled) {
-  background: var(--hover);
+.sheet-pill:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
-.sheet-action:active:not(:disabled) {
-  background: var(--field-focus);
-}
-
-.sheet-action:focus-visible {
+.sheet-pill:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
-.sheet-action:disabled {
+.sheet-pill:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
-/* The decision is an inverted segment — a full-bleed plate of colour with
-   white ink, so it reads BIG beside the quiet Cancel. Accent when it builds
-   or changes, red when it takes something away. */
-.sheet-action-confirm {
-  color: var(--accent-fg);
-  font-weight: 700;
-  background: var(--accent-solid);
+/* Cancel — a quiet fill, legible ink, one step back from the accent. */
+.sheet-pill-cancel {
+  background: var(--fill);
+  color: var(--fg);
 }
 
-.sheet-action-confirm:hover:not(:disabled) {
+.sheet-pill-cancel:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+/* Save / the decision — the filled plate. Accent when it builds or changes,
+   red when it takes something away. */
+.sheet-pill-confirm {
+  background: var(--accent-solid);
+  color: var(--accent-fg);
+  font-weight: 700;
+}
+
+.sheet-pill-confirm:hover:not(:disabled) {
   background: var(--accent-solid-hover);
 }
 
-.sheet-action-danger {
+.sheet-pill-danger {
+  background: var(--danger-solid, #d93025);
   color: #fff;
   font-weight: 700;
-  background: var(--danger-solid, #d93025);
 }
 
-.sheet-action-danger:hover:not(:disabled) {
+.sheet-pill-danger:hover:not(:disabled) {
   filter: brightness(1.08);
-}
-
-.sheet-action-cancel {
-  color: var(--muted);
 }
 
 @media (min-width: 640px) {
   .sheet-actions {
     flex-direction: row;
+    padding: 16px 20px;
   }
 
-  .sheet-action {
+  .sheet-pill {
+    width: auto;
     flex: 1;
-    min-height: 48px;
-  }
-
-  /* Side-by-side halves: the vertical divider between them replaces the top
-     hairline of the second segment. */
-  .sheet-action + .sheet-action {
-    border-top: 0;
-    border-left: 1px solid var(--divider);
   }
 }
 
@@ -833,13 +839,7 @@ input[type="number"]::-webkit-outer-spin-button {
   width: 100%;
 }
 
-/* The sheet's footer pair — Cancel beside Save. Unlayered like `.btn` itself, so
-   the pill shape actually wins (a Tailwind `rounded-full` utility loses to the
-   unlayered `.btn` radius), and both share one height so they read as a set. */
-.sheet-pill {
-  flex: 1;
-  border-radius: 999px;
-}
+/* The sheet's footer pair — Cancel beside Save. */
 
 /* A link is not a pill — the text action beside a field's label. It shares
    only the button behaviour (press, disabled, focus), never the plate. */
