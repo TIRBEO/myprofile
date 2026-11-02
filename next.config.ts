@@ -2,6 +2,8 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The floating "N" bubble is a dev-only affordance; keep the viewport clean.
+  devIndicators: false,
   // Native/binary and runtime-resolved packages must stay out of the bundle
   // and be shipped as real node_modules directories (Vercel tracer handles
   // these with the webpack build; Turbopack's hashed externals do not).
