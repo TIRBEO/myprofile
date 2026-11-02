@@ -130,12 +130,6 @@ export const PILL_FILL = {
     disabled pill that is a Link, not a button. */
 export const PILL_DISABLED = "pointer-events-none";
 
-/** The sheet's two footer buttons: equal-width pills that sit side by side
-    (stacking full-width on a phone), Cancel left and the action right, sized up
-    to `btn-lg` so they read as the deliberate final step rather than cramped
-    chips. They share one height so they look like a pair. */
-const SHEET_PILL = "btn btn-lg sheet-pill";
-
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   sm: "btn-sm",
   md: "",
@@ -809,7 +803,11 @@ export function Sheet({
       <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={title}>
         <div
           className={cn(
-            "absolute inset-0 bg-scrim backdrop-blur-[6px]",
+            // A full-viewport `backdrop-blur` re-composites everything scrolling
+            // behind the dialog on every frame — the main cause of lag while a
+            // sheet is open. The scrim is already ~62% black, so it dims without
+            // needing to blur; drop the filter and keep the read.
+            "absolute inset-0 bg-scrim",
             drag !== null
               ? ""
               : closing
@@ -1000,31 +998,27 @@ export function SheetActions({
   loading?: boolean;
 }) {
   const deferredClose = useContext(SheetDeferredClose);
-  /* Two equal pills: the quiet way out on the left, the decision on the right —
-     the same side-by-side footer every other sheet in the fleet uses. Accent
-     when it builds or changes, red when it takes something away. */
+  /* The native-alert footer: full-bleed segments on hairline dividers. The
+     decision goes first — filled accent (red when it takes something away) —
+     with the quiet way out below/beside it. */
   return (
-    <div className="flex flex-col gap-2.5 sm:flex-row">
-      <button
-        type="button"
-        onClick={() => (deferredClose ? deferredClose() : onCancel())}
-        className={cn(SHEET_PILL, PILL_FILL.outline)}
-      >
-        {cancelLabel}
-      </button>
+    <div className="sheet-actions">
       <button
         type="button"
         onClick={onConfirm}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
-        className={cn(
-          SHEET_PILL,
-          confirmVariant === "danger" ? PILL_FILL.danger : PILL_FILL.primary,
-          (disabled || loading) && PILL_DISABLED,
-        )}
+        className={cn("sheet-action", confirmVariant === "danger" ? "sheet-action-danger" : "sheet-action-confirm")}
       >
         {loading ? <Spinner size={16} /> : null}
         {confirmLabel}
+      </button>
+      <button
+        type="button"
+        onClick={() => (deferredClose ? deferredClose() : onCancel())}
+        className="sheet-action sheet-action-cancel"
+      >
+        {cancelLabel}
       </button>
     </div>
   );

@@ -614,8 +614,10 @@ function LegalModal({kind, onClose}: {kind: LegalKind; onClose: () => void}) {
       aria-modal="true"
       aria-label={doc.title}
     >
-      {/* Scrim — canvas, dimmed */}
-      <div className="absolute inset-0 bg-scrim backdrop-blur-[2px]" />
+      {/* Scrim — canvas, dimmed. No full-viewport backdrop-blur: it re-composites
+          everything behind the dialog each frame and is a known lag source while
+          the modal is open; the scrim is opaque enough on its own. */}
+      <div className="absolute inset-0 bg-scrim" />
 
       {/* Panel — glass plate on a hairline */}
       <div
