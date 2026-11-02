@@ -63,18 +63,21 @@ export function GlyphTile({
   children: ReactNode;
   className?: string;
 }) {
+  // Bare glyph, no tile — the macOS System Settings look. `tint` is accepted for
+  // call-site compatibility but no longer paints a background; it only tints the
+  // glyph itself when set. Icons read as loose marks, sized up from the old tiles.
+  void tint;
   return (
     <span
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center",
-        size === "sm" && "size-[26px] rounded-[7px] [&_svg]:size-[15px]",
-        size === "md" && "size-[29px] rounded-[7px] [&_svg]:size-[17px]",
-        size === "lg" && "size-10 rounded-[10px] [&_svg]:size-5",
-        tint ? "text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.16)]" : "bg-fill text-text-4",
+        size === "sm" && "[&_svg]:size-[19px]",
+        size === "md" && "[&_svg]:size-[21px]",
+        size === "lg" && "[&_svg]:size-[26px]",
+        "text-text-3",
         className,
       )}
-      style={tint ? { backgroundColor: tint } : undefined}
     >
       {children}
     </span>

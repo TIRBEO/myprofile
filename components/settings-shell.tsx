@@ -30,12 +30,9 @@ import { haptic } from "@/lib/haptics";
 export const ROW =
  "flex min-h-[52px] w-full items-center gap-4 px-4 py-[13px] text-left outline-none transition-colors sm:px-5 sm:py-[15px]";
 export const LIVE = "hover:bg-hover active:bg-field-focus";
-/** The HIG row anatomy: the glyph sits in a 29px rounded square, so a list
-    reads as a column of destinations rather than a column of loose marks.
-    `tint` gives it a system colour with a white glyph, the way Settings does;
-    without one it stays `systemFill`, and the glyph's own colour is chosen
-    per row (muted, accent, danger) by the row primitives below. */
-export const CHIP = "flex size-[29px] shrink-0 items-center justify-center rounded-[7px] bg-fill text-text-4 [&_svg]:size-[17px]";
+/** The HIG row anatomy: a bare glyph, no tile — matching the sidebar and macOS
+    System Settings. Sized up so a list reads as a column of clear destinations. */
+export const CHIP = "flex shrink-0 items-center justify-center text-text-3 [&_svg]:size-[21px]";
 /** The row's own line: 17px, Apple's body and headline size, and the one size
     every row shares — a title is a title whether it opens a page, holds a
     switch or just reports a fact. It wraps rather than clipping, because the
