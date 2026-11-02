@@ -28,11 +28,19 @@ const nextConfig: NextConfig = {
        before it breaks the attack. */
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+      /* Next.js dev mode needs unsafe-eval for React's development validation;
+         production builds never ship it. */
+      process.env.NODE_ENV === "development"
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com",
+      /* Local development talks to the API on a loopback port (no shared
+         cookie jar across ports); production stays on the tirbeo.com origins. */
+      ...(process.env.NODE_ENV === "development"
+        ? ["connect-src 'self' http://localhost:3000 ws://localhost:3000 https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]
+        : ["connect-src 'self' https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]),
       "frame-src https://www.openstreetmap.org https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
