@@ -130,9 +130,11 @@ export const PILL_FILL = {
     disabled pill that is a Link, not a button. */
 export const PILL_DISABLED = "pointer-events-none";
 
-/** The sheet's two footer buttons: one skin, two fills. A confirm that is a
-    pixel taller than the Cancel beside it is only ever noticed side by side. */
-const SHEET_ACTION = "btn flex-1 max-sm:w-full";
+/** The sheet's two footer buttons: one skin, two fills — equal-width pills that
+    sit side by side (stacking full-width on a phone), Cancel left and the action
+    right. A confirm that is a pixel taller than the Cancel beside it is only
+    ever noticed side by side, so they share one height. */
+const SHEET_PILL = "btn flex-1";
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   sm: "btn-sm",
@@ -901,17 +903,14 @@ export function Sheet({
             )}
 
             {children ? (
-              <div
-                ref={bodyRef}
-                className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-2 sm:px-5"
-              >
+              <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-2 sm:px-5">
                 {children}
               </div>
             ) : null}
 
-            {footer ? (
-              <div className="relative shrink-0 border-t border-divider px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pt-4 sm:pb-[calc(20px+env(safe-area-inset-bottom,0px))]">{footer}</div>
-            ) : null}
+            {/* Native-alert footer: no padding of its own — the segments bleed
+                to the sheet edges and supply their own dividers. */}
+            {footer ? <div className="relative shrink-0">{footer}</div> : null}
           </div>
         </div>
       </div>
@@ -996,30 +995,31 @@ export function SheetActions({
   loading?: boolean;
 }) {
   const deferredClose = useContext(SheetDeferredClose);
-  /* Instagram's dialog actions: a `systemFill` way out beside a filled
-     decision, both full pills, stacked on a phone with the action under the
-     thumb. Blue when it builds, red when it takes something away. */
+  /* Two equal pills: the quiet way out on the left, the decision on the right —
+     the same side-by-side footer every other sheet in the fleet uses. Accent
+     when it builds or changes, red when it takes something away. */
   return (
-    <div className="flex flex-col gap-2.5 sm:flex-row-reverse">
+    <div className="flex flex-col gap-2.5 sm:flex-row">
+      <button
+        type="button"
+        onClick={() => (deferredClose ? deferredClose() : onCancel())}
+        className={cn(SHEET_PILL, PILL_FILL.outline)}
+      >
+        {cancelLabel}
+      </button>
       <button
         type="button"
         onClick={onConfirm}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         className={cn(
-          SHEET_ACTION,
+          SHEET_PILL,
           confirmVariant === "danger" ? PILL_FILL.danger : PILL_FILL.primary,
           (disabled || loading) && PILL_DISABLED,
         )}
       >
         {loading ? <Spinner size={16} /> : null}
         {confirmLabel}
-      </button>
-      <button
-        type="button"
-        onClick={() => (deferredClose ? deferredClose() : onCancel())}
-        className={cn(SHEET_ACTION, PILL_FILL.outline)}
-      >
-        {cancelLabel}
       </button>
     </div>
   );
