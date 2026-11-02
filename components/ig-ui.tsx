@@ -130,11 +130,11 @@ export const PILL_FILL = {
     disabled pill that is a Link, not a button. */
 export const PILL_DISABLED = "pointer-events-none";
 
-/** The sheet's two footer buttons: one skin, two fills — equal-width pills that
-    sit side by side (stacking full-width on a phone), Cancel left and the action
-    right. A confirm that is a pixel taller than the Cancel beside it is only
-    ever noticed side by side, so they share one height. */
-const SHEET_PILL = "btn flex-1";
+/** The sheet's two footer buttons: equal-width pills that sit side by side
+    (stacking full-width on a phone), Cancel left and the action right, sized up
+    to `btn-lg` so they read as the deliberate final step rather than cramped
+    chips. They share one height so they look like a pair. */
+const SHEET_PILL = "btn btn-lg sheet-pill";
 
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   sm: "btn-sm",
@@ -908,9 +908,14 @@ export function Sheet({
               </div>
             ) : null}
 
-            {/* Native-alert footer: no padding of its own — the segments bleed
-                to the sheet edges and supply their own dividers. */}
-            {footer ? <div className="relative shrink-0">{footer}</div> : null}
+            {/* Footer bar: inset from the sheet edges with its own top hairline,
+                so the actions read as a deliberate bar rather than buttons glued
+                to the panel's bottom corner. */}
+            {footer ? (
+              <div className="relative shrink-0 border-t border-divider bg-card px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-4 sm:px-5">
+                {footer}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

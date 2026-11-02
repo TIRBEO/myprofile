@@ -338,7 +338,7 @@ export default function PersonalDetailsPage() {
         <StaticRow title="Phone" sub={form.phone || "Not added"} />
         <StaticRow title="Website" sub={form.website || "Not added"} />
       </Group>
-      <Button size="lg" block className="mt-3" onClick={() => openSheet("contact")}>
+      <Button variant="secondary" size="lg" block className="mt-3" onClick={() => openSheet("contact")}>
         Edit contact details
       </Button>
 
@@ -370,7 +370,7 @@ export default function PersonalDetailsPage() {
           </span>
         </div>
       </Group>
-      <Button size="lg" block className="mt-3" onClick={() => openSheet("job")}>
+      <Button variant="secondary" size="lg" block className="mt-3" onClick={() => openSheet("job")}>
         Edit work details
       </Button>
 

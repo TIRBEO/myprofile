@@ -412,7 +412,8 @@ export default function EditProfilePage() {
       </section>
 
       {/* One control edits the whole profile — the picture, the name, the
-          handle and every field under them. */}
+          handle and every field under them. Instagram keeps this a quiet
+          plate: the preview itself is the loud thing, not the button. */}
       <div className="mt-6">
         <button
           type="button"
@@ -420,7 +421,7 @@ export default function EditProfilePage() {
             haptic("light");
             openEdit();
           }}
-          className={cn(PILL_BASE, PILL_FILL.primary)}
+          className={cn(PILL_BASE, PILL_FILL.outline)}
         >
           <span className="min-w-0">Edit profile</span>
         </button>
