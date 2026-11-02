@@ -1,7 +1,7 @@
 "use client";
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Image, Pencil, RotateCcw, RotateCw, SfCalendar, SfPhoto } from '@tirbeo/design-tokens';
+import { Camera, ChevronDown, ChevronLeft, ChevronRight, Image, Pencil, RotateCcw, RotateCw, SfPhoto } from '@tirbeo/design-tokens';
 
-import type { ChangeEvent, KeyboardEvent } from "react";
+import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -16,17 +16,10 @@ import {
   Textarea,
   cn,
 } from "@/components/ig-ui";
-import {
-  Group,
-  PageSkeleton,
-  SectionTitle,
-  SettingsPage,
-  StaticRow,
-} from "@/components/settings-shell";
+import { PageSkeleton, SettingsPage } from "@/components/settings-shell";
 import { RandomAvatar } from "@/components/random-avatar";
 import {
   DEFAULT_PROFILE,
-  displayName,
   persistProfile,
   readProfile,
   slugOf,
@@ -81,6 +74,19 @@ const prettyDate = (iso: string) => {
 
 type Sub = "pronouns" | "gender" | "dob" | null;
 
+/* The editable slice of a saved profile, flattened to strings for the draft. */
+const toDraft = (p: Profile): Record<string, string> => ({
+  name: p.name ?? "",
+  username: p.username ?? "",
+  pronouns: p.pronouns ?? "",
+  location: p.location ?? "",
+  dob: p.dob ?? "",
+  gender: p.gender ?? "",
+  bio: p.bio ?? "",
+  photo: p.photo ?? "",
+  banner: p.banner ?? "",
+});
+
 const REQUIRED = ["name", "username", "pronouns", "location", "dob", "gender"] as const;
 type ReqKey = (typeof REQUIRED)[number];
 
@@ -105,7 +111,6 @@ const USERNAME_NOTES: Partial<Record<UsernameCheck, string>> = {
 
 export default function EditProfilePage() {
   const [form, setForm] = useState<Profile>(DEFAULT_PROFILE);
-  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [sub, setSub] = useState<Sub>(null);
   const [editor, setEditor] = useState<{ key: "photo" | "banner"; src: string } | null>(null);
@@ -134,7 +139,6 @@ export default function EditProfilePage() {
      pays one check, not ten. A check that fails to answer says nothing and
      blocks nothing: the save path validates the same way server-side. */
   useEffect(() => {
-    if (!editing) return;
     const wanted = slugOf(draft.username ?? "");
     if (!wanted || wanted === form.username) {
       setUsernameStatus("idle");
@@ -150,43 +154,40 @@ export default function EditProfilePage() {
       live = false;
       clearTimeout(t);
     };
-  }, [editing, draft.username, form.username]);
+  }, [draft.username, form.username]);
   const toast = useToast();
   const photoRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
   const bioRef = useRef<HTMLTextAreaElement>(null);
 
   /* A bio is written, not typed into a box that scrolls: the field grows to
-     hold every paragraph, up to the height of the sheet itself, and only then
-     starts scrolling on its own. */
+     hold every paragraph, up to a sane height, and only then starts scrolling
+     on its own. */
   useEffect(() => {
     const el = bioRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 300)}px`;
-  }, [draft.bio, editing]);
+    el.style.height = `${Math.min(el.scrollHeight, 320)}px`;
+  }, [draft.bio]);
 
   /* The server is the store; the local copy is what paints first. When the
-     sync lands it replaces the form — unless the reader is mid-edit, in
-     which case their draft is left alone and the sheet picks the new
-     baseline up the next time it opens. With no local copy to paint, the
-     page shows its skeleton until the account has answered — an empty
-     form is not a profile. */
+     sync lands it replaces the form — unless the reader has started typing, in
+     which case their draft is left alone and only the baseline moves. With no
+     local copy to paint, the page shows its skeleton until the account has
+     answered — an empty form is not a profile. */
   useEffect(() => {
     let alive = true;
     syncProfile().then((merged) => {
-      if (!alive) return;
+      if (!alive || !merged) return;
       setLoaded(true);
-      if (!merged) return;
-      setForm((current) => {
-        if (editing) return current;
-        setBaseline(merged);
-        return merged;
-      });
+      setBaseline(merged);
+      setForm(merged);
+      setDraft(toDraft(merged));
     });
     const cached = readProfile();
     if (cached.name || cached.username || cached.photo) {
       setForm((current) => (current === DEFAULT_PROFILE ? cached : current));
+      setDraft((d) => (Object.keys(d).length ? d : toDraft(cached)));
       setLoaded(true);
     }
     return () => {
@@ -199,9 +200,10 @@ export default function EditProfilePage() {
     setLoaded(false);
     syncProfile().then((merged) => {
       setLoaded(true);
-      if (!merged || editing) return;
+      if (!merged) return;
       setBaseline(merged);
       setForm(merged);
+      setDraft(toDraft(merged));
     });
   };
 
@@ -244,35 +246,26 @@ export default function EditProfilePage() {
     return true;
   }
 
-  /* ── Edit popup — all fields in one sheet ── */
+  /* ── Inline editing — the form is always live; "Discard" re-seeds it from
+         what is saved, and Save writes once. No popup to open or close. ── */
 
-  function openEdit() {
-    setDraft({
-      name: form.name,
-      username: form.username,
-      pronouns: form.pronouns,
-      location: form.location,
-      dob: form.dob,
-      gender: form.gender,
-      bio: form.bio,
-      photo: form.photo ?? "",
-      banner: form.banner ?? "",
-    });
+  function resetForm() {
+    setDraft(toDraft(form));
     setAttempted(false);
     setSub(null);
-    setEditing(true);
+    haptic("light");
   }
 
-  /* Any part of the profile opens the same popup — the banner, the face,
-     the name, a detail row or the bio — so "Edit" is never a button you
-     have to find before a field will answer. */
-  function openEditFromPart() {
-    haptic("light");
-    openEdit();
+  /* Enter in a single-line field means "save", the way the old sheet worked. */
+  async function saveOnEnter(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      void (await saveEdit());
+    }
   }
 
   /* Every starred field is compulsory to save — but nothing is forced while
-     the sheet is merely open: the warnings appear on a save attempt only. */
+     the person is merely typing: the warnings appear on a save attempt only. */
   const missing = REQUIRED.filter((k) => {
     const v = draft[k] ?? "";
     return k === "username" ? !slugOf(v) : !v.trim();
@@ -281,24 +274,16 @@ export default function EditProfilePage() {
   const usernameBad =
     usernameStatus === "taken" || usernameStatus === "reserved" || usernameStatus === "invalid";
 
-  function blockClose() {
+  function flagMissing() {
     setAttempted(true);
     setNudge((n) => n + 1);
     haptic("error");
     toast.error(`Still needed: ${missing.map((k) => REQ_LABELS[k]).join(", ")}`);
   }
 
-  function tryClose() {
-    /* Cancelling is always allowed — the person leaves whenever they want.
-       The "still needed" warnings belong to the save attempt only, and are
-       cleared on close so the next time the sheet opens it starts clean. */
-    setAttempted(false);
-    setEditing(false);
-  }
-
   async function saveEdit(): Promise<boolean> {
     if (missing.length) {
-      blockClose();
+      flagMissing();
       return false;
     }
     if (usernameBad || usernameStatus === "checking") {
@@ -310,7 +295,7 @@ export default function EditProfilePage() {
       );
       return false;
     }
-    const saved = await commit({
+    return commit({
       ...form,
       name: draft.name.trim(),
       username: slugOf(draft.username ?? ""),
@@ -322,8 +307,6 @@ export default function EditProfilePage() {
       photo: draft.photo || null,
       banner: draft.banner || null,
     });
-    if (saved) setEditing(false);
-    return saved;
   }
 
   function pickImage(key: "photo" | "banner", e: ChangeEvent<HTMLInputElement>) {
@@ -359,266 +342,157 @@ export default function EditProfilePage() {
 
   return (
     <SettingsPage title="Edit profile">
-
-      {/* One click region: the banner, the face, the name, the rows, the bio —
-          and every gap between them — all open the same edit popup. */}
-      <div onClick={openEditFromPart} className="-mx-1 cursor-pointer rounded-2xl px-1">
-      {/* ══ Preview — read-only. Every change happens in the sheet below it,
-             so the picture, the name and the fields all edit through exactly
-             one control instead of three that open the same thing. ══ */}
-      <section className="-mx-4 overflow-hidden sm:-mx-6">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={openEditFromPart}
-            aria-label="Edit profile — change banner"
-            className="block h-[141px] w-full cursor-pointer overflow-hidden bg-surface-2 transition-opacity hover:opacity-95"
-          >
+      {/* ══ Edit profile — one inline card, always editable. The cover, the
+             face and the identity read as a profile; every field below is a
+             live control you type into and save once. No preview-and-popup
+             dance: this is how the social app edits its own profile, and it is
+             what makes the screen feel like a product rather than a form. ══ */}
+      <div className={cn("overflow-hidden rounded-2xl border border-border bg-card", nudge > 0 && "animate-[ig-shake_0.45s_ease-in-out]")}>
+        {/* Cover + overlapping avatar */}
+        <section>
+          <div className="relative h-[132px] sm:h-[168px]">
             {form.banner ? (
-              <img src={form.banner} alt="" className="size-full object-cover" />
-            ) : null}
-          </button>
-          <button
-            type="button"
-            onClick={openEditFromPart}
-            aria-label="Edit profile — change photo"
-            className="absolute top-full left-1/2 z-10 flex size-40 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-bg bg-surface-2 transition-transform hover:scale-[1.02]"
-          >
-            {form.photo && brokenPhoto !== form.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={form.photo}
-                alt=""
-                className="size-full rounded-full object-cover"
-                onError={() => setBrokenPhoto(form.photo)}
-              />
+              <img src={form.banner} alt="" className="size-full object-cover" />
             ) : (
-              <RandomAvatar seed={username} className="size-full" />
+              <div className="size-full bg-gradient-to-br from-accent/22 via-surface-2 to-surface" aria-hidden />
             )}
-          </button>
+            <button
+              type="button"
+              onClick={() => bannerRef.current?.click()}
+              aria-label="Change cover photo"
+              className="absolute inset-0 flex items-start justify-end p-3 transition-colors hover:bg-black/10"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[12.5px] font-semibold text-white backdrop-blur-md">
+                <Camera className="size-3.5" /> Cover
+              </span>
+            </button>
+          </div>
+
+          <div className="flex flex-col items-center px-5 text-center">
+            <div className="-mt-14 mb-3">
+              <button
+                type="button"
+                onClick={() => photoRef.current?.click()}
+                aria-label="Change profile photo"
+                className="group relative grid size-[104px] place-items-center overflow-hidden rounded-full border-4 border-card bg-surface-2 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.55)] transition-transform active:scale-95"
+              >
+                {form.photo && brokenPhoto !== form.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={form.photo}
+                    alt=""
+                    className="size-full rounded-full object-cover"
+                    onError={() => setBrokenPhoto(form.photo)}
+                  />
+                ) : (
+                  <RandomAvatar seed={username} className="size-full" />
+                )}
+                <span className="pointer-events-none absolute right-1.5 bottom-1.5 grid size-7 place-items-center rounded-full border-[3px] border-card bg-ink text-ink-fg opacity-90">
+                  <Camera className="size-3.5" />
+                </span>
+              </button>
+            </div>
+
+            <p className="max-w-[24ch] text-[22px] leading-tight font-bold tracking-[-0.02em] break-words">
+              {(form.name ?? "").trim() || <span className="text-muted">Your name</span>}
+            </p>
+            <p className="mt-0.5 text-[15px] text-muted break-words">@{username}</p>
+
+            {(form.followers > 0 || form.following > 0) && (
+              <div className="mt-4 flex items-stretch divide-x divide-border">
+                <Stat n={form.followers} label="Followers" />
+                <Stat n={form.following} label="Following" />
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Fields */}
+        <div className="mt-6 space-y-5 px-4 pb-2 sm:px-5">
+          <Field label="Full name" required showMissing={attempted && missing.includes("name")} missingId="req-name">
+            <Input
+              aria-label="Full name"
+              value={draft.name ?? ""}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, name: e.target.value }))}
+              onKeyDown={saveOnEnter}
+              placeholder="Your name"
+              autoFocus
+              spellCheck={false}
+              invalid={attempted && missing.includes("name")}
+              aria-describedby={attempted && missing.includes("name") ? "req-name" : undefined}
+            />
+          </Field>
+
+          <Field label="Username" required showMissing={attempted && missing.includes("username")} missingId="req-username" hint={usernameStatus !== "idle" ? USERNAME_NOTES[usernameStatus] : undefined} hintBad={usernameBad}>
+            <Input
+              aria-label="Username"
+              value={draft.username ?? ""}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, username: e.target.value }))}
+              onKeyDown={saveOnEnter}
+              placeholder="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              invalid={usernameBad || (attempted && missing.includes("username"))}
+              aria-describedby={attempted && missing.includes("username") ? "req-username" : undefined}
+            />
+          </Field>
+
+          <Field label="Pronouns" required showMissing={attempted && missing.includes("pronouns")} missingId="req-pronouns">
+            <PickerField value={draft.pronouns ?? ""} placeholder="Not added" invalid={attempted && missing.includes("pronouns")} onOpen={() => setSub("pronouns")} />
+          </Field>
+
+          <Field label="Location" required showMissing={attempted && missing.includes("location")} missingId="req-location">
+            <Input
+              aria-label="Location"
+              value={draft.location ?? ""}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, location: e.target.value }))}
+              onKeyDown={saveOnEnter}
+              placeholder="Kathmandu, Nepal"
+              maxLength={LOCATION_MAX}
+              spellCheck={false}
+              invalid={attempted && missing.includes("location")}
+              aria-describedby={attempted && missing.includes("location") ? "req-location" : undefined}
+            />
+          </Field>
+
+          <Field label="Date of birth" required showMissing={attempted && missing.includes("dob")} missingId="req-dob">
+            <PickerField value={prettyDate(draft.dob ?? "")} placeholder="Not set" invalid={attempted && missing.includes("dob")} onOpen={() => setSub("dob")} />
+          </Field>
+
+          <Field label="Gender" required showMissing={attempted && missing.includes("gender")} missingId="req-gender">
+            <PickerField value={draft.gender ?? ""} placeholder="Not added" invalid={attempted && missing.includes("gender")} onOpen={() => setSub("gender")} />
+          </Field>
+
+          <Field
+            label="Bio"
+            right={<span className="text-[12px] tabular-nums text-muted">{(draft.bio ?? "").length}/{BIO_MAX}</span>}
+          >
+            <Textarea
+              aria-label="Bio"
+              ref={bioRef}
+              value={draft.bio ?? ""}
+              maxLength={BIO_MAX}
+              rows={4}
+              placeholder="Who you are, in your own words. Line breaks are kept."
+              onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDraft((d) => ({ ...d, bio: e.target.value }))}
+            />
+          </Field>
         </div>
 
-        <button
-          type="button"
-          onClick={openEditFromPart}
-          aria-label="Edit profile"
-          className="block w-full cursor-pointer px-4 pt-24 pb-2 text-center transition-opacity hover:opacity-90 sm:px-5"
-        >
-          <p className="text-[24px] leading-tight font-bold tracking-[-0.01em] break-words">
-            {(form.name ?? "").trim() || <span className="text-muted">No name yet</span>}
-          </p>
-          <p className="mt-1 text-[15px] text-muted break-words">@{username}</p>
-        </button>
-      </section>
-
-      {/* One control edits the whole profile — the picture, the name, the
-          handle and every field under them. */}
-      <div className="mt-6">
-        <button
-          type="button"
-          onClick={() => {
-            haptic("light");
-            openEdit();
-          }}
-          className={cn(PILL_BASE, PILL_FILL.primary)}
-        >
-          <span className="min-w-0">Edit profile</span>
-        </button>
+        {/* Save bar */}
+        <div className="sticky bottom-0 mt-4 flex items-center justify-end gap-3 border-t border-divider bg-card/85 px-4 py-3.5 backdrop-blur-md sm:px-5">
+          <Button variant="ghost" onClick={resetForm} disabled={saving}>Discard</Button>
+          <button
+            type="button"
+            onClick={() => void saveEdit()}
+            disabled={saving}
+            className={cn(PILL_BASE, PILL_FILL.primary, "min-w-[128px]")}
+          >
+            <span className="min-w-0">{saving ? "Saving…" : "Save changes"}</span>
+          </button>
+        </div>
       </div>
-
-      <SectionTitle>Profile details</SectionTitle>
-      <Group>
-        <StaticRow title="Name" sub={displayName(form) || "Not added"} onClick={openEditFromPart} />
-        <StaticRow title="Username" sub={`@${username}`} onClick={openEditFromPart} />
-        <StaticRow title="Pronouns" sub={form.pronouns || "Not added"} onClick={openEditFromPart} />
-        <StaticRow title="Location" sub={form.location || "Not added"} onClick={openEditFromPart} />
-        <StaticRow title="Date of birth" sub={prettyDate(form.dob) || "Not added"} onClick={openEditFromPart} />
-        <StaticRow title="Gender" sub={form.gender || "Not added"} onClick={openEditFromPart} />
-      </Group>
-
-      <BioBlock bio={form.bio} onEdit={openEditFromPart} />
-      </div>
-
-      {/* ══ Edit popup — every field, both uploads ══ */}
-      {editing ? (
-        <Sheet
-          title="Edit profile"
-          width="lg"
-          onClose={tryClose}
-          footer={
-            <SheetActions
-              cancelLabel="Cancel"
-              onCancel={tryClose}
-              confirmLabel={saving ? "Saving…" : "Save"}
-              disabled={saving}
-              onConfirm={() => void saveEdit()}
-            />
-          }
-        >
-          <div className="-mx-4 sm:-mx-5">
-            {/* Live preview — banner with the avatar centred on its edge.
-                Smaller on a phone: the sheet has six fields to reach and a
-                160px face was eating a third of the scrollable height. */}
-            <div className="px-4 pt-1 pb-[38px] sm:px-5 sm:pb-24">
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  onClick={() => bannerRef.current?.click()}
-                  aria-label="Change banner"
-                  className="h-[92px] w-full overflow-hidden bg-surface-2 ps-0 pe-0 sm:h-[141px]"
-                >
-                  {draft.banner ? (
-                    <img src={draft.banner} alt="" className="size-full object-cover" />
-                  ) : (
-                    <span className="flex size-full items-center justify-center gap-1.5 pb-9 text-[13px] font-medium text-muted">
-                      <SfPhoto className="size-4" />
-                      Tap to add a banner
-                    </span>
-                  )}
-                  <span className="pointer-events-none absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-scrim text-accent-fg">
-                    <Pencil className="size-[15px]" />
-                  </span>
-                </Button>
-
-                <div className="absolute top-full left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-                  <IconButton
-                    label="Change profile photo"
-                    onClick={() => photoRef.current?.click()}
-                    className="size-[76px] overflow-hidden border-4 border-surface bg-surface-2 transition-transform active:scale-95 sm:size-40"
-                    icon={
-                      draft.photo && brokenPhoto !== draft.photo ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={draft.photo}
-                          alt=""
-                          className="size-full rounded-full object-cover"
-                          onError={() => setBrokenPhoto(draft.photo)}
-                        />
-                      ) : (
-                        <RandomAvatar seed={slugOf(draft.username ?? "") || form.username} className="size-full" />
-                      )
-                    }
-                  />
-                  <span className="pointer-events-none absolute right-1 bottom-1.5 grid size-7 place-items-center rounded-full border-[3px] border-surface bg-surface-2 text-fg sm:size-8">
-                    <Pencil className="size-3" />
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className={cn("border-t border-divider", nudge > 0 && "animate-[ig-shake_0.45s_ease-in-out]")}>
-              {/* Plain text fields */}
-              {(["name", "username"] as const).map((k, i) => (
-                <div key={k} className="px-4 py-3 sm:px-5 sm:py-4">
-                  <ReqLabel k={k} />
-                  <Input
-                    aria-label={REQ_LABELS[k]}
-                    value={draft[k] ?? ""}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                      setDraft((d) => ({ ...d, [k]: e.target.value }))
-                    }
-                    onKeyDown={async (e: KeyboardEvent<HTMLInputElement>) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void (await saveEdit());
-                      }
-                    }}
-                    placeholder={k === "username" ? "username" : "Your name"}
-                    autoFocus={i === 0}
-                    spellCheck={false}
-                    invalid={k === "username" ? usernameBad : attempted && missing.includes(k)}
-                    aria-describedby={attempted && missing.includes(k) ? `req-${k}` : undefined}
-                    className="h-11"
-                  />
-                  <ReqNote show={attempted && missing.includes(k)} id={`req-${k}`} />
-                  {k === "username" && usernameStatus !== "idle" && (
-                    <p
-                      className={cn(
-                        "mt-1.5 text-[12.5px] font-medium",
-                        usernameBad ? "text-danger-text" : "text-muted",
-                      )}
-                    >
-                      {USERNAME_NOTES[usernameStatus]}
-                    </p>
-                  )}
-                </div>
-              ))}
-
-              {/* Picker rows — each opens a sub-popup on top */}
-              <PickerRow
-                label="Pronouns"
-                value={draft.pronouns ?? ""}
-                placeholder="Not added"
-                invalid={attempted && missing.includes("pronouns")}
-                icon={<ChevronDown className="size-4 shrink-0 text-muted" />}
-                onClick={() => setSub("pronouns")}
-              />
-
-              <div className="px-4 py-3 sm:px-5 sm:py-4">
-                <ReqLabel k="location" />
-                <Input
-                  aria-label={REQ_LABELS.location}
-                  value={draft.location ?? ""}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setDraft((d) => ({ ...d, location: e.target.value }))
-                  }
-                  onKeyDown={async (e: KeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void (await saveEdit());
-                    }
-                  }}
-                  placeholder="Kathmandu, Nepal"
-                  maxLength={LOCATION_MAX}
-                  spellCheck={false}
-                  invalid={attempted && missing.includes("location")}
-                  aria-describedby={attempted && missing.includes("location") ? "req-location" : undefined}
-                  className="h-11"
-                />
-                <ReqNote show={attempted && missing.includes("location")} id="req-location" />
-              </div>
-
-              <PickerRow
-                label="Date of birth"
-                value={prettyDate(draft.dob ?? "")}
-                placeholder="Not set"
-                invalid={attempted && missing.includes("dob")}
-                icon={<SfCalendar className="size-4 shrink-0 text-muted" />}
-                onClick={() => setSub("dob")}
-              />
-
-              <PickerRow
-                label="Gender"
-                value={draft.gender ?? ""}
-                placeholder="Not added"
-                invalid={attempted && missing.includes("gender")}
-                icon={<ChevronDown className="size-4 shrink-0 text-muted" />}
-                onClick={() => setSub("gender")}
-              />
-
-              <div className="px-4 py-3 sm:px-5 sm:py-4">
-                <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                  <FieldLabel text="Bio" />
-                  <span className="-mt-1.5 text-[12px] tabular-nums text-muted">
-                    {(draft.bio ?? "").length}/{BIO_MAX}
-                  </span>
-                </div>
-                <Textarea
-                  aria-label="Bio"
-                  ref={bioRef}
-                  value={draft.bio ?? ""}
-                  maxLength={BIO_MAX}
-                  rows={3}
-                  placeholder="Who you are, in your own words. Line breaks are kept."
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                    setDraft((d) => ({ ...d, bio: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
-          </div>
-        </Sheet>
-      ) : null}
 
       {/* ══ Sub-popups — sit on top of the edit popup ══ */}
   {(sub === "pronouns" || sub === "gender") && (
@@ -1083,162 +957,96 @@ function EditorSheet({
   );
 }
 
-/* ── Pieces — the sheet's own field rows ══════════════════════════ */
+/* ── Pieces — the inline form's own building blocks ═══════════════ */
 
-/* A bio isn't a value the size of a row. It is written in paragraphs, and the
-   line breaks someone put in it are part of what it says — so it sits under the
-   list of short fields, at the width a paragraph is read at, with its breaks
-   kept and only its first few lines shown until the rest is asked for. */
-function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) {
-  // The endpoint answers `null` for a bio nobody has written, and `Profile`
-  // types the field as a string — so this is called with a value its own
-  // signature said could not happen. Normalising here as well as in the store
-  // means a page cannot be taken down by a missing optional field.
-  const text = (bio ?? "").trim();
-  const body = useRef<HTMLParagraphElement>(null);
-  const [open, setOpen] = useState(false);
-  const [taller, setTaller] = useState(false);
-
-  /* Asked for, not guessed at: a bio is short most of the time and a "show
-     more" on two lines would be a control with nothing behind it. */
-  useEffect(() => {
-    const el = body.current;
-    if (!el) return;
-    const check = () => setTaller(el.scrollHeight - el.clientHeight > 2);
-    check();
-    const box = new ResizeObserver(check);
-    box.observe(el);
-    return () => box.disconnect();
-  }, [text]);
-
+/* One follower/following figure in the header: a big tabular number over a
+   quiet caption, split from its neighbour by a hairline. Threads puts reach
+   right under the handle, and it is what makes the card read as a profile. */
+function Stat({ n, label }: { n: number; label: string }) {
   return (
-    <section className="mt-7">
-      <h3 className="px-1 text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
-        Bio
-      </h3>
-      {text ? (
-        <>
-          {onEdit ? (
-            <button type="button" onClick={onEdit} aria-label="Edit bio" className="mt-2 block w-full cursor-pointer text-left">
-              <p
-                ref={body}
-                className={cn(
-                  "max-w-[62ch] px-1 text-[15px] leading-[1.65] break-words whitespace-pre-line",
-                  !open && "line-clamp-5",
-                )}
-              >
-                {text}
-              </p>
-            </button>
-          ) : (
-            <p
-              ref={body}
-              className={cn(
-                "mt-2 max-w-[62ch] px-1 text-[15px] leading-[1.65] break-words whitespace-pre-line",
-                !open && "line-clamp-5",
-              )}
-            >
-              {text}
-            </p>
-          )}
-          {taller || open ? (
-            <Button
-              variant="link"
-              className="mt-2 px-1"
-              onClick={(e: React.MouseEvent) => {
-                e.stopPropagation();
-                haptic("light");
-                setOpen((o) => !o);
-              }}
-            >
-              {open ? "Show less" : "Show the whole bio"}
-            </Button>
-          ) : null}
-        </>
-      ) : (
-        onEdit ? (
-          <button type="button" onClick={onEdit} className="mt-2 block w-full cursor-pointer text-left">
-            <p className="px-1 text-[15px] text-muted">Not added</p>
-          </button>
-        ) : (
-          <p className="mt-2 px-1 text-[15px] text-muted">Not added</p>
-        )
-      )}
-    </section>
+    <div className="px-6">
+      <p className="text-[19px] leading-none font-bold tabular-nums">{n.toLocaleString()}</p>
+      <p className="mt-1 text-[12px] font-medium tracking-wide text-muted uppercase">{label}</p>
+    </div>
   );
 }
 
-function FieldLabel({ text, required }: { text: string; required?: boolean }) {
-  return (
-    <p className="mb-1.5 text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
-      {text}
-      {required ? <span className="text-danger"> *</span> : null}
-    </p>
-  );
-}
-
-function ReqLabel({ k }: { k: ReqKey }) {
-  return <FieldLabel text={REQ_LABELS[k]} required />;
-}
-
-/* A missing field says so in words, under itself. The red edge is only a
-   pointer — colour can't carry the message on its own, and one toast at the
-   top of the sheet doesn't tell you which row to go back to. */
-function ReqNote({ show, id }: { show: boolean; id: string }) {
-  if (!show) return null;
-  return (
-    <p id={id} className="mt-1.5 text-[12.5px] font-medium text-danger-text">
-      Needed before you can save
-    </p>
-  );
-}
-
-function PickerRow({
+/* A labelled field: the iOS caption above, the control below, and whatever
+   note belongs to it underneath. Required fields show their need only after a
+   save attempt — nothing shouts while you are still typing. */
+function Field({
   label,
-  value,
-  placeholder,
-  icon,
-  invalid,
-  onClick,
+  required,
+  showMissing,
+  missingId,
+  hint,
+  hintBad,
+  right,
+  children,
 }: {
   label: string;
+  required?: boolean;
+  showMissing?: boolean;
+  missingId?: string;
+  hint?: ReactNode;
+  hintBad?: boolean;
+  right?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 flex items-baseline justify-between gap-3">
+        <span className="text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
+          {label}
+          {required ? <span className="text-danger"> *</span> : null}
+        </span>
+        {right}
+      </span>
+      {children}
+      {showMissing ? (
+        <p id={missingId} className="mt-1.5 text-[12.5px] font-medium text-danger-text">
+          Needed before you can save
+        </p>
+      ) : null}
+      {!showMissing && hint ? (
+        <p className={cn("mt-1.5 text-[12.5px] font-medium", hintBad ? "text-danger-text" : "text-muted")}>
+          {hint}
+        </p>
+      ) : null}
+    </label>
+  );
+}
+
+/* A picker reads as a field: same plate, height and focus ring as a typed one,
+   so a form made of inputs and pickers looks like it came from one app. */
+function PickerField({
+  value,
+  placeholder,
+  invalid,
+  onOpen,
+}: {
   value: string;
   placeholder: string;
-  icon: React.ReactNode;
   invalid?: boolean;
-  onClick: () => void;
+  onOpen: () => void;
 }) {
-  const noteId = `req-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-
   return (
-    <div className="px-4 py-3 sm:px-5 sm:py-4">
-      <FieldLabel text={label} />
-      {/* Same plate, height and edge as a typed field — a picker is a field
-          too, and two skins of the same control is what makes a form look
-          assembled from two apps. */}
-      <button
-        type="button"
-        onClick={onClick}
-        aria-describedby={invalid ? noteId : undefined}
-        className={cn(
-          "flex h-11 w-full items-center gap-3 rounded-lg border bg-field px-4 text-left",
-          "transition-[border-color,box-shadow,background-color] duration-150",
-          "hover:border-border-strong hover:bg-field-hover focus-visible:border-ig-hover",
-          "focus-visible:shadow-[0_0_0_3px_var(--accent-soft-ring)] focus-visible:outline-none",
-          invalid ? "border-danger/70 hover:border-danger" : "border-border",
-        )}
-      >
-        <span
-          className={cn(
-            "min-w-0 flex-1 truncate text-[16px]",
-            value ? "text-fg" : "text-placeholder",
-          )}
-        >
-          {value || placeholder}
-        </span>
-        {icon}
-      </button>
-      <ReqNote show={!!invalid} id={noteId} />
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="listbox"
+      className={cn(
+        "flex h-12 w-full items-center gap-3 rounded-lg border bg-field px-4 text-left",
+        "transition-[border-color,box-shadow,background-color] duration-150",
+        "hover:border-border-strong hover:bg-field-hover focus-visible:border-ig-hover",
+        "focus-visible:shadow-[0_0_0_3px_var(--accent-soft-ring)] focus-visible:outline-none",
+        invalid ? "border-danger/70 hover:border-danger" : "border-border",
+      )}
+    >
+      <span className={cn("min-w-0 flex-1 truncate text-[16px]", value ? "text-fg" : "text-placeholder")}>
+        {value || placeholder}
+      </span>
+      <ChevronDown className="size-[18px] shrink-0 text-muted" strokeWidth={2} />
+    </button>
   );
 }
