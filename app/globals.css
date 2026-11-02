@@ -95,9 +95,12 @@
   --glass-2: rgba(42, 42, 45, 0.94);
   --glass-3: #2a2a2d;
   --accent-press: #084fb0;
-  /* Filled-button blue: iOS #007aff/#0a84ff under white text is 4.02:1/3.65:1 — fails WCAG AA. */
-  --accent-solid: #0057c4;
-  --accent-solid-hover: #0a4fae;
+  /* Filled-button blue, unified with the rest of the fleet (accounts/social/
+     landing). iOS #007aff/#0a84ff under white text is 4.02:1/3.65:1 — fails AA;
+     this Instagram blue sits at 5.39:1 on white, so it clears the floor and one
+     brand blue reads across every app instead of two near-identical ones. */
+  --accent-solid: #0064E0;
+  --accent-solid-hover: #0a5ac9;
   --accent-soft-ring: rgba(245, 245, 245, 0.35);
   --ambient: rgba(255, 255, 255, 0.05);
   --faint: rgba(255, 255, 255, 0.06);
