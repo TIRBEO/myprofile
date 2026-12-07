@@ -404,16 +404,16 @@ export default function EditProfilePage() {
           aria-label="Edit profile"
           className="block w-full cursor-pointer px-4 pt-24 pb-2 text-center transition-opacity hover:opacity-90 sm:px-5"
         >
-          <p className="text-[24px] leading-tight font-bold tracking-[-0.01em] break-words">
+          <p className="text-title1 leading-tight font-bold tracking-[-0.01em] break-words">
             {(form.name ?? "").trim() || <span className="text-muted">No name yet</span>}
           </p>
-          <p className="mt-1 text-[15px] text-muted break-words">@{username}</p>
+          <p className="mt-1 text-subhead text-muted break-words">@{username}</p>
         </button>
       </section>
 
       {/* One control edits the whole profile — the picture, the name, the
-          handle and every field under them. Instagram keeps this a quiet
-          plate: the preview itself is the loud thing, not the button. */}
+          handle and every field under them. The page's one decision: filled
+          accent, generously rounded. */}
       <div className="mt-6">
         <button
           type="button"
@@ -421,7 +421,7 @@ export default function EditProfilePage() {
             haptic("light");
             openEdit();
           }}
-          className={cn(PILL_BASE, PILL_FILL.outline)}
+          className={cn(PILL_BASE, PILL_FILL.primary)}
         >
           <span className="min-w-0">Edit profile</span>
         </button>
@@ -471,7 +471,7 @@ export default function EditProfilePage() {
                   {draft.banner ? (
                     <img src={draft.banner} alt="" className="size-full object-cover" />
                   ) : (
-                    <span className="flex size-full items-center justify-center gap-1.5 pb-9 text-[13px] font-medium text-muted">
+                    <span className="flex size-full items-center justify-center gap-1.5 pb-9 text-footnote font-medium text-muted">
                       <SfPhoto className="size-4" />
                       Tap to add a banner
                     </span>
@@ -535,7 +535,7 @@ export default function EditProfilePage() {
                   {k === "username" && usernameStatus !== "idle" && (
                     <p
                       className={cn(
-                        "mt-1.5 text-[12.5px] font-medium",
+                        "mt-1.5 text-caption1 font-medium",
                         usernameBad ? "text-danger-text" : "text-muted",
                       )}
                     >
@@ -600,7 +600,7 @@ export default function EditProfilePage() {
               <div className="px-4 py-3 sm:px-5 sm:py-4">
                 <div className="mb-1.5 flex items-baseline justify-between gap-3">
                   <FieldLabel text="Bio" />
-                  <span className="-mt-1.5 text-[12px] tabular-nums text-muted">
+                  <span className="-mt-1.5 text-caption1 tabular-nums text-muted">
                     {(draft.bio ?? "").length}/{BIO_MAX}
                   </span>
                 </div>
@@ -790,7 +790,7 @@ function CalendarSheet({
                 <span
                   key={w}
                   className={cn(
-                    "pb-1 text-center text-[11px] font-semibold",
+                    "pb-1 text-center text-caption2 font-semibold",
                     i === SATURDAY_COL ? "text-danger-text" : "text-muted/70",
                   )}
                 >
@@ -821,7 +821,7 @@ function CalendarSheet({
                     >
                       <span
                         className={cn(
-                          "text-[14.5px] tabular-nums",
+                          "text-small tabular-nums",
                           !selected && isSaturday && "text-danger-text",
                           !selected && isToday && "font-bold text-accent-text",
                           disabled && "text-muted/25",
@@ -1037,7 +1037,7 @@ function EditorSheet({
 
         {/* Zoom */}
         <div className="mt-5 flex items-center gap-3">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
             Zoom
           </span>
           <input
@@ -1114,7 +1114,7 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
 
   return (
     <section className="mt-7">
-      <h3 className="px-1 text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
+      <h3 className="px-1 text-caption2 font-semibold tracking-[0.08em] text-muted uppercase">
         Bio
       </h3>
       {text ? (
@@ -1124,7 +1124,7 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
               <p
                 ref={body}
                 className={cn(
-                  "max-w-[62ch] px-1 text-[15px] leading-[1.65] break-words whitespace-pre-line",
+                  "max-w-[62ch] px-1 text-subhead leading-[1.65] break-words whitespace-pre-line",
                   !open && "line-clamp-5",
                 )}
               >
@@ -1135,7 +1135,7 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
             <p
               ref={body}
               className={cn(
-                "mt-2 max-w-[62ch] px-1 text-[15px] leading-[1.65] break-words whitespace-pre-line",
+                "mt-2 max-w-[62ch] px-1 text-subhead leading-[1.65] break-words whitespace-pre-line",
                 !open && "line-clamp-5",
               )}
             >
@@ -1159,10 +1159,10 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
       ) : (
         onEdit ? (
           <button type="button" onClick={onEdit} className="mt-2 block w-full cursor-pointer text-left">
-            <p className="px-1 text-[15px] text-muted">Not added</p>
+            <p className="px-1 text-subhead text-muted">Not added</p>
           </button>
         ) : (
-          <p className="mt-2 px-1 text-[15px] text-muted">Not added</p>
+          <p className="mt-2 px-1 text-subhead text-muted">Not added</p>
         )
       )}
     </section>
@@ -1171,7 +1171,7 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
 
 function FieldLabel({ text, required }: { text: string; required?: boolean }) {
   return (
-    <p className="mb-1.5 text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
+    <p className="mb-1.5 text-caption2 font-semibold tracking-[0.08em] text-muted uppercase">
       {text}
       {required ? <span className="text-danger"> *</span> : null}
     </p>
@@ -1188,7 +1188,7 @@ function ReqLabel({ k }: { k: ReqKey }) {
 function ReqNote({ show, id }: { show: boolean; id: string }) {
   if (!show) return null;
   return (
-    <p id={id} className="mt-1.5 text-[12.5px] font-medium text-danger-text">
+    <p id={id} className="mt-1.5 text-caption1 font-medium text-danger-text">
       Needed before you can save
     </p>
   );
@@ -1231,7 +1231,7 @@ function PickerRow({
       >
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[16px]",
+            "min-w-0 flex-1 truncate text-callout",
             value ? "text-fg" : "text-placeholder",
           )}
         >

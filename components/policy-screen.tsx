@@ -42,7 +42,7 @@ export default function PolicyPage() {
         crumb={
           <Link
             href="/settings/help"
- className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
+ className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-caption1 font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
           >
             Documentation
           </Link>
@@ -68,14 +68,14 @@ export default function PolicyPage() {
         <Link
           href="/settings/help"
           onClick={() => haptic("light")}
- className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
+ className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-caption1 font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
         >
           Policy
         </Link>
       }
     >
       <header>
-        <p className="text-[12.5px] font-medium text-muted">
+        <p className="text-caption1 font-medium text-muted">
           {policy.lines.length} {policy.lines.length === 1 ? "paragraph" : "paragraphs"}
           {" · about "}
           {minutes} {minutes === 1 ? "minute" : "minutes"}
@@ -86,17 +86,17 @@ export default function PolicyPage() {
             bare and a step larger, the way the articles set theirs. A grey
             block around it made the one paragraph you can't skip look like
             furniture. */}
-        <p className="mt-5 max-w-[62ch] text-[16.5px] leading-[1.65] text-fg/90">
+        <p className="mt-5 max-w-[62ch] text-callout leading-[1.65] text-fg/90">
           {policy.description}
         </p>
-        <p className="mt-3 max-w-[62ch] text-[14px] leading-[1.6] text-muted">{policy.sub}</p>
+        <p className="mt-3 max-w-[62ch] text-small leading-[1.6] text-muted">{policy.sub}</p>
       </header>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-divider pt-7">
         {policy.lines.map((line) => (
           <p
             key={line}
-            className="max-w-[62ch] text-[15px] leading-[1.65] text-fg/85 break-words"
+            className="max-w-[62ch] text-subhead leading-[1.65] text-fg/85 break-words"
           >
             {line}
           </p>

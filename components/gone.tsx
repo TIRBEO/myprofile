@@ -29,7 +29,7 @@ function Body() {
         mark={<StatementMark><Compass /></StatementMark>}
       />
 
-      <Prose className="mx-auto mt-1 max-w-[50ch] text-center text-[15px] leading-[1.65] text-muted">
+      <Prose className="mx-auto mt-6 max-w-[50ch] text-center text-subhead leading-[1.65] text-muted">
         Every screen is listed on the settings page, and the search in the rail finds one by what
         it's called. If a link in an email brought you here, that link is out of date — write to{" "}
         <a href="mailto:support@tirbeo.com" className="font-medium text-accent-text underline">

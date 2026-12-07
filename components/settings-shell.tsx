@@ -15,12 +15,15 @@ import { ChevronLeft, ChevronRight, Lock } from '@tirbeo/design-tokens';
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { cn, GlyphTile, PILL_BASE, PILL_DISABLED, PILL_FILL, Spinner } from "@/components/ig-ui";
 import { navItem, parentHref, titleFor } from "@/lib/nav";
 import { guidesFor } from "@/lib/docs-links";
 import { useT } from "@/lib/i18n";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { haptic } from "@/lib/haptics";
 
 /** Shared by the handful of pages that draw a row the primitives above don't
@@ -38,15 +41,15 @@ export const CHIP = "flex shrink-0 items-center justify-center text-text-3 [&_sv
     switch or just reports a fact. It wraps rather than clipping, because the
     label often IS the setting: "Share anonymous usage data with partners" cut
     to two lines and an ellipsis stops being a question you can answer. */
-export const TITLE = "block text-[17px] leading-[1.35] font-medium";
-export const SUB = "mt-[3px] block text-[15px] leading-[1.45] text-text-3";
+export const TITLE = "block text-body leading-[1.35] font-medium";
+export const SUB = "mt-[3px] block text-subhead leading-[1.45] text-text-3";
 
 /** The square beside a record's heading — the same tile on every detail page,
     so a change, a sign-in and a deleted item are all introduced the same way.
     A clean raised surface with a strong glyph, not a tinted slab: the colour
     belongs to the record's state, which the heading and the flags carry. */
 export const TILE =
-  "flex size-[62px] shrink-0 items-center justify-center rounded-2xl border border-hairline bg-field text-fg [&_svg]:size-[26px]";
+  "flex size-[62px] shrink-0 items-center justify-center rounded-lg border border-hairline bg-field text-fg [&_svg]:size-[26px]";
 
 export function SettingsPage({
   title,
@@ -54,9 +57,9 @@ export function SettingsPage({
   wide,
   children,
 }: {
-  /** Omit it on the statement pages, which carry their own centred heading in
-      the page body — a left-aligned title above a centred one says the same
-      sentence twice and pushes the face off the top of the screen. */
+  /** Omit it on the statement pages, which carry their own heading in the page
+      body — a second title above it says the same sentence twice and pushes
+      the face off the top of the screen. */
   title?: string;
   /** A trail instead of the plain back arrow, for pages that sit inside a
       list of their own — documentation, policies. The trail contains the way
@@ -69,6 +72,7 @@ export function SettingsPage({
 }) {
   const pathname = usePathname();
   const t = useT();
+  useDocumentTitle(title ? t(title) : undefined);
   const back = parentHref(pathname);
   /* A page the rail already lists has its way out one tap to the left, so on a
      wide screen it drops the back row and keeps the heading. A narrow screen
@@ -128,13 +132,13 @@ export function SettingsPage({
           <span
             aria-hidden
             className={cn(
-              "min-w-0 flex-1 truncate text-center text-[17px] font-semibold tracking-[-0.02em] transition-opacity duration-200 motion-reduce:transition-none",
+              "min-w-0 flex-1 truncate text-center text-body font-semibold tracking-[-0.02em] transition-opacity duration-200 motion-reduce:transition-none",
               collapsed ? "opacity-100" : "opacity-0",
             )}
           >
             {t(title!)}
           </span>
-          <span aria-hidden className="size-10 shrink-0" />
+          <ThemeToggle />
         </div>
       ) : null}
 
@@ -166,7 +170,7 @@ function SettingsFooter() {
     <footer className="mt-14 border-t border-divider pt-5 pb-2">
       <nav
         aria-label="Tirbeo links"
-        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[12.5px] font-medium text-muted"
+        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-caption1 font-medium text-muted"
       >
         <Link href="/settings/help" onClick={() => haptic("light")} className="transition-colors hover:text-fg">
           {t("Help")}
@@ -187,7 +191,7 @@ function SettingsFooter() {
           tirbeo.com
         </a>
       </nav>
-      <p className="mt-2 text-center text-[11.5px] text-text-3">© {new Date().getFullYear()} Tirbeo</p>
+      <p className="mt-2 text-center text-caption2 text-text-3">© {new Date().getFullYear()} Tirbeo</p>
     </footer>
   );
 }
@@ -214,7 +218,7 @@ function Guides({ pathname }: { pathname: string }) {
             onClick={() => haptic("light")}
             className={cn(ROW, LIVE, "group")}
           >
-            <span className="min-w-0 flex-1 text-[15.5px] font-medium">{guide.label}</span>
+            <span className="min-w-0 flex-1 text-subhead font-medium">{guide.label}</span>
             <ChevronRight
               className="size-[17px] shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5"
               strokeWidth={2.2}
@@ -233,7 +237,7 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
   return (
     <nav
       aria-label="Breadcrumb"
-      className="-ml-2 mb-2 flex min-w-0 items-center gap-0.5 text-[12.5px] font-semibold text-muted"
+      className="-ml-2 mb-2 flex min-w-0 items-center gap-0.5 text-caption1 font-semibold text-muted"
     >
       {items.map((item, i) => (
         <span key={item.label} className="flex min-w-0 items-center">
@@ -269,7 +273,7 @@ function BackLink({ href }: { href: string }) {
       aria-label={`Back to ${label}`}
       onClick={() => haptic("light")}
       className={cn(
-        "group -ml-2.5 inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg py-2 pr-3 pl-2 text-[15px] font-semibold text-fg outline-none transition-colors hover:bg-hover active:bg-field-focus",
+        "group -ml-2.5 inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg py-2 pr-3 pl-2 text-subhead font-semibold text-fg outline-none transition-colors hover:bg-hover active:bg-field-focus",
       )}
     >
       <ChevronLeft
@@ -321,7 +325,7 @@ export function SectionTitle({
         <h2 className="label">{children}</h2>
         {action}
       </div>
-      {desc ? <p className="mt-1 max-w-[62ch] text-[13px] leading-[1.5] text-text-3">{desc}</p> : null}
+      {desc ? <p className="mt-1 max-w-[62ch] text-footnote leading-[1.5] text-text-3">{desc}</p> : null}
     </div>
   );
 }
@@ -374,7 +378,7 @@ export function Helper({
     <p
       className={cn(
         "leading-relaxed text-muted",
-        lead ? "mt-5 mb-1 max-w-[62ch] text-[15px]" : "mt-2.5 text-[13px]",
+        lead ? "mt-5 mb-1 max-w-[62ch] text-subhead" : "mt-2.5 text-footnote",
         tone === "ok" && "text-success-text",
         tone === "warn" && "text-warn-text",
         tone === "danger" && "text-danger-text",
@@ -462,7 +466,7 @@ export function ToggleRow({
         {/* Same 17px line as TITLE. A switch row whose label sits two points
             smaller than the link row above it is the kind of drift that only
             shows when the two are on one screen. */}
-        <span className="flex items-start gap-1.5 text-[17px] leading-[1.35] font-medium">
+        <span className="flex items-start gap-1.5 text-body leading-[1.35] font-medium">
           <span className="line-clamp-2">{title}</span>
           {locked ? <Lock className="mt-1 size-[13px] shrink-0 text-muted" strokeWidth={2} /> : null}
         </span>
@@ -500,7 +504,7 @@ export function Panel({
       <div className="mb-2.5 px-1">
         <h2 className="label">{title}</h2>
         {sub ? (
-          <p className="mt-1 max-w-[62ch] text-[13px] leading-[1.5] text-text-3">{sub}</p>
+          <p className="mt-1 max-w-[62ch] text-footnote leading-[1.5] text-text-3">{sub}</p>
         ) : null}
       </div>
       <div
@@ -586,7 +590,7 @@ export function LinkRow({
     <Link
       href={href}
       onClick={() => haptic("light")}
-      className={cn(ROW, danger ? "text-danger-text hover:bg-danger/8 active:bg-danger/15" : LIVE)}
+      className={cn(ROW, danger ? "text-danger-text hover:bg-danger/15 active:bg-danger/22 focus-visible:bg-danger/15" : LIVE)}
     >
       {inner}
     </Link>
@@ -632,7 +636,7 @@ export function ActionRow({
       }}
       className={cn(
         ROW,
-        disabled ? "cursor-not-allowed opacity-55" : danger ? "text-danger-text hover:bg-danger/8 active:bg-danger/15" : LIVE,
+        disabled ? "cursor-not-allowed opacity-55" : danger ? "text-danger-text hover:bg-danger/15 active:bg-danger/22 focus-visible:bg-danger/15" : LIVE,
       )}
     >
       {icon ? (
@@ -741,7 +745,7 @@ export function StaticRow({
         <span className={TITLE}>{title}</span>
         {sub ? <span className={SUB}>{sub}</span> : null}
       </span>
-      {right ? <span className="shrink-0 text-[13px] text-muted">{right}</span> : null}
+      {right ? <span className="shrink-0 text-footnote text-muted">{right}</span> : null}
     </>
   );
   if (onClick) {
@@ -758,7 +762,7 @@ function Trailing({ right, chevron }: { right?: ReactNode; chevron?: string }) {
   if (!right) return <ChevronRight className={cn("size-[18px] shrink-0", chevron ?? "text-muted")} strokeWidth={2} />;
   return (
     <span className="flex shrink-0 items-center gap-2 text-muted">
-      <span className="text-[13px] tabular-nums">{right}</span>
+      <span className="text-footnote tabular-nums">{right}</span>
       <ChevronRight className={cn("size-[18px]", chevron)} strokeWidth={2} />
     </span>
   );
@@ -829,7 +833,7 @@ export function PillButton({
         </button>
       )}
       {sub ? (
-        <span className="px-1 text-center text-[12.5px] leading-snug text-muted">{sub}</span>
+        <span className="px-1 text-center text-caption1 leading-snug text-muted">{sub}</span>
       ) : null}
     </span>
   );

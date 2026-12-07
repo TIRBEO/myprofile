@@ -39,27 +39,27 @@ const CHOICE_KEY = "tirbeo:theme:local";
     `lib/tokens.test.ts` pins them against globals.css, because a
     picture of the app that quietly stops being the app is the exact drift
     the miniature was built to avoid. */
-const DARK_SWATCH = { bg: "#1c1c1e", bar: "#0064E0", card: "#2a2a2d", line: "#3d3d42", ink: "#dcdce0" };
-const LIGHT_SWATCH = { bg: "#f2f2f7", bar: "#0064E0", card: "#ffffff", line: "#dcdce0", ink: "#6b6b70" };
+const DARK_SWATCH = { bg: "#141414", bar: "#0095f6", card: "#1c1c1c", line: "#2f2f2f", ink: "#a8a8a8" };
+const LIGHT_SWATCH = { bg: "#fafafa", bar: "#0095f6", card: "#ffffff", line: "#dbdbdb", ink: "#6e6e6e" };
 
 export const THEMES: ThemeDef[] = [
   {
     id: "system",
-    label: "Follow device",
+    label: "System",
     description: "Uses the light or dark setting your phone or computer is already on",
     scheme: "dark",
     swatch: DARK_SWATCH,
   },
   {
     id: "dark",
-    label: "Midnight",
-    description: "Near-black ground, lighter plates, one blue for what you can press",
+    label: "Dark",
+    description: "Charcoal ground, lighter plates, one blue for what you can press",
     scheme: "dark",
     swatch: DARK_SWATCH,
   },
   {
     id: "light",
-    label: "Daylight",
+    label: "Light",
     description: "Pale grey canvas, white plates, near-black ink, blue for what matters",
     scheme: "light",
     swatch: LIGHT_SWATCH,
@@ -81,7 +81,9 @@ export function readTheme(): ThemeId {
   if (typeof window === "undefined") return DEFAULT_THEME;
   try {
     const chosen = window.localStorage.getItem(CHOICE_KEY);
-    return isThemeId(chosen) ? chosen : DEFAULT_THEME;
+    if (isThemeId(chosen)) return chosen;
+    const shared = window.localStorage.getItem(THEME_KEY);
+    return isThemeId(shared) ? shared : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
   }

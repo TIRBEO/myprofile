@@ -4,6 +4,7 @@ import { LANGUAGE_BOOT } from "@/lib/language";
 import { THEME_BOOT } from "@/lib/theme";
 import { ACCOUNT_STATE_BOOT } from "@/lib/account-prefetch";
 import { ThemeSync } from "@/components/theme-sync";
+import { SessionGuard } from "@/components/session-guard";
 import { LanguageProvider } from "@/components/language-provider";
 import { MachineTranslate } from "@/lib/machine-translate";
 import "./globals.css";
@@ -24,10 +25,10 @@ export const viewport: Viewport = {
   // Lets the tab bar sit under the home indicator on notched devices.
   viewportFit: "cover",
   // Follows the palette the boot script picks, so the browser chrome matches
-  // the canvas underneath it instead of always being black.
+  // the charcoal canvas underneath it.
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
   ],
 };
 
@@ -49,6 +50,7 @@ export default function RootLayout({
       </head>
       <body>
         <ThemeSync />
+        <SessionGuard />
         <ToastProvider>
           <LanguageProvider>{children}</LanguageProvider>
         </ToastProvider>

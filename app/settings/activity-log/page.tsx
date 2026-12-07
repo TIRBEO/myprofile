@@ -81,7 +81,7 @@ export default function ActivityLogPage() {
         <div className="space-y-6">
           {days.map((day) => (
             <section key={day.day}>
-              <h3 className="mb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
+              <h3 className="mb-1.5 text-caption2 font-semibold tracking-[0.12em] text-muted uppercase">
                 {day.day}
               </h3>
               <Group>
@@ -102,9 +102,6 @@ export default function ActivityLogPage() {
                           <span>{formatTime(entry.at)}</span>
                           {entry.youSaid ? <Answered entry={entry} /> : null}
                         </span>
-                        {/* The row's event reference — quoted to support,
-                            pasted into admin, unique to this change. */}
-                        <span className="font-mono text-[10.5px] text-muted/70">{entry.ref}</span>
                         {/* The place sits under the time, the way a post's location
                             sits under its photo — and only when the record has one. */}
                         {entry.location ? <Place name={entry.location} /> : null}
@@ -117,7 +114,7 @@ export default function ActivityLogPage() {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-[13px] leading-relaxed text-muted">
+        <p className="mt-6 text-footnote leading-relaxed text-muted">
           The log is empty. The first change you make will appear here.
         </p>
       )}
@@ -131,7 +128,7 @@ export default function ActivityLogPage() {
             haptic("light");
             setLimit((current) => current + PAGE);
           }}
-          className="mt-6 min-h-10 text-[13.5px] font-medium text-link underline underline-offset-2"
+          className="mt-6 min-h-10 text-footnote font-medium text-link underline underline-offset-2"
         >
           Show {PAGE} earlier changes
         </button>
@@ -154,7 +151,7 @@ function Place({ name }: { name: string }) {
   return (
     <span
       title={name}
-      className="flex max-w-[128px] items-center gap-1 text-[11px] leading-none text-muted"
+      className="flex max-w-[128px] items-center gap-1 text-caption2 leading-none text-muted"
     >
       <MapPin className="size-3 shrink-0" aria-hidden />
       <span className="truncate">{name}</span>
@@ -179,7 +176,7 @@ function Answered({ entry }: { entry: ChangeEntry }) {
       )}
     >
       {disputed ? (
-        <span className="text-[12px] leading-none font-bold">!</span>
+        <span className="text-caption1 leading-none font-bold">!</span>
       ) : (
         <Check className="size-3" strokeWidth={3} />
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Sheet, SheetOption } from "@/components/ig-ui";
 import { LoadFailed, TogglePageSkeleton } from "@/components/page-loading";
@@ -20,11 +20,13 @@ import {
   clearingLapsed,
   isPaused,
   pauseLabel,
+  peekEmailPrefs,
   readEmailPrefs,
   saveEmailPrefs,
 } from "@/lib/notification-prefs";
 import { useToast } from "@/lib/use-toast";
 import { usePageRefresh } from "@/lib/page-refresh";
+import { useRevalidate } from "@/lib/revalidate";
 
 /* ═══════════════════════════════════════════════════════════════════
    Email preferences.
@@ -70,9 +72,11 @@ export default function EmailPreferencesPage() {
   /* null = the account's answer hasn't been read yet. The switches wait for
      it rather than painting defaults and correcting themselves. A failed
      read is kept apart from an empty one, so the page can say which. */
-  const [prefs, setPrefs] = useState<EmailPrefs | null>(null);
+  const [prefs, setPrefs] = useState<EmailPrefs | null>(() => peekEmailPrefs());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  /** Synchronous copy of `pending` for callbacks that outlive a render. */
+  const pendingRef = useRef(false);
   const [pauseSheet, setPauseSheet] = useState(false);
   const [quietSheet, setQuietSheet] = useState<null | "start" | "end">(null);
   const [now, setNow] = useState(() => Date.now());
@@ -83,10 +87,17 @@ export default function EmailPreferencesPage() {
      twice. `load(true)` is the pull-to-refresh path, which means "ask the
      account again". */
   const load = useCallback((refresh = false) => {
-    setPrefs(null);
+    /* A page mount is not a reason to blank switches we already know: the
+       shared read hands back the last answer, and this revalidates behind it.
+       Only a visit with nothing in memory waits on the skeleton. */
+    if (!peekEmailPrefs()) setPrefs(null);
     setLoadError(null);
     readEmailPrefs({ refresh })
-      .then(setPrefs)
+      .then((next) => {
+        // A save that started while this was in the air is newer than this
+        // answer; its own reply settles the screen.
+        if (!pendingRef.current) setPrefs(next);
+      })
       .catch((err) => {
         setLoadError(
           err instanceof ApiError && err.message
@@ -102,6 +113,19 @@ export default function EmailPreferencesPage() {
 
   usePageRefresh(() => load(true));
 
+  /* The same choices can move on another device while this screen sits open.
+     Re-ask on a slow timer and whenever the tab comes back to the foreground —
+     never blanking the page, never clobbering a write still in the air. */
+  useRevalidate(async () => {
+    if (pendingRef.current) return;
+    try {
+      const next = await readEmailPrefs({ refresh: true });
+      if (!pendingRef.current) setPrefs(next);
+    } catch {
+      /* keep the last answer; the strip and pull-to-refresh cover outages */
+    }
+  });
+
   // Re-render on the minute so "Paused until …" and the auto-resume stay honest
   // — an expired emailPausedUntil reads as unpaused here and on the send path.
   useEffect(() => {
@@ -114,7 +138,9 @@ export default function EmailPreferencesPage() {
       server actually holds — not to a guess. Returns whether it landed. */
   async function save(patch: Partial<EmailPrefs>): Promise<boolean> {
     const before = prefs;
-    if (!before || pending) return false;
+    // The ref is already true the instant a save starts, so two taps in the
+    // same frame cannot both write and then settle on each other's replies.
+    if (!before || pendingRef.current) return false;
 
     /* A pause that ran out on its own leaves the account still saying
        "paused" until something writes. Any write now clears it, so the
@@ -123,6 +149,7 @@ export default function EmailPreferencesPage() {
     const payload: Partial<EmailPrefs> =
       "emailPaused" in patch ? patch : { ...patch, ...clearingLapsed(before, now) };
 
+    pendingRef.current = true;
     setPending(true);
     setPrefs({ ...before, ...payload });
     try {
@@ -137,6 +164,7 @@ export default function EmailPreferencesPage() {
       );
       return false;
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }

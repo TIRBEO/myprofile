@@ -63,7 +63,11 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
-function csrfToken(): string | undefined {
+/** The double-submit value login set as `__csrf`. Exported because the few
+ *  calls that cannot ride `request()` — the raw media-upload POSTs — still
+ *  need the same header, and one spelling of this read is what keeps them
+ *  from drifting into a hand-written regex that never matches. */
+export function csrfToken(): string | undefined {
   if (typeof document === "undefined") return undefined;
   const match = document.cookie.match(/(?:^|;\s*)__csrf=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : undefined;

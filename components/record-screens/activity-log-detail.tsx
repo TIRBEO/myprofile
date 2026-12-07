@@ -199,14 +199,14 @@ export default function ChangeDetailPage({ id }: { id: string }) {
           Same shape as the sign-in record: the question, its answers and
           the record's paperwork in one column, no plate behind it. */}
       <section className="mt-8">
-        <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">
+        <h2 className="text-body leading-snug font-semibold tracking-[-0.01em]">
           {answer === "not-me"
             ? "You said this wasn’t you"
             : answer === "recognised"
               ? "You confirmed this change"
               : "Was this you?"}
         </h2>
-        <p className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-muted">
+        <p className="mt-1 max-w-[58ch] text-footnote leading-relaxed text-muted">
           {answer === "not-me"
             ? `Log out to end every other session, then change your password.${record.youSaidAt ? ` You said this ${ago(record.youSaidAt)}.` : ""}`
             : answer === "recognised"
@@ -249,9 +249,6 @@ export default function ChangeDetailPage({ id }: { id: string }) {
         </div>
 
         <div className="mt-5 border-t border-divider pt-4">
-          <p className="text-center text-[12px] text-muted">
-            Event reference <code className="font-mono">{record.ref}</code>
-          </p>
           <div className="mt-3">
             <SupportPill
               refCode={record.ref}

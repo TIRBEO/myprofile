@@ -11,106 +11,134 @@
      page), and that inversion is the reason every section reads as a box
      inside a box. Nothing else about the layout had to change to fix it.
      systemGroupedBackground → cell → control → separator. */
-  --bg: #1c1c1e;
-  --card: #2a2a2d;
-  --surface: #2a2a2d;
-  --surface-2: #333337;
-  --surface-3: #3d3d42;
+  --bg: #141414;
+  --card: #1c1c1c;
+  --surface: #1c1c1c;
+  --surface-2: #232323;
+  --surface-3: #2b2b2b;
   --fg: #f5f5f5;
-  --muted: #dcdce0;
-  --link: #78a6ff;
-  --text-2: #d6d6db;
-  --text-3: #a1a1a6;
-  --text-4: #77777d;
+  --muted: #a8a8a8;
+  --link: #5cb8ff;
+  --text-2: #f5f5f5;
+  --text-3: #a8a8a8;
+  --text-4: #8e8e8e;
   /* Was #72727a. The field colour moved up to #3a3a3c in this pass, and a
      placeholder is the one text colour that has to be measured against the
      *field* rather than the plate: at the old value it sat at 2.38:1 on the
      new one, which is too faint to read as an instruction. Still the least
      emphatic grey in the palette — `--text-4` and `--muted` both sit above it. */
-  --placeholder: #b0b0b6;
-  --border: #3d3d42;
-  --border-strong: #4a4a50;
-  --divider: #3d3d42;
+  --placeholder: #8e8e8e;
+  --border: #2f2f2f;
+  --border-strong: #3d3d3d;
+  --border-hover: #444444;
+  --divider: #2f2f2f;
   /* A hover has to be lighter than the plate it is on. It used to be exactly
      `--bg`, which was invisible on a dark page and read as a hole punched in
      the row once the plate got lighter. */
-  --hover: #333337;
-  --accent: #0064E0;
-  --accent-hover: #0a5ac9;
+  --hover: #282828;
+  --accent: #0095f6;
+  --accent-hover: #1877f2;
   --ig: #f5f5f5;
   --ig-hover: #ffffff;
   --ig-press: #dcdce0;
   --accent-2: #f5f5f5;
   --accent-2-hover: #ffffff;
   --accent-2-press: #dcdce0;
-  --accent-soft: rgba(245, 245, 245, 0.16);
+  --accent-soft: rgba(0, 149, 246, 0.15);
   /* The fill and the text are two different blues on purpose: the deep brand
      blue works as a button plate with white type, but the same value as words
      on a dark plate fails AA — so the text role takes a lighter blue that
      clears 4.5:1. */
-  --accent-text: #5aa9ff;
+  --accent-text: #5cb8ff;
   --accent-fg: #ffffff;
-  --danger: #ff5a60;
+  --danger: #ed4956;
   --danger-hover: #e04a50;
-  --danger-text: #ff5a60;
-  --success: #42b875;
-  --success-text: #42b875;
-  --warn: #e6b65c;
-  --warn-text: #e6b65c;
+  --danger-text: #ff6b75;
+  /* The deletion clock: a deeper red than the general danger ink, so a
+     scheduled close reads as its own severity rather than an error. */
+  --danger-deep: #d92d20;
+  --success: #1cd14f;
+  --success-text: #1cd14f;
+  --warn: #ffd60a;
+  --warn-text: #ffd60a;
   /* `-apple-system` first, and no SF Pro by name. There is no SF Pro file or
      licence in this repo, and where one *is* installed it matches this name
      statically — which defeats the generic family that is the only route to
      SF Pro's optical-size switching and per-size tracking. */
-  --stack-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
+  --stack-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --rail: #232326;
-  --scrim: rgb(0 0 0 / 62%);
-  --track: #48484a;
-  --focus-ring: #5aa9ff;
-  --autofill-fill: #3d3d42;
+  --rail: #141414;
+  --scrim: rgb(0 0 0 / 65%);
+  --track: #3d3d3d;
+  --focus-ring: #0095f6;
+  --autofill-fill: #282828;
   --ink: #ffffff;
   --ink-fg: #000000;
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 45%), 0 10px 26px -18px rgb(0 0 0 / 60%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 45%), 0 10px 26px -18px rgb(0 0 0 / 60%);
-  --shadow-sheet: 0 -20px 60px -12px rgb(0 0 0 / 68%);
-  --shadow-pop: 0 16px 44px -12px rgb(0 0 0 / 62%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
+    0 18px 44px -22px rgb(0 0 0 / 60%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
   /* Accounts-app aliases — identical values, shared naming so component
      class strings (bg-field, text-text-3, border-hairline…) render the
      same in both apps. */
-  --field: #333337;
-  --field-hover: #3d3d42;
-  --field-focus: #4a4a50;
+  --field: #1c1c1c;
+  --field-hover: #282828;
+  --field-focus: #2a2a2a;
+  --surface-hover: #333333;
   /* Apple's `systemFill`: the grey a secondary control is cut from. It is a
      translucent grey rather than an opaque hex so the same value works on a
      plate, on a field, and on the sheet's own surface — each of which is a
      different colour underneath it. */
-  --fill: rgba(120, 120, 128, 0.24);
-  --fill-hover: rgba(120, 120, 128, 0.34);
-  --fill-press: rgba(120, 120, 128, 0.42);
+  --fill: #282828;
+  --fill-hover: #333333;
+  --fill-press: #3d3d3d;
   --btn-disabled-bg: rgba(255, 255, 255, 0.12);
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
-  --hairline: #3d3d42;
-  --glass: rgba(28, 28, 30, 0.85);
-  --glass-2: rgba(28, 28, 30, 0.94);
-  --glass-3: #1c1c1e;
-  --accent-press: #084fb0;
+  /* Instagram's button language: one flat blue for every primary action, one
+     solid grey for the way out. No gradients, no glow, 8px corners. */
+  --ig-btn: #1560c9;
+  --ig-btn-hover: #1153ad;
+  --ig-btn-press: #0e4691;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-disabled: #123a66;
+  --ig-btn-disabled-fg: rgba(255, 255, 255, 0.58);
+  --ig-btn-2: #363636;
+  --ig-btn-2-hover: #2b2b2b;
+  --ig-btn-2-fg: #f5f5f5;
+  --hairline: #2f2f2f;
+  --glass: rgba(20, 20, 20, 0.85);
+  --glass-2: rgba(20, 20, 20, 0.92);
+  --glass-3: #1c1c1c;
+  --accent-press: #1877f2;
   /* Filled-button blue, unified with the rest of the fleet (accounts/social/
      landing). iOS #007aff/#0a84ff under white text is 4.02:1/3.65:1 — fails AA;
      this Instagram blue sits at 5.39:1 on white, so it clears the floor and one
      brand blue reads across every app instead of two near-identical ones. */
-  --accent-solid: #0064E0;
+  --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
-  --accent-soft-ring: rgba(245, 245, 245, 0.35);
-  --ambient: rgba(255, 255, 255, 0.05);
-  --faint: rgba(255, 255, 255, 0.06);
+  --accent-soft-ring: rgba(0, 149, 246, 0.35);
+  --ambient: rgba(255, 255, 255, 0.04);
+  --faint: rgba(255, 255, 255, 0.05);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
-  --chart-1: #f5f5f5;
-  --chart-2: #32d74b;
+  --chart-1: #0095f6;
+  --chart-2: #1cd14f;
   --chart-3: #ffd60a;
-  --chart-4: #ff453a;
-  --chart-5: #64aaff;
+  --chart-4: #ed4956;
+  --chart-5: #a8a8a8;
+  --btn-line: #3d3d3d;
+  --btn-line-hover: #4d4d4d;
+  --accent-glow: rgba(0, 149, 246, 0.35);
+  --plate: #1c1c1c;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glow-a: none;
+  --glow-b: none;
+  --btn-primary-bg: #0095f6;
+  --btn-primary-bg-hover: #1877f2;
+  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
+  --press-shade: rgba(0, 0, 0, 0.28);
 }
 
 /* Light palette. Same token names, same ladder: systemGroupedBackground
@@ -119,79 +147,106 @@
    with, so the two are one language rather than two dialects. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f2f2f7;
+  --bg: #fafafa;
   --card: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f2f2f7;
-  --surface-3: #e8e8ee;
-  --fg: #111111;
-  --muted: #6b6b70;
-  --link: #0050c9;
-  --text-2: #3a3a3d;
-  --text-3: #6b6b70;
-  --text-4: #75757a;
-  --placeholder: #75757a;
+  --surface-2: #fafafa;
+  --surface-3: #efefef;
+  --fg: #262626;
+  --muted: #6e6e6e;
+  --link: #0064c8;
+  --text-2: #262626;
+  --text-3: #6e6e6e;
+  --text-4: #8e8e8e;
+  --placeholder: #757575;
   /* Landing's values: a border-only plate needs an edge that actually reads
      against the white — #eaeaea vanished once the plate shadow came off. */
-  --border: #e8e8e8;
-  --border-strong: #dcdcdc;
-  --divider: #dcdce0;
-  --hover: #ebebee;
-  --accent: #0064E0;
-  --accent-hover: #0a5ac9;
-  --accent-solid: #0064E0;
+  --border: #dbdbdb;
+  --border-strong: #c7c7c7;
+  --border-hover: #dcdcdc;
+  --divider: #dbdbdb;
+  --hover: #efefef;
+  --accent: #0095f6;
+  --accent-hover: #1877f2;
+  --accent-solid: #0064e0;
   --accent-solid-hover: #0a5ac9;
-  --ig: #0064E0;
-  --ig-hover: #0a5ac9;
-  --ig-press: #084fb0;
-  --accent-2: #0064E0;
-  --accent-2-hover: #0a5ac9;
-  --accent-2-press: #084fb0;
-  --accent-soft: rgba(0, 100, 224, 0.1);
-  --accent-text: #0050c9;
+  --ig: #111111;
+  --ig-hover: #000000;
+  --ig-press: #2b2b2b;
+  --accent-2: #262626;
+  --accent-2-hover: #000000;
+  --accent-2-press: #3a3a3a;
+  --accent-soft: rgba(0, 149, 246, 0.10);
+  --accent-text: #0064c8;
   --accent-fg: #ffffff;
-  --danger: #d9363e;
+  --danger: #ed4956;
   --danger-hover: #bf2b32;
   --danger-text: #c0262d;
-  --success: #248a52;
-  --success-text: #248a52;
-  --warn: #b7791f;
-  --warn-text: #b7791f;
+  --danger-deep: #a10e17;
+  --success: #177a4f;
+  --success-text: #177a4f;
+  --warn: #8f5c0d;
+  --warn-text: #8f5c0d;
   --rail: #ffffff;
-  --scrim: rgb(18 19 22 / 45%);
-  --track: #dcdcdc;
-  --focus-ring: #0064E0;
-  --autofill-fill: #f0f0f0;
-  --ink: #111111;
+  --scrim: rgb(0 0 0 / 40%);
+  --track: #dbdbdb;
+  --focus-ring: #0095f6;
+  --autofill-fill: #fafafa;
+  --ink: #262626;
   --ink-fg: #ffffff;
-  --shadow-ambient: 0 1px 2px rgb(18 19 22 / 8%);
-  --shadow-card: 0 1px 2px rgb(18 19 22 / 7%), 0 14px 36px -20px rgb(18 19 22 / 20%);
-  --shadow-sheet: 0 -20px 56px -12px rgb(18 19 22 / 26%), 0 2px 8px rgb(18 19 22 / 12%);
-  --shadow-pop: 0 14px 36px -10px rgb(18 19 22 / 22%), 0 2px 6px rgb(18 19 22 / 10%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
+    0 18px 44px -22px rgb(0 0 0 / 60%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
   --field: #ffffff;
-  --field-hover: #f5f5f5;
-  --field-focus: #ececee;
-  --fill: rgba(120, 120, 128, 0.16);
-  --fill-hover: rgba(120, 120, 128, 0.24);
-  --fill-press: rgba(120, 120, 128, 0.32);
-  --btn-disabled-bg: rgba(18, 19, 22, 0.08);
-  --btn-disabled-fg: rgba(18, 19, 22, 0.42);
-  --hairline: #dcdce0;
-  --glass: rgba(255, 255, 255, 0.86);
-  --glass-2: rgba(255, 255, 255, 0.95);
+  --field-hover: #fafafa;
+  --field-focus: #f5f5f5;
+  --surface-hover: #f0f0f0;
+  --fill: #efefef;
+  --fill-hover: #dbdbdb;
+  --fill-press: #c7c7c7;
+  --btn-disabled-bg: rgba(0, 0, 0, 0.08);
+  --btn-disabled-fg: rgba(0, 0, 0, 0.4);
+  --ig-btn: #0b4da2;
+  --ig-btn-hover: #0a3f85;
+  --ig-btn-press: #083571;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-disabled: #c7dbf7;
+  --ig-btn-disabled-fg: #5d7599;
+  --ig-btn-2: #efefef;
+  --ig-btn-2-hover: #dbdbdb;
+  --ig-btn-2-fg: #262626;
+  --hairline: #dbdbdb;
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-2: rgba(255, 255, 255, 0.96);
   --glass-3: #ffffff;
-  --accent-press: #084fb0;
-  --accent-soft-ring: rgba(0, 100, 224, 0.32);
-  --ambient: rgba(18, 19, 22, 0.04);
-  --faint: rgba(18, 19, 22, 0.05);
-  --chart-1: #0064E0;
-  --chart-2: #248a52;
-  --chart-3: #b7791f;
-  --chart-4: #d9363e;
-  --chart-5: #86868b;
+  --accent-press: #1877f2;
+  --accent-soft-ring: rgba(0, 149, 246, 0.28);
+  --ambient: rgba(0, 0, 0, 0.04);
+  --faint: rgba(0, 0, 0, 0.05);
+  --chart-1: #0095f6;
+  --chart-2: #177a4f;
+  --chart-3: #8f5c0d;
+  --chart-4: #ed4956;
+  --chart-5: #6e6e6e;
+  --btn-line: #dbdbdb;
+  --btn-line-hover: #c7c7c7;
+  --accent-glow: rgba(0, 149, 246, 0.28);
+  --plate: #ffffff;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glow-a: none;
+  --glow-b: none;
+  --btn-primary-bg: #0095f6;
+  --btn-primary-bg-hover: #1877f2;
+  --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
+  --press-shade: rgba(0, 0, 0, 0.06);
 }
 
 @theme inline {
+  --font-sans: var(--stack-sans);
+  --font-display: var(--stack-sans);
+  --font-mono: var(--stack-mono);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -201,6 +256,7 @@
   --color-link: var(--link);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-border-hover: var(--border-hover);
   --color-divider: var(--divider);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
@@ -211,6 +267,10 @@
   --color-ig-press: var(--ig-press);
   --color-accent-text: var(--accent-text);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-hover: var(--accent-2-hover);
+  --color-accent-2-press: var(--accent-2-press);
+  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
   --color-danger-text: var(--danger-text);
@@ -234,6 +294,7 @@
   --color-placeholder: var(--placeholder);
   --color-field: var(--field);
   --color-field-hover: var(--field-hover);
+  --color-surface-hover: var(--surface-hover);
   --color-fill: var(--fill);
   --color-fill-hover: var(--fill-hover);
   --color-fill-press: var(--fill-press);
@@ -244,6 +305,10 @@
   --color-glass-3: var(--glass-3);
   --color-ambient: var(--ambient);
   --color-accent-press: var(--accent-press);
+  --color-btn-line: var(--btn-line);
+  --color-btn-line-hover: var(--btn-line-hover);
+  --color-btn-disabled-bg: var(--btn-disabled-bg);
+  --color-btn-disabled-fg: var(--btn-disabled-fg);
   /* Landing's radius ladder (docs/design/apple-tokens.css): 14px rows-in-card,
      17px cards/fields, 20px sheets/large plates. */
   --radius-sm: 8px;
@@ -251,6 +316,55 @@
   --radius-lg: 14px;
   --radius-xl: 17px;
   --radius-2xl: 20px;
+  /* ── Tirbeo Type System ──────────────────────────────────────────
+     One scale for every surface. Canonical source:
+     packages/design-tokens/src/typography.css — keep this copy in step.
+     Sizes are rem so browser zoom and OS text settings both scale. */
+  --text-nano: 0.5625rem; /* 9/12 */
+  --text-nano--line-height: 0.75rem;
+  --text-caption2: 0.6875rem; /* 11/14 */
+  --text-caption2--line-height: 0.875rem;
+  --text-caption1: 0.75rem; /* 12/16 */
+  --text-caption1--line-height: 1rem;
+  --text-footnote: 0.8125rem; /* 13/18 */
+  --text-footnote--line-height: 1.125rem;
+  --text-small: 0.875rem; /* 14/20 */
+  --text-small--line-height: 1.25rem;
+  --text-subhead: 0.9375rem; /* 15/20 */
+  --text-subhead--line-height: 1.25rem;
+  --text-callout: 1rem; /* 16/21 */
+  --text-callout--line-height: 1.3125rem;
+  --text-body: 1.0625rem; /* 17/22 */
+  --text-body--line-height: 1.375rem;
+  --text-lead: 1.125rem; /* 18/24 */
+  --text-lead--line-height: 1.5rem;
+  --text-subtitle: 1.1875rem; /* 19/25 */
+  --text-subtitle--line-height: 1.5625rem;
+  --text-title3: 1.25rem; /* 20/25 */
+  --text-title3--line-height: 1.5625rem;
+  --text-title2: 1.375rem; /* 22/28 */
+  --text-title2--line-height: 1.75rem;
+  --text-title1: 1.625rem; /* 26/32 */
+  --text-title1--line-height: 2rem;
+  --text-large: 1.875rem; /* 30/37 */
+  --text-large--line-height: 2.3125rem;
+  --text-display: 2.125rem; /* 34/41 */
+  --text-display--line-height: 2.5625rem;
+  --text-hero: 5rem; /* 80/1 */
+  --text-hero--line-height: 1;
+  --text-headline: 1.0625rem; /* 17/22 semibold */
+  --text-headline--line-height: 1.375rem;
+  --text-headline--font-weight: 600;
+  --text-page: 1.375rem; /* 22/28 */
+  --text-page--line-height: 1.75rem;
+  --text-section: 1.25rem; /* 20/25 */
+  --text-section--line-height: 1.5625rem;
+  --text-compact: 0.9375rem; /* 15/20 */
+  --text-compact--line-height: 1.25rem;
+  --text-label: 0.8125rem; /* 13/18 */
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem; /* 12/16 */
+  --text-caption--line-height: 1rem;
   --animate-fade-in: fade-in 180ms ease-out both;
   --animate-fade-out: fade-out 200ms ease-in both;
   --animate-scale-in: scale-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -276,10 +390,13 @@
   }
 
   /* Inputs draw their own focus (accent border + soft ring), like the
-     accounts app — no outline crossing the field. */
+     accounts app — no outline crossing the field. The ring above is
+     `!important`, so this has to be too: without it every field inherited the
+     blue ring the ring rule paints, which is what put a hard blue box around
+     the message composer on focus. */
   :where(input, textarea, select),
   :where(input, textarea, select):focus-visible {
-    outline: none;
+    outline: none !important;
   }
 
   input:-webkit-autofill,
@@ -319,7 +436,7 @@ body {
      when the font comes from the platform. An installed "SF Pro Text" file
      would pin one cut; -apple-system is what earns this for free. */
   font-optical-sizing: auto;
-  font-size: 15px;
+  font-size: var(--text-subhead);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -525,17 +642,27 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .tb-heading {
-  font-size: clamp(30px, 1vw + 26px, 36px);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 0.8vw + 20px, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-align: center;
   text-wrap: balance;
   color: var(--fg);
 }
 
+/* The page title, Instagram's profile-header weight: 24px semibold, no
+   tracking games, sentence case. */
+.hig-large-title {
+  font-size: clamp(22px, 0.6vw + 19px, 25px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
 .tb-sub {
-  font-size: 16px;
+  font-size: var(--text-callout);
   line-height: 1.6;
   text-align: center;
   text-wrap: balance;
@@ -545,14 +672,14 @@ input[type="number"]::-webkit-outer-spin-button {
 .tb-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 500;
   color: var(--text-2);
 }
 
 .tb-hint {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--text-small);
   line-height: 1.45;
   color: var(--text-3);
 }
@@ -565,7 +692,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .form-notice {
   margin-top: -8px;
   text-align: center;
-  font-size: 14.5px;
+  font-size: var(--text-small);
   font-weight: 600;
   animation: fade-in 180ms var(--ease-enter) both;
 }
@@ -583,14 +710,12 @@ input[type="number"]::-webkit-outer-spin-button {
   align-items: center;
   gap: 9px;
   padding: 14px 20px;
-  border: 1px solid var(--hairline);
-  border-radius: 9999px;
-  background: var(--glass-2);
-  box-shadow: var(--shadow-pop);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  font-size: 15px;
-  color: var(--fg);
+  border: 0;
+  border-radius: 8px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  font-size: var(--text-small);
+  color: #ffffff;
   will-change: transform, opacity;
 }
 
@@ -619,9 +744,8 @@ input[type="number"]::-webkit-outer-spin-button {
    scrolling under a sticky header never reads through it. Only the headers
    that actually float get this; a plate is still an opaque plate. */
 .glass-bar {
-  background: var(--glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
 /* ── Buttons ─────────────────────────────────────────────────────────
@@ -640,23 +764,22 @@ input[type="number"]::-webkit-outer-spin-button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   background: transparent;
   color: var(--fg);
-  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  opacity: 0.7;
 }
 
 .btn:disabled {
@@ -686,18 +809,18 @@ input[type="number"]::-webkit-outer-spin-button {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   padding: 0 20px;
-  border-radius: 999px;
+  /* Instagram's sheet buttons: a 8px rectangle, never a capsule. */
+  border-radius: 8px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
 }
 
 .sheet-pill:active:not(:disabled) {
-  transform: scale(0.985);
+  opacity: 0.7;
 }
 
 .sheet-pill:focus-visible {
@@ -707,29 +830,37 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .sheet-pill:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: 0.3;
 }
 
-/* Cancel — a quiet fill, legible ink, one step back from the accent. */
+/* Cancel — Instagram's secondary: a solid grey plate, no outline. */
 .sheet-pill-cancel {
-  background: var(--fill);
-  color: var(--fg);
+  background: var(--ig-btn-2);
+  color: var(--ig-btn-2-fg);
 }
 
 .sheet-pill-cancel:hover:not(:disabled) {
-  background: var(--fill-hover);
+  background: var(--ig-btn-2-hover);
 }
 
-/* Save / the decision — the filled plate. Accent when it builds or changes,
-   red when it takes something away. */
+/* Save / the decision — the flat Instagram blue, red when it takes
+   something away. */
 .sheet-pill-confirm {
-  background: var(--accent-solid);
-  color: var(--accent-fg);
-  font-weight: 700;
+  background: var(--ig-btn);
+  color: var(--ig-btn-fg);
+  font-weight: 600;
 }
 
 .sheet-pill-confirm:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
+  background: var(--ig-btn-hover);
+}
+
+/* Disabled is a solid, quiet blue — not the enabled plate at 30%, which on
+   the dark sheet read as a dead black bar. */
+.sheet-pill-confirm:disabled {
+  background: var(--ig-btn-disabled);
+  color: var(--ig-btn-disabled-fg);
+  opacity: 1;
 }
 
 .sheet-pill-danger {
@@ -763,34 +894,39 @@ input[type="number"]::-webkit-outer-spin-button {
    accent the interface spends. A disabled fill mutes the plate and the label
    (iOS), rather than showing the enabled colour through glass. */
 .btn-primary {
-  background: var(--accent-solid);
-  color: var(--accent-fg);
+  background: var(--ig-btn);
+  color: var(--ig-btn-fg);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
+  background: var(--ig-btn-hover);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--accent-press);
+  background: var(--ig-btn-press);
+  opacity: 0.7;
 }
 
+/* Disabled stays blue, one step under the live plate, with a legible label —
+   a filled button that has gone black reads as broken, not inactive. */
 .btn-primary:disabled {
-  background: var(--btn-disabled-bg);
-  color: var(--btn-disabled-fg);
+  background: var(--ig-btn-disabled);
+  color: var(--ig-btn-disabled-fg);
+  opacity: 1;
 }
 
 .btn-secondary {
-  background: var(--fill);
-  color: var(--accent-text);
+  background: var(--ig-btn-2);
+  color: var(--ig-btn-2-fg);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--fill-hover);
+  background: var(--ig-btn-2-hover);
 }
 
 .btn-secondary:active:not(:disabled) {
-  background: var(--fill-press);
+  background: var(--ig-btn-2-hover);
+  opacity: 0.7;
 }
 
 .btn-secondary:disabled {
@@ -824,7 +960,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .btn-sm {
   min-height: 36px;
   padding: 0 14px;
-  font-size: 13.5px;
+  font-size: var(--text-footnote);
 }
 
 /* This app's hero size (landing has none): the settings screens' single
@@ -832,7 +968,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .btn-lg {
   min-height: 50px;
   padding: 0 24px;
-  font-size: 16px;
+  font-size: var(--text-callout);
 }
 
 .btn-block {
@@ -853,9 +989,8 @@ input[type="number"]::-webkit-outer-spin-button {
   border-radius: 4px;
   background: transparent;
   font: inherit;
-  font-size: 14.5px;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   color: var(--text-3);
@@ -884,7 +1019,7 @@ input[type="number"]::-webkit-outer-spin-button {
 .grouped {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 17px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -918,11 +1053,12 @@ input[type="number"]::-webkit-outer-spin-button {
    two screens. */
 .label {
   font-family: var(--stack-sans);
-  font-size: 13px;
+  font-size: var(--text-footnote);
   line-height: 1.35;
   font-weight: 600;
-  letter-spacing: -0.004em;
+  letter-spacing: 0;
   color: var(--text-3);
+  text-transform: none;
 }
 
 /* The fleet's one loading shape (accounts and social carry the same recipe).
@@ -1203,9 +1339,9 @@ body:has(.auth-dark) {
   font-size: var(--u);
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 17px;
+  border-radius: 8px;
   background: var(--card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .login-page .login-card[data-wide="true"] {
@@ -1303,7 +1439,7 @@ body:has(.auth-dark) {
   gap: 4px;
   width: 100%;
   padding-top: 18px;
-  font-size: 12.5px;
+  font-size: var(--text-caption1);
   color: var(--text-4);
   user-select: none;
 }
@@ -1352,13 +1488,13 @@ body:has(.auth-dark) {
   }
 
   .login-page .login-card .tb-heading {
-    font-size: 32px;
+    font-size: var(--text-large);
     letter-spacing: -0.03em;
     line-height: 1.12;
   }
 
   .login-page .login-card .tb-sub {
-    font-size: 15px;
+    font-size: var(--text-subhead);
   }
 
   .login-page .login-head {
@@ -1381,7 +1517,7 @@ body:has(.auth-dark) {
     height: 48px;
     border-radius: 14px;
     border-color: var(--border);
-    font-size: 16px;
+    font-size: var(--text-callout);
   }
 
   .login-page .login-card button[type='submit'] {
@@ -1402,7 +1538,7 @@ body:has(.auth-dark) {
   }
 
   .login-page .login-card .tb-heading {
-    font-size: 30px;
+    font-size: var(--text-large);
     letter-spacing: -0.03em;
   }
 
@@ -1450,7 +1586,7 @@ body:has(.auth-dark) {
   }
 
   .login-page .login-card .tb-heading {
-    font-size: 36px;
+    font-size: var(--text-display);
     letter-spacing: -0.035em;
     line-height: 1.1;
     color: var(--fg);
@@ -1461,7 +1597,7 @@ body:has(.auth-dark) {
   }
 
   .login-page .login-card .tb-label {
-    font-size: 15px;
+    font-size: var(--text-subhead);
     font-weight: 600;
     color: var(--text-3);
     margin-bottom: 8px;
@@ -1469,7 +1605,7 @@ body:has(.auth-dark) {
 
   .login-page .login-card input {
     height: 48px;
-    font-size: 16px;
+    font-size: var(--text-callout);
     border-radius: 14px;
     background: var(--field);
     border-color: var(--border);
@@ -1492,7 +1628,7 @@ body:has(.auth-dark) {
 
   .login-page .login-card button[type='submit'] {
     height: 48px;
-    font-size: 15px;
+    font-size: var(--text-subhead);
     border-radius: 999px;
   }
 
@@ -1500,7 +1636,7 @@ body:has(.auth-dark) {
     margin-top: 32px;
     padding-top: 26px;
     text-align: center;
-    font-size: 15px;
+    font-size: var(--text-subhead);
   }
 
   .login-page .legal-bar {

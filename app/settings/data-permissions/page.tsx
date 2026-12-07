@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LoadFailed, TogglePageSkeleton } from "@/components/page-loading";
 import {
@@ -10,8 +10,9 @@ import {
   ToggleRow,
 } from "@/components/settings-shell";
 import { ApiError } from "@/lib/api";
-import { DataUsagePrefs, readDataUsage, saveDataUsage } from "@/lib/data-usage";
+import { DataUsagePrefs, peekDataUsage, readDataUsage, saveDataUsage } from "@/lib/data-usage";
 import { usePageRefresh } from "@/lib/page-refresh";
+import { useRevalidate } from "@/lib/revalidate";
 import { noteAnalyticsCookiesConsent } from "@/lib/telemetry";
 import { useToast } from "@/lib/use-toast";
 
@@ -34,16 +35,23 @@ import { useToast } from "@/lib/use-toast";
 export default function DataPermissionsPage() {
   /* null = the account's answer hasn't been read yet. A failed read is kept
      apart from an empty one, so the page can say which. */
-  const [prefs, setPrefs] = useState<DataUsagePrefs | null>(null);
+  const [prefs, setPrefs] = useState<DataUsagePrefs | null>(() => peekDataUsage());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  /** Synchronous copy of `pending` for callbacks that outlive a render. */
+  const pendingRef = useRef(false);
   const toast = useToast();
 
-  const load = useCallback(() => {
-    setPrefs(null);
+  const load = useCallback((refresh = false) => {
+    // Paint the last known answer while the account is re-asked; only a
+    // visit with nothing in memory waits on the skeleton.
+    if (!peekDataUsage()) setPrefs(null);
     setLoadError(null);
-    readDataUsage()
-      .then(setPrefs)
+    readDataUsage({ refresh })
+      .then((next) => {
+        // A save in flight is newer than this read; its reply settles it.
+        if (!pendingRef.current) setPrefs(next);
+      })
       .catch((err) => {
         setLoadError(
           err instanceof ApiError && err.message
@@ -57,14 +65,30 @@ export default function DataPermissionsPage() {
     load();
   }, [load]);
 
-  usePageRefresh(load);
+  usePageRefresh(() => load(true));
+
+  /* Choices can move on another device while this screen sits open. Re-ask
+     on a slow timer and when the tab returns — without blanking the page or
+     overriding a write still in the air. */
+  useRevalidate(async () => {
+    if (pendingRef.current) return;
+    try {
+      const next = await readDataUsage({ refresh: true });
+      if (!pendingRef.current) setPrefs(next);
+    } catch {
+      /* keep the last answer; pull-to-refresh covers an outage */
+    }
+  });
 
   /** Write to the account, optimistically, and settle on the server's full
       merged answer. A refused write rolls the control back to the value the
       server actually holds — not to a guess. Returns whether it landed. */
   async function save(patch: Partial<DataUsagePrefs>): Promise<boolean> {
     const before = prefs;
-    if (!before || pending) return false;
+    // The ref is already true the instant a save starts, so two taps in the
+    // same frame cannot both write and then settle on each other's replies.
+    if (!before || pendingRef.current) return false;
+    pendingRef.current = true;
     setPending(true);
     setPrefs({ ...before, ...patch });
     try {
@@ -79,13 +103,14 @@ export default function DataPermissionsPage() {
       );
       return false;
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }
 
   if (loadError)
     return (
-      <LoadFailed title="Data and permissions" message={loadError} onRetry={load} />
+      <LoadFailed title="Data and permissions" message={loadError} onRetry={() => load(true)} />
     );
 
   if (!prefs) return <TogglePageSkeleton title="Data and permissions" count={4} />;

@@ -25,6 +25,7 @@ export const dynamic = "force-dynamic";
 /** Brain path prefixes this bridge will forward to. */
 const ALLOWED = new Set([
   "settings",
+  "media",
   "preferences",
   "notifications",
   "security",
@@ -71,6 +72,19 @@ function permitted(slug: string[]): boolean {
   if (slug[0] === "auth") return ALLOWED_AUTH.has(slug.slice(1).join("/"));
   if (slug[0] === "users") return ALLOWED_USERS.has(slug.slice(1).join("/"));
   return ALLOWED.has(slug[0]);
+}
+
+function isBinaryContentType(value: string | null): boolean {
+  if (!value) return false;
+  const type = value.split(";")[0].trim().toLowerCase();
+  return (
+    type.startsWith("image/") ||
+    type.startsWith("video/") ||
+    type.startsWith("audio/") ||
+    type === "application/pdf" ||
+    type === "application/octet-stream" ||
+    type === "application/zip"
+  );
 }
 
 function notFound() {
@@ -142,6 +156,11 @@ async function forward(
   // otherwise every settings write would 403 while reads work fine.
   const csrf = request.headers.get("x-csrf-token");
   if (csrf) headers["x-csrf-token"] = csrf;
+  /* The upload fallback names its authorization in a header, and the brain
+     cannot guess it. Forwarded exactly like the CSRF token beside it — this is
+     the caller's own upload id, nothing another account could use. */
+  const uploadId = request.headers.get("x-upload-id");
+  if (uploadId) headers["x-upload-id"] = uploadId;
   // A WebAuthn ceremony verifies the origin *inside* the authenticator's
   // signed answer against the origin the account was told to expect. Without
   // this header the brain can only guess from its own host, and the guess is
@@ -201,9 +220,14 @@ async function forward(
     if (safeAgent) headers["x-origin-user-agent"] = safeAgent;
   }
 
-  let body: string | undefined;
+  /* JSON travels as text so the brain sees exactly what the screen wrote. A
+     file does not: decoding a JPEG or a PDF as UTF-8 replaces every invalid
+     byte and the object that lands in storage is corrupt — and the upload
+     fallback (`/api/media/uploads/upload`) posts the raw bytes through this
+     same door. Those content types are read as bytes instead. */
+  let body: BodyInit | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {
-    body = await request.text();
+    body = isBinaryContentType(request.headers.get("content-type")) ? await request.arrayBuffer() : await request.text();
   }
 
   const controller = new AbortController();

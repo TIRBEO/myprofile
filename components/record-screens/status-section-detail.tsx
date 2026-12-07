@@ -74,7 +74,7 @@ export default function StatusSectionPage({ section }: { section: string }) {
   if (!state.section) {
     return (
       <SettingsPage title="Account status">
-        <p className="mt-1 max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="mt-1 max-w-[58ch] text-small leading-relaxed text-muted">
           That check doesn&apos;t exist. Account status lists its checks on one page — pick the one
           you meant.
         </p>
@@ -87,12 +87,12 @@ export default function StatusSectionPage({ section }: { section: string }) {
 
   return (
     <SettingsPage title={detail.title}>
-      <p className="mt-1 mb-2 max-w-[58ch] text-[14px] leading-relaxed text-muted">
+      <p className="mt-1 mb-2 max-w-[58ch] text-small leading-relaxed text-muted">
         {detail.summary}
       </p>
 
       {clean ? (
-        <p className="mt-4 max-w-[58ch] text-[14px] leading-relaxed text-success-text">
+        <p className="mt-4 max-w-[58ch] text-small leading-relaxed text-success-text">
           Nothing has been decided here.
         </p>
       ) : (

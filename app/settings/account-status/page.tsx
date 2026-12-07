@@ -14,6 +14,7 @@ import { LoadFailed } from "@/components/page-loading";
 import { ApiError } from "@/lib/api";
 import { type StatusSection, loadAccountChecks } from "@/lib/account-status";
 import { usePageRefresh } from "@/lib/page-refresh";
+import { useRevalidate } from "@/lib/revalidate";
 import { useAccountState } from "@/lib/account-lifecycle";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -68,6 +69,20 @@ export default function AccountStatusPage() {
   }, [load]);
 
   usePageRefresh(load);
+
+  /* A decision can land on the account while this screen sits open. Re-ask on
+     the same contract the email and cookie screens use; a failed revalidation
+     keeps the answer already on screen. */
+  useRevalidate(async () => {
+    try {
+      const { level: freshLevel, sections } = await loadAccountChecks();
+      setLevel(freshLevel);
+      setData(sections);
+      setLoadError(null);
+    } catch {
+      /* keep what is on screen */
+    }
+  }, { intervalMs: 60_000 });
 
   if (loadError)
     return <LoadFailed title="Account status" message={loadError} onRetry={load} />;

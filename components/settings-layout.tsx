@@ -21,6 +21,7 @@ import { PullToRefresh } from "@/components/pull-to-refresh";
 import { ProfilePicture } from "@/components/profile-picture";
 import { displayName, useProfile } from "@/lib/profile";
 import { trackEvent } from "@/lib/telemetry";
+import { useRevalidate } from "@/lib/revalidate";
 import { useAccountLock, useWelcome } from "@/lib/account-state";
 import { useWelcomeBack } from "@/lib/welcome-back";
 import { WelcomeBackScreen } from "@/components/welcome-back";
@@ -36,7 +37,36 @@ import { retireDeletedTray } from "@/lib/retired-tray";
    Desktop  : fixed rail with live search, plus ⌘K anywhere.
    ═══════════════════════════════════════════════════════════════════ */
 
-const RAIL_WIDTH = "lg:pl-[22rem]";
+const RAIL_WIDTH = "lg:pl-[25.5rem]";
+
+/* The unread count the rail paints, kept for one tab-session. The badge is the
+   only reason the shell would ask the support inbox anything on a page that
+   has nothing to do with support — so it paints from the last answer first and
+   only re-asks when that answer is a minute old (or the tab comes back). The
+   reader sees the right number immediately and the network sees fewer calls. */
+const UNREAD_KEY = "tirbeo:support-unread";
+const UNREAD_TTL_MS = 60_000;
+
+function readUnreadCache(): { count: number; at: number } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(UNREAD_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { count?: unknown; at?: unknown };
+    if (typeof parsed.count !== "number" || typeof parsed.at !== "number") return null;
+    return { count: parsed.count, at: parsed.at };
+  } catch {
+    return null;
+  }
+}
+
+function writeUnreadCache(count: number): void {
+  try {
+    window.sessionStorage.setItem(UNREAD_KEY, JSON.stringify({ count, at: Date.now() }));
+  } catch {
+    /* private mode, or a full quota — the badge just re-asks next time */
+  }
+}
 
 /** Where the user had scrolled on each page, so coming back from a
     sub-page drops them where they left off instead of at the top. */
@@ -52,6 +82,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [railQuery, setRailQuery] = useState("");
+  const [supportUnread, setSupportUnread] = useState(() => readUnreadCache()?.count ?? 0);
   /* Bumped by a pull-to-refresh; it is the `main` element's key. */
   const [cycle, setCycle] = useState(0);
   const lastPath = useRef<string | null>(null);
@@ -175,6 +206,29 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    let cancelled = false;
+    const loadUnread = () => {
+      fetch("/api/support/threads", { credentials: "include" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (cancelled || !d?.threads) return;
+          const n = (d.threads as { unread?: boolean }[]).filter((t) => t.unread).length;
+          setSupportUnread(n);
+          writeUnreadCache(n);
+        })
+        .catch(() => {});
+    };
+    const cached = readUnreadCache();
+    if (!cached || Date.now() - cached.at > UNREAD_TTL_MS) loadUnread();
+    const onFocus = () => loadUnread();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+
+  useEffect(() => {
     void runProbe(false);
     window.addEventListener("tirbeo:session-expired", leave);
     return () => window.removeEventListener("tirbeo:session-expired", leave);
@@ -190,22 +244,12 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   /* A tab that was left standing is not a live session. Coming back to the
-     foreground (or the window getting focus) re-asks — through the probe's own
-     cache, so returning every thirty seconds costs nothing, and the first
-     return after that costs one read. Sign-outs on other devices, expired
-     cookies and hour-of-inactivity ends all surface here rather than on the
-     next click that fails. */
-  useEffect(() => {
-    const onReturn = () => {
-      if (document.visibilityState === "visible") void runProbe(false);
-    };
-    document.addEventListener("visibilitychange", onReturn);
-    window.addEventListener("focus", onReturn);
-    return () => {
-      document.removeEventListener("visibilitychange", onReturn);
-      window.removeEventListener("focus", onReturn);
-    };
-  }, [runProbe]);
+     foreground, coming back online, or simply leaving the tab open re-asks on
+     the one contract every account-owned screen uses. The probe's own short
+     cache keeps a burst of these from repeating a request, and `runProbe`
+     only ever moves a signed-out reader — an unanswered service raises the
+     strip rather than ending a live session. */
+  useRevalidate(() => runProbe(true), { intervalMs: 60_000 });
 
   /* And a sign-out in another tab of this app, or a "stay signed in" that
      just ran out there, arrives as a message — same origin, so no server
@@ -216,6 +260,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
       bc = new BroadcastChannel("tirbeo:session");
       bc.addEventListener("message", (e) => {
         if (e.data?.type === "logout") leave();
+        if (e.data?.type === "login") void runProbe(true).then(() => refresh());
       });
     } catch {
       /* no BroadcastChannel */
@@ -225,6 +270,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
       try {
         const v = e.newValue ? JSON.parse(e.newValue) : null;
         if (v?.type === "logout") leave();
+        if (v?.type === "login") void runProbe(true).then(() => refresh());
       } catch {
         /* ignore malformed */
       }
@@ -306,6 +352,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
         query={railQuery}
         onQuery={setRailQuery}
         onSignOut={() => setSignOutOpen(true)}
+        badges={supportUnread > 0 ? { "/support/threads": supportUnread } : undefined}
       />
 
       <main ref={mainRef} key={cycle} className={cn("min-h-dvh", RAIL_WIDTH)}>
@@ -336,7 +383,7 @@ function SessionNotice({ onRetry, rechecking }: { onRetry: () => void; recheckin
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-field px-4 py-2.5 text-[13.5px] text-fg sm:px-6"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-hairline bg-field px-4 py-2.5 text-footnote text-fg sm:px-6"
     >
       <WifiOff className="size-4 shrink-0 text-text-4" aria-hidden="true" />
       <span className="min-w-0 flex-1">
@@ -355,16 +402,20 @@ function SideRail({
   query,
   onQuery,
   onSignOut,
+  badges,
 }: {
   query: string;
   onQuery: (v: string) => void;
   onSignOut: () => void;
+  badges?: Record<string, number>;
 }) {
   const t = useT();
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[22rem] flex-col border-r border-hairline bg-rail backdrop-blur-[20px] backdrop-saturate-[1.8] lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
       <div className="px-5 pt-7 pb-4">
-        <Wordmark />
+        <div className="flex items-center justify-between gap-2">
+          <Wordmark />
+        </div>
         <AccountChip />
       </div>
 
@@ -373,19 +424,19 @@ function SideRail({
           value={query}
           onChange={onQuery}
           placeholder={t("Search")}
-          className="[&_input]:rounded-[10px] [&_input]:border-transparent [&_input]:bg-fill"
+          className="[&_input]:rounded-full [&_input]:bg-fill"
         />
       </div>
 
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-        <NavGroups query={query} />
+        <NavGroups query={query} badges={badges} />
       </div>
 
       <div className="border-t border-divider p-3">
         <button
           type="button"
           onClick={onSignOut}
-          className="btn btn-block text-danger-text transition-colors hover:bg-fill active:bg-fill-press"
+          className="btn btn-block bg-danger text-white transition-colors hover:bg-danger-hover active:bg-danger-hover"
         >
           <LogOut className="size-[16px] shrink-0" strokeWidth={2.2} />
           {t("Log out")}
@@ -401,8 +452,8 @@ function Wordmark() {
      at a quarter off, naming the surface without competing with the brand. */
   return (
     <span className="flex items-baseline gap-2 px-1 leading-none tracking-tight">
-      <span className="text-[19px] font-semibold tracking-[-0.02em]">Tirbeo</span>
-      <span className="text-[19px] font-medium tracking-[-0.02em] text-fg/40">MyProfile</span>
+      <span className="text-subtitle font-semibold tracking-[-0.02em]">Tirbeo</span>
+      <span className="text-subtitle font-medium tracking-[-0.02em] text-fg/40">MyProfile</span>
     </span>
   );
 }
@@ -442,8 +493,8 @@ function AccountChip() {
         size={40}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] leading-tight font-semibold">{name}</span>
-        <span className="mt-0.5 block truncate text-[12.5px] leading-tight text-text-3">{profile.email}</span>
+        <span className="block truncate text-subhead leading-tight font-semibold">{name}</span>
+        <span className="mt-0.5 block truncate text-caption1 leading-tight text-text-3">{profile.email}</span>
       </span>
     </Link>
   );
@@ -499,7 +550,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       width="lg"
       footer={
-        <p className="text-center text-[12px] text-muted">
+        <p className="text-center text-caption1 text-muted">
           Press <Kbd>↵</Kbd> to open the first result · <Kbd>esc</Kbd> to close
         </p>
       }
@@ -519,7 +570,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="mx-0.5 rounded border border-border bg-field px-1.5 py-0.5 font-sans text-[11px]">
+    <kbd className="mx-0.5 rounded border border-border bg-field px-1.5 py-0.5 font-sans text-caption2">
       {children}
     </kbd>
   );
@@ -527,7 +578,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 
 /* ── Shared nav rendering ───────────────────────────────────────── */
 
-function NavGroups({ query, onNavigate }: { query: string; onNavigate?: () => void }) {
+function NavGroups({ query, onNavigate, badges }: { query: string; onNavigate?: () => void; badges?: Record<string, number> }) {
   const pathname = usePathname();
   const t = useT();
   const groups = useMemo(() => filterGroups(query), [query]);
@@ -546,7 +597,7 @@ function NavGroups({ query, onNavigate }: { query: string; onNavigate?: () => vo
     <>
       {groups.map((group) => (
         <div key={group.id} className="mb-8 last:mb-0">
-          <p className="px-3 pt-2 pb-2 text-[13px] font-semibold tracking-[-0.004em] text-text-3">
+          <p className="px-3 pt-3 pb-1.5 text-caption1 font-semibold text-text-3">
             {t(group.title)}
           </p>
           <div className="flex flex-col gap-0.5">
@@ -563,9 +614,9 @@ function NavGroups({ query, onNavigate }: { query: string; onNavigate?: () => vo
                   }}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[46px] items-center gap-3.5 rounded-[10px] px-3 text-[15px] outline-none transition-colors",
+                    "flex min-h-[49px] items-center gap-3 rounded-lg px-3 text-subhead outline-none transition-colors",
                     active
-                      ? "bg-fill font-semibold text-fg"
+                      ? "font-bold text-fg"
                       : "font-medium text-text-2 hover:bg-fill hover:text-fg active:bg-fill-press",
                   )}
                 >
@@ -575,6 +626,11 @@ function NavGroups({ query, onNavigate }: { query: string; onNavigate?: () => vo
                     className={cn("size-[21px] shrink-0", active ? "text-fg" : "text-text-3")}
                   />
                   <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
+                  {(badges?.[item.href] ?? 0) > 0 ? (
+                    <span className="ml-2 inline-flex min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-caption2 font-semibold text-accent-fg">
+                      {badges![item.href] > 99 ? "99+" : badges![item.href]}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

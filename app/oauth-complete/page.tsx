@@ -1,5 +1,6 @@
 "use client";
 import { Camera, Check, Eye, EyeOff, FileText, ShieldCheck, TriangleAlert, X } from '@tirbeo/design-tokens';
+import { useDocumentTitle } from "@/lib/use-document-title";
 
 /* ════════════════════════════════════════════════════════════════════
    OAuth completion screen — the Accounts app's sign-in surface
@@ -299,7 +300,7 @@ function Field({label, hint, error, required, optional, children, className}: {
    accent-coloured on focus. Height and radius come from globals.css (.login-card input)
    so the plates are the same 58px/16px as the accounts sign-in form. */
 const CONTROL =
-  "w-full rounded-lg border border-border bg-field px-4 text-[16px] text-fg " +
+  "w-full rounded-lg border border-border bg-field px-4 text-callout text-fg " +
   "transition-[border-color,box-shadow,background-color] duration-150 " +
   "placeholder:text-placeholder " +
   "hover:bg-field-hover " +
@@ -444,7 +445,7 @@ function Checkbox({checked, onChange, children}: {
           </svg>
         ) : null}
       </span>
-      <span className="min-w-0 flex-1 text-[14px] leading-relaxed text-text-2">{children}</span>
+      <span className="min-w-0 flex-1 text-small leading-relaxed text-text-2">{children}</span>
     </span>
   );
 }
@@ -485,8 +486,8 @@ function ToggleRow({title, sub, on, onChange}: {
   return (
     <div className="flex items-center justify-between py-3.5">
       <div className="min-w-0 flex-1 pr-4">
-        <span className="block text-[14.5px] font-medium text-fg">{title}</span>
-        <span className="mt-0.5 block text-[13px] leading-relaxed text-text-3">{sub}</span>
+        <span className="block text-small font-medium text-fg">{title}</span>
+        <span className="mt-0.5 block text-footnote leading-relaxed text-text-3">{sub}</span>
       </div>
       <button
         type="button"
@@ -638,8 +639,8 @@ function LegalModal({kind, onClose}: {kind: LegalKind; onClose: () => void}) {
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-[22px] text-fg">{doc.title}</h2>
-              <p className="text-[15px] text-text-4">Tirbeo</p>
+              <h2 className="truncate text-title2 text-fg">{doc.title}</h2>
+              <p className="text-subhead text-text-4">Tirbeo</p>
             </div>
           </div>
           <button
@@ -656,8 +657,8 @@ function LegalModal({kind, onClose}: {kind: LegalKind; onClose: () => void}) {
           <div className="space-y-5 py-1">
             {doc.sections.map((section) => (
               <section key={section.title}>
-              <h3 className="text-[15px] font-semibold text-fg">{section.title}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-text-3">{section.body}</p>
+              <h3 className="text-subhead font-semibold text-fg">{section.title}</h3>
+              <p className="mt-1.5 text-small leading-relaxed text-text-3">{section.body}</p>
               </section>
             ))}
           </div>
@@ -927,6 +928,18 @@ function Complete() {
         detail: signupToken ? "signup" : "consent",
         metadata: authMeta(),
       });
+      try {
+        const bc = new BroadcastChannel("tirbeo:session");
+        bc.postMessage({ type: "login", ts: Date.now() });
+        bc.close();
+      } catch {
+        /* no BroadcastChannel */
+      }
+      try {
+        window.localStorage.setItem("tirbeo_session", JSON.stringify({ type: "login", ts: Date.now() }));
+      } catch {
+        /* private mode */
+      }
       window.location.href = safeRedirectTarget(d.redirect_to, finishTarget);
     } catch (err) {
       trackError("oauth-complete.submit", err);
@@ -1081,10 +1094,10 @@ function Complete() {
           <div className="flex items-center gap-3 rounded-xl border border-hairline bg-field p-3.5">
             <ProfilePicture photo={who.photoUrl} seed={pending.email} name={who.name || undefined} size={48} />
             <div className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold text-fg">
+              <span className="block truncate text-subhead font-semibold text-fg">
                 {who.name || who.username || pending.email}
               </span>
-              <span className="block truncate text-[13.5px] text-text-3">
+              <span className="block truncate text-footnote text-text-3">
                 {who.username ? `@${who.username}` : "Already on Tirbeo"}
               </span>
             </div>
@@ -1104,7 +1117,7 @@ function Complete() {
             >
               Merge {providerName} into this account
             </Button>
-            <p className="tb-hint mt-2 text-center text-[13.5px] text-text-4">
+            <p className="tb-hint mt-2 text-center text-footnote text-text-4">
               {providerName} becomes another way to sign in to the account above. Nothing is
               duplicated and nothing is lost.
             </p>
@@ -1372,6 +1385,7 @@ function Splash() {
 }
 
 export default function OAuthCompletePage() {
+  useDocumentTitle("Continue with Tirbeo");
   return (
     <Suspense fallback={<Splash />}>
       <Complete />

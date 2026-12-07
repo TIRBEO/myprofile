@@ -72,6 +72,19 @@ function adopt(prefs: EmailPrefs): EmailPrefs {
 }
 
 /**
+ * The last answer the account gave, for a first paint that doesn't blink.
+ *
+ * Navigating between settings screens remounts the page, and the old code
+ * threw away the shared answer and rendered the skeleton while it re-asked —
+ * even though the answer was already in memory. A page that starts from this
+ * paints the switches it last knew, then `readEmailPrefs` revalidates behind
+ * it. `null` until the account has answered once; never a guessed default.
+ */
+export function peekEmailPrefs(): EmailPrefs | null {
+  return cached;
+}
+
+/**
  * Read the account's preferences. Concurrent callers share one request, and a
  * read that landed less than `SHARED_READ_MS` ago is reused unless the caller
  * says `refresh` — which is what a pull-to-refresh means.

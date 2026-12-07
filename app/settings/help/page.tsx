@@ -96,7 +96,7 @@ export default function HelpPage() {
 
   return (
     <SettingsPage title="Help and documentation" wide>
-      <p className="max-w-[62ch] text-[14px] leading-relaxed text-muted">
+      <p className="max-w-[62ch] text-small leading-relaxed text-muted">
         {ARTICLES.length} articles about what these settings do, and the pages to do it from.
         Everything here describes this app as it runs, so where something can&apos;t happen yet, the article
         says so rather than hinting.
@@ -105,7 +105,7 @@ export default function HelpPage() {
       <div className="mt-5 [&_input]:h-12 [&_input]:rounded-full [&_input]:border-transparent [&_input]:bg-surface-2">
         <SearchField value={query} onChange={setQuery} placeholder="Search the documentation" />
         {query.trim() && !searching ? (
-          <p className="mt-2 px-1 text-[13px] text-muted">Type one more character to search.</p>
+          <p className="mt-2 px-1 text-footnote text-muted">Type one more character to search.</p>
         ) : null}
       </div>
 
@@ -173,7 +173,7 @@ export default function HelpPage() {
             sub="Filed requests live on your account with their reference — what the reviewer has done with each one shows up here too. Anything still only on this device is listed beside them."
           >
             {requestsError ? (
-              <p className="px-4 py-3 text-[13.5px] leading-relaxed text-danger-text sm:px-5">
+              <p className="px-4 py-3 text-footnote leading-relaxed text-danger-text sm:px-5">
                 {requestsError} — what's shown here is only this device's copy.
               </p>
             ) : null}
@@ -204,7 +204,7 @@ export default function HelpPage() {
                 />
               ))
             ) : (
-              <p className="px-4 py-5 text-[13.5px] leading-relaxed text-muted sm:px-5">
+              <p className="px-4 py-5 text-footnote leading-relaxed text-muted sm:px-5">
                 Nothing has been asked yet. Anything you file appears here with its reference and
                 what the desk made of it.
               </p>
@@ -219,7 +219,7 @@ export default function HelpPage() {
             >
               Write to support
             </Link>
-            <span className="text-[12.5px] text-muted">
+            <span className="text-caption1 text-muted">
               This device also keeps its {MAX_REQUESTS} newest requests that never got filed.
             </span>
           </div>

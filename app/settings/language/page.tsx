@@ -18,7 +18,7 @@ import { trackEvent } from "@/lib/telemetry";
 import { formatStamp } from "@/lib/dates";
 import { useToast } from "@/lib/use-toast";
 
-/* ═══════════════════════════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════════════════
    Language — the one question Instagram asks here: which language the
    app speaks. A plain list, each name written in its own script, one
    radio circle. Nothing else: no formats, no translation switches.
@@ -33,7 +33,7 @@ import { useToast } from "@/lib/use-toast";
    caches its answers on the device so the second visit to a page is
    ready on the first paint. Dates, times and "how long ago" go through
    the browser's own formatting engine.
-   ═══════════════════════════════════════════════════════════════════ */
+   ══════════════════════════════════════════════════════════════════ */
 
 const MIN_QUERY = 2;
 

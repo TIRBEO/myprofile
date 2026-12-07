@@ -112,10 +112,10 @@ export default function ConnectedAppDetailPage({ id }: { id: string }) {
     <SettingsPage title={app.name}>
       {/* ── The app, and the one line that says what it can do here ── */}
       <section className="mt-6 flex items-center gap-3.5">
-        <span aria-hidden className={cn(TILE, "text-[24px] font-bold")}>
+        <span aria-hidden className={cn(TILE, "text-title1 font-bold")}>
           {app.name.charAt(0).toUpperCase()}
         </span>
-        <p className="min-w-0 text-[14.5px] leading-snug text-muted">
+        <p className="min-w-0 text-small leading-snug text-muted">
           It can see {app.access}.
         </p>
       </section>

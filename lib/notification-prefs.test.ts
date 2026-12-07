@@ -54,6 +54,43 @@ describe("readEmailPrefs", () => {
     expect(again).toEqual(ACCOUNT_ANSWER);
   });
 
+  it("offers the last answer to a remount without asking again", async () => {
+    const { peekEmailPrefs, readEmailPrefs } = await load();
+    (apiJson as ReturnType<typeof vi.fn>).mockResolvedValue({ ...ACCOUNT_ANSWER });
+
+    expect(peekEmailPrefs()).toBeNull();
+    await readEmailPrefs();
+    // The page paints this immediately; the shared read revalidates behind it.
+    expect(peekEmailPrefs()).toEqual(ACCOUNT_ANSWER);
+  });
+
+  it("keeps the last answer through an offline refresh, then reconciles", async () => {
+    const { peekEmailPrefs, readEmailPrefs } = await load();
+    (apiJson as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ ...ACCOUNT_ANSWER });
+    await readEmailPrefs();
+
+    // Offline: the screen keeps painting the last account answer.
+    (apiJson as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("offline"));
+    await expect(readEmailPrefs({ refresh: true })).rejects.toThrow("offline");
+    expect(peekEmailPrefs()).toEqual(ACCOUNT_ANSWER);
+
+    // A remount inside the shared window still costs no request.
+    (apiJson as ReturnType<typeof vi.fn>).mockClear();
+    expect(await readEmailPrefs()).toEqual(ACCOUNT_ANSWER);
+    expect(apiJson).not.toHaveBeenCalled();
+
+    // Back online with a newer answer from the account: the refresh adopts it.
+    (apiJson as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ...ACCOUNT_ANSWER,
+      productEmail: false,
+    });
+    expect(await readEmailPrefs({ refresh: true })).toEqual({
+      ...ACCOUNT_ANSWER,
+      productEmail: false,
+    });
+    expect(peekEmailPrefs()?.productEmail).toBe(false);
+  });
+
   it("asks the account again when the page pulls to refresh", async () => {
     const { readEmailPrefs } = await load();
     (apiJson as ReturnType<typeof vi.fn>)

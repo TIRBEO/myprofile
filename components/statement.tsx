@@ -6,9 +6,9 @@
    A record page used to print its facts as a form — label on the left, value
    on the right, six rows deep. That reads fast and explains nothing, and on a
    page whose whole job is to tell you what happened, the reading is the point.
-   So these pages are built the way the account-status screens are: the face
-   and the headline up the middle, then the sentences underneath, one section
-   per question, each behind a hairline.
+   So these pages are built the way the account-status screens are: a rule and
+   the state at the top, the face beside the headline, then the sentences
+   underneath, one section per question, each behind a hairline.
 
    Nothing here is a card. The dividers do the grouping, which is what lets
    the paragraphs sit at the size they'd be printed in a book rather than
@@ -17,9 +17,8 @@
 
 import { Fragment } from "react";
 import { cn } from "@/components/ig-ui";
-import { ProfilePicture } from "@/components/profile-picture";
 import { useT } from "@/lib/i18n";
-import { useProfile } from "@/lib/profile";
+import { useDocumentTitle } from "@/lib/use-document-title";
 
 /** The square a record leads with, where the page is about a thing rather
     than about you — a machine, a sign-in, a change. Same footprint as the
@@ -41,7 +40,7 @@ export function StatementMark({
     <span
       aria-hidden
       className={cn(
-        "grid size-[92px] shrink-0 place-items-center rounded-2xl border border-border bg-card [&>svg]:size-11",
+        "grid size-16 shrink-0 place-items-center rounded-xl border border-border bg-card [&>svg]:size-8",
         danger ? "text-danger-text" : "text-fg",
       )}
     >
@@ -50,18 +49,24 @@ export function StatementMark({
   );
 }
 
-/** The face, the headline, the one-line explanation and the date. Centred,
-    because this part is a statement rather than a form to fill in. */
+/** The headline, the one-line explanation and the date, centred above the
+    answers the way a notice is set. */
 export function StatementHead({
   title,
+  titleTone = "default",
+  accent,
   sub,
   meta,
-  avatar = true,
   mark,
   hero,
   className,
 }: {
   title: string;
+  /** Red only where the state itself is the warning — a deletion in force. */
+  titleTone?: "default" | "danger";
+  /** One word in the headline, in the danger ink. The stop is named, not the
+      whole sentence. */
+  accent?: string;
   sub?: React.ReactNode;
   /** The dated line under it — "Suspended on 19 January 2025". */
   meta?: React.ReactNode;
@@ -74,28 +79,36 @@ export function StatementHead({
   className?: string;
 }) {
   const t = useT();
-  const profile = useProfile();
   return (
-    <header className={cn("flex flex-col items-center px-1 pt-4 pb-5 text-center", className)}>
-      {mark ??
-        (avatar && profile ? (
-          <ProfilePicture
-            photo={profile.photo}
-            seed={profile.username}
-            name={profile.name}
-            size={92}
-            className="shadow-[0_0_0_1px_var(--border)]"
-          />
-        ) : null)}
+    <header className={cn("flex flex-col items-center text-center", className)}>
+      {mark ? <div className="mb-5">{mark}</div> : null}
 
-      <h1 className="mt-5 max-w-full text-[23px] leading-[1.2] font-bold tracking-[-0.03em] text-balance sm:mt-6 sm:text-[26px]">
-        {t(title)}
+      <h1
+        className={cn(
+          "max-w-[22ch] text-title2 leading-[1.15] font-bold tracking-[-0.03em] text-balance sm:text-title1",
+          titleTone === "danger" && "text-[color:var(--danger-deep)]",
+        )}
+      >
+        {accent && t(title).includes(accent)
+          ? t(title)
+              .split(accent)
+              .map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 ? (
+                    <span className="text-[color:var(--danger-deep)]">{accent}</span>
+                  ) : null}
+                  {part}
+                </Fragment>
+              ))
+          : t(title)}
       </h1>
 
-      {sub ? <p className="mt-2.5 max-w-[46ch] text-[15px] leading-[1.5] text-fg/85">{sub}</p> : null}
-      {meta ? <p className="mt-2 max-w-[46ch] text-[13.5px] text-muted">{meta}</p> : null}
+      {sub ? <p className="mt-2.5 max-w-[44ch] text-subhead leading-[1.55] text-muted">{sub}</p> : null}
+      {meta ? (
+        <p className="mt-2 max-w-[46ch] text-caption1 leading-relaxed text-muted">{meta}</p>
+      ) : null}
 
-      {hero ? <div className="mt-5 w-full max-w-[420px]">{hero}</div> : null}
+      {hero ? <div className="mt-5 w-full">{hero}</div> : null}
     </header>
   );
 }
@@ -107,19 +120,68 @@ export function StatementSection({
   label,
   children,
   className,
+  index,
 }: {
   label: string;
   children: React.ReactNode;
   className?: string;
+  /** Where this answer sits in a short sequence, printed as a quiet numeral. */
+  index?: number;
 }) {
   const t = useT();
   return (
-    <section className={cn("border-t border-divider pt-4", className)}>
-      <h2 className="text-[16.5px] font-bold tracking-[-0.02em]">{t(label)}</h2>
-      <div className="mt-2 flex flex-col gap-3 text-[15px] leading-[1.65] text-muted">
+    <section className={cn("border-t border-divider py-5", className)}>
+      <h2 className="flex items-baseline gap-2.5 text-callout font-semibold text-fg">
+        {typeof index === "number" ? (
+          <span className="text-footnote font-semibold text-muted tabular-nums">
+            {String(index).padStart(2, "0")}
+          </span>
+        ) : null}
+        <span>{t(label)}</span>
+      </h2>
+      <div className="mt-2 flex flex-col gap-3 text-subhead leading-[1.6] text-muted">
         {children}
       </div>
     </section>
+  );
+}
+
+/** Things the reader cannot do while the decision stands. This is the one list
+    in the app that leads with a crossed circle rather than a tick: a
+    suspension is a fence, and naming the fence is kinder than letting someone
+    find it. Two items, never a wall of policy. */
+export function StatementProhibitions({
+  items,
+  className,
+}: {
+  items: string[];
+  className?: string;
+}) {
+  const t = useT();
+  return (
+    <ul className={cn("flex flex-col gap-3.5", className)}>
+      {items.map((item) => (
+        <li
+          key={item}
+          className="flex items-start gap-3 text-subhead leading-[1.55] text-fg/90"
+        >
+          <svg
+            aria-hidden
+            viewBox="0 0 16 16"
+            className="mt-[5px] size-3 shrink-0 text-danger-text"
+            fill="none"
+          >
+            <path
+              d="M3.5 3.5l9 9M12.5 3.5l-9 9"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>{t(item)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -127,8 +189,7 @@ export function StatementSection({
     the end. Values go inside the sentence rather than beside a label, so the
     one thing a reader came for — what this means for them — is in the first
     clause rather than the right-hand column. */
-export function Prose({
-  children,
+export function Prose({  children,
   className,
 }: {
   children: React.ReactNode;
@@ -144,29 +205,16 @@ export function Value({ children }: { children: React.ReactNode }) {
   return <bdi className="font-medium text-fg/90">{children}</bdi>;
 }
 
-/** The sections, spaced. A page writes its answers; this carries the gaps —
-    one line of air above each hairline, and the section itself decides how
-    much sits under it. Anything more turns a page of answers into a page of
-    headings floating in the dark. */
+/** The sections, in one column. Each carries its own top hairline, so the
+    space between two answers is the section's padding rather than a gap the
+    wrapper invents. */
 export function StatementBody({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-2.5">{children}</div>;
+  return <div className="flex flex-col">{children}</div>;
 }
 
-/** The bottom bar, in the one order every one of these screens uses.
- *
- *  A screen that explains a stop has three kinds of thing to offer, and they
- *  used to arrive as whatever the page happened to write: a loud pill, then an
- *  outline pill, then a word, stacked in a column that read as three buttons
- *  of the same weight. This is the recipe instead:
- *
- *    • one loud thing, full width, because the reader came for that;
- *    • the equal-weight ones beside each other, half width on a phone, so the
- *      bar costs two lines of screen rather than four;
- *    • the way out (signing out) as a plain word, last and smallest — it has
- *      to be reachable, and it must never look like the point of the page.
- *
- *  A screen with nothing loud passes no `primary`: a deleted account has no
- *  action worth shouting, and the bar should say that. */
+/** The bottom of the notice: one loud action, the alternatives beneath it,
+    and the way out as a plain word last. Every plate is full width, so the bar
+    reads as one column. */
 export function StatementActions({
   primary,
   secondary,
@@ -178,75 +226,76 @@ export function StatementActions({
 }) {
   const rest = (secondary ?? []).filter(Boolean);
   return (
-    <div className="flex w-full flex-col items-stretch gap-2 sm:items-center">
+    <div className="flex w-full flex-col items-stretch gap-2">
       {primary}
       {rest.length ? (
-        <div
-          className={cn(
-            "grid w-full gap-2",
-            rest.length > 1 ? "grid-cols-2" : "grid-cols-1",
-            "sm:flex sm:w-auto sm:justify-center",
-          )}
-        >
-          {/* Keyed here so a screen writes its buttons, not a list. */}
+        <div className="grid w-full grid-cols-1 gap-2">
           {rest.map((node, index) => (
             <Fragment key={index}>{node}</Fragment>
           ))}
         </div>
       ) : null}
       {quiet ? (
-        /* Full width on every breakpoint, so the word sits under the buttons
-           rather than beside them — it is the way out of the page, not a
-           fourth choice. */
-        <div className="flex w-full justify-center pt-0.5 text-[13px]">{quiet}</div>
+        <div className="flex w-full justify-center pt-1 text-footnote">{quiet}</div>
       ) : null}
     </div>
   );
 }
 
-/** The whole screen: the statement, its answers, and the one action held to the
-    bottom edge.
+/** The whole screen: the notice, its answers, and the actions at the end.
  *
- * Full-bleed rather than centred in a box, because these pages are the app
- * talking, not a dialog asking. A card on a 440px column says "a popup"; the
- * account being shut is not a popup. Nothing here is scrollable independently
- * of the page — the sticky bar is the only fixed thing, and it exists so there
- * is never a moment where you have read this far and cannot act.
+ * A narrow, centred column rather than a full-bleed document: these pages are
+ * read on a phone in one go, and the one action that matters sits at the
+ * bottom where the thumb already is.
  *
  * Used by the gate's lock screens and by the public interruption page, which
  * is why it lives here: the second of those is outside the settings layout, so
  * it cannot reach anything that lives inside it. */
 export function StatementScreen({
   title,
+  titleTone,
+  accent,
   lead,
   meta,
   hero,
   mark,
-  avatar = true,
   blocks = [],
   actions,
   foot,
+  status,
 }: {
   title: string;
+  titleTone?: "default" | "danger";
+  accent?: string;
   lead: React.ReactNode;
+  /** The state as a line above the headline. */
+  status?: string;
   /** The dated line under the headline — when this began. */
   meta?: React.ReactNode;
   /** The one number that matters, larger than any text around it. */
   hero?: React.ReactNode;
-  /** What sits at the top of the column: the face, or a mark of the caller's. */
+  /** What sits at the top of the column, when the page has a mark of its own. */
   mark?: React.ReactNode;
-  /** Off when the account has no face worth showing — a closed one, or a
-      visitor the app has no session for at all. `mark` wins either way; this
-      is here so a caller can say so without handing over a mark. */
+  /** Kept for callers that name it; the notice no longer shows a face. */
   avatar?: boolean;
   blocks?: { label: string; body: React.ReactNode }[];
   actions?: React.ReactNode;
   foot?: React.ReactNode;
 }) {
+  const t = useT();
+  useDocumentTitle(t(title));
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="mx-auto w-full max-w-[560px] flex-1 px-5 pt-1 pb-10 sm:px-6 sm:pt-3">
-        <StatementHead title={title} sub={lead} meta={meta} hero={hero} mark={mark} avatar={avatar} />
+    <div className="flex min-h-dvh flex-col bg-bg">
+      <div className="mx-auto w-full max-w-[460px] flex-1 px-5 pt-9 pb-10">
+        <StatementHead
+          title={title}
+          titleTone={titleTone}
+          accent={accent}
+          sub={lead}
+          meta={meta}
+          hero={hero}
+          mark={mark}
+        />
 
         {blocks.length ? (
           <StatementBody>
@@ -258,16 +307,14 @@ export function StatementScreen({
           </StatementBody>
         ) : null}
 
-        {foot ? <Prose className="mt-8 text-[12.5px] leading-relaxed text-muted">{foot}</Prose> : null}
+        {foot ? (
+          <Prose className="mt-5 text-caption1 leading-relaxed text-muted">{foot}</Prose>
+        ) : null}
       </div>
 
       {actions ? (
-        <div className="sticky bottom-0 border-t border-divider bg-bg/92 px-5 pt-3.5 pb-[max(0.9rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6">
-          {/* Stretch on a phone so the pills reach edge to edge, centre on a
-              wider screen where `sm:w-auto` has already shrunk them. */}
-          <div className="mx-auto flex w-full max-w-[560px] flex-col items-stretch gap-2 sm:items-center">
-            {actions}
-          </div>
+        <div className="px-5 pb-[max(0.9rem,env(safe-area-inset-bottom))] sm:pb-6">
+          <div className="mx-auto w-full max-w-[460px]">{actions}</div>
         </div>
       ) : null}
     </div>

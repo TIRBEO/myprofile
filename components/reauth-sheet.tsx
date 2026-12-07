@@ -246,7 +246,7 @@ export function ReauthSheet({
       {notice ? (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-[13px] leading-relaxed text-danger-text"
+          className="mb-4 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-footnote leading-relaxed text-danger-text"
         >
           {notice}
         </p>
@@ -292,7 +292,7 @@ export function ReauthSheet({
               </Field>
             </div>
           ) : (
-            <p className="mt-3 text-[13px] leading-relaxed text-muted">{PROMPT.code}</p>
+            <p className="mt-3 text-footnote leading-relaxed text-muted">{PROMPT.code}</p>
           )}
         </div>
       ) : current === "totp" ? (

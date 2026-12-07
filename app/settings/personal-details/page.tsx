@@ -435,7 +435,7 @@ export default function PersonalDetailsPage() {
           <div>
             {CONTACT_FIELDS.map((f, i) => (
               <div key={f.key} className="px-1 py-3 sm:px-2 sm:py-4">
-                <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <p className="mb-1.5 text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
                   {f.label}
                 </p>
                 <Input
@@ -457,11 +457,11 @@ export default function PersonalDetailsPage() {
                   className="h-11"
                 />
                 {errors[f.errorKey] ? (
-                  <p role="alert" className="mt-1.5 text-[12.5px] leading-relaxed text-danger-text">
+                  <p role="alert" className="mt-1.5 text-caption1 leading-relaxed text-danger-text">
                     {errors[f.errorKey]}
                   </p>
                 ) : (
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{f.hint}</p>
+                  <p className="mt-1.5 text-caption1 leading-relaxed text-muted">{f.hint}</p>
                 )}
               </div>
             ))}
@@ -487,7 +487,7 @@ export default function PersonalDetailsPage() {
           <div>
             {JOB_KEYS.map((k, i) => (
               <div key={k} className="px-1 py-3 sm:px-2 sm:py-4">
-                <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <p className="mb-1.5 text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
                   {JOB_FIELDS[k].label}
                 </p>
                 <Input
@@ -508,14 +508,14 @@ export default function PersonalDetailsPage() {
                   className="h-11"
                 />
                 {errors[JOB_ERROR_KEY[k]] ? (
-                  <p role="alert" className="mt-1.5 text-[12.5px] leading-relaxed text-danger-text">
+                  <p role="alert" className="mt-1.5 text-caption1 leading-relaxed text-danger-text">
                     {errors[JOB_ERROR_KEY[k]]}
                   </p>
                 ) : k === "start" ? (
                   /* The column holds ten characters and the account asks for
                      `2024-01`; said here because a refusal that arrives as a
                      toast is not something to act on. */
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                  <p className="mt-1.5 text-caption1 leading-relaxed text-muted">
                     {"A year, or a year and a month — 2022, or 2024-01."}
                   </p>
                 ) : null}

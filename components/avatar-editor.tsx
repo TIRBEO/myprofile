@@ -168,7 +168,7 @@ export function AvatarEditor({
         </div>
 
         <div className="mt-5 flex items-center gap-3">
-          <span className="text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
+          <span className="text-caption2 font-semibold tracking-[0.08em] text-muted uppercase">
             Zoom
           </span>
           <input

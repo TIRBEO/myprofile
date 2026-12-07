@@ -226,7 +226,7 @@ function AvailableRow({
     >
       <Monogram name={provider.name} />
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-1 text-[15px] font-medium">{provider.name}</span>
+        <span className="line-clamp-1 text-subhead font-medium">{provider.name}</span>
         <span className={SUB}>{provider.tagline}</span>
       </span>
       <span
@@ -245,7 +245,7 @@ function Monogram({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-3 text-[14px] font-bold text-fg/80"
+      className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-3 text-small font-bold text-fg/80"
     >
       {name.charAt(0).toUpperCase()}
     </span>

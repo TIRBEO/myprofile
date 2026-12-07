@@ -188,7 +188,7 @@ export default function AccountHistoryPage() {
           ))}
         </Group>
       ) : (
-        <p className="max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="max-w-[58ch] text-small leading-relaxed text-muted">
           {state
             ? "Nothing is paused and no deletion is scheduled — either one puts a row here the moment you ask for it."
             : "The account hasn’t answered, so nothing here can claim to be in force."}
@@ -211,7 +211,7 @@ export default function AccountHistoryPage() {
           })}
         </Group>
       ) : (
-        <p className="max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="max-w-[58ch] text-small leading-relaxed text-muted">
           {requests
             ? "You haven’t asked the account for anything yet — downloads, pauses, codes and appeals all leave a row here."
             : "The account is still answering, so the ledger cannot promise what it hasn’t heard."}
@@ -226,7 +226,7 @@ export default function AccountHistoryPage() {
           ))}
         </Group>
       ) : (
-        <p className="max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="max-w-[58ch] text-small leading-relaxed text-muted">
           You haven&apos;t asked anyone to review a decision.
         </p>
       )}
@@ -245,7 +245,7 @@ export default function AccountHistoryPage() {
           ))}
         </Group>
       ) : (
-        <p className="max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="max-w-[58ch] text-small leading-relaxed text-muted">
           Nothing is waiting on an answer from you.
         </p>
       )}

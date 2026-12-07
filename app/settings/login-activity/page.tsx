@@ -98,7 +98,7 @@ export default function LoginActivityPage() {
         <div className="mt-5 flex flex-col gap-6">
           {days.map((day) => (
             <section key={day.label}>
-              <h3 className="mb-2.5 px-1 text-[11.5px] font-semibold tracking-[0.09em] text-muted uppercase">
+              <h3 className="mb-2.5 px-1 text-caption2 font-semibold tracking-[0.09em] text-muted uppercase">
                 {day.label}
               </h3>
               <Group>
@@ -110,7 +110,7 @@ export default function LoginActivityPage() {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-[13px] leading-relaxed text-muted">
+        <p className="mt-6 text-footnote leading-relaxed text-muted">
           Nothing has been logged yet. New sign-ins will appear here.
         </p>
       )}
@@ -142,7 +142,7 @@ function EventRow({ event }: { event: ActivityEvent }) {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className={cn(TITLE, red && "text-danger-text")}>{SHORT[event.kind]}</span>
           {event.current ? (
-            <span className="rounded-full bg-surface-3 px-2 py-[3px] text-[10.5px] font-semibold tracking-[0.04em] text-muted uppercase">
+            <span className="rounded-full bg-surface-3 px-2 py-[3px] text-caption2 font-semibold tracking-[0.04em] text-muted uppercase">
               This device
             </span>
           ) : null}
@@ -153,14 +153,9 @@ function EventRow({ event }: { event: ActivityEvent }) {
       </span>
       <span className="flex shrink-0 flex-col items-end gap-0.5 pt-1">
         <span className="flex items-center gap-2">
-          <span className="text-[12.5px] tabular-nums text-muted">{formatTime(event.at)}</span>
+          <span className="text-caption1 tabular-nums text-muted">{formatTime(event.at)}</span>
           {event.review ? <Answered event={event} red={red} /> : null}
         </span>
-        {/* Every row carries its event reference — the code quoted to support
-            and pasted into admin, and the whole point of keeping a ledger. */}
-        {event.ref ? (
-          <span className="font-mono text-[10.5px] text-muted/70">{event.ref}</span>
-        ) : null}
       </span>
     </Link>
   );
@@ -179,7 +174,7 @@ function Answered({ event, red }: { event: ActivityEvent; red: boolean }) {
       )}
     >
       {red ? (
-        <span className="text-[12px] leading-none font-bold">!</span>
+        <span className="text-caption1 leading-none font-bold">!</span>
       ) : (
         <Check className="size-3" strokeWidth={3} />
       )}

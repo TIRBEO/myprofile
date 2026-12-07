@@ -260,10 +260,10 @@ export default function LoginEventDetailPage({ id }: { id: string }) {
           record's paperwork read fine on the page itself; a card here
           just boxes the eye in. */}
       <section className="mt-8">
-        <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">
+        <h2 className="text-body leading-snug font-semibold tracking-[-0.01em]">
           {answer === null ? "Was this you?" : confirmed ? "You confirmed this sign-in" : "You said this wasn’t you"}
         </h2>
-        <p className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-muted">
+        <p className="mt-1 max-w-[58ch] text-footnote leading-relaxed text-muted">
           {answer === null
             ? "Your answer goes to the account, which keeps it and dates it. Say it wasn’t you and the team is told."
             : confirmed
@@ -324,9 +324,6 @@ export default function LoginEventDetailPage({ id }: { id: string }) {
         </div>
 
         <div className="mt-5 border-t border-divider pt-4">
-          <p className="text-center text-[12px] text-muted">
-            Event reference <code className="font-mono">{record.ref ?? record.id}</code>
-          </p>
           <div className="mt-3">
             <SupportPill
               refCode={record.ref ?? record.id}

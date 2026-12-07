@@ -129,12 +129,12 @@ export default function YourActivityPage() {
     <SettingsPage title="Your activity">
       <SectionTitle>Recorded this week</SectionTitle>
       <p className="-mt-2 flex items-baseline gap-2">
-        <span className="text-[30px] leading-none font-bold tracking-tight tabular-nums">
+        <span className="text-large leading-none font-bold tracking-tight tabular-nums">
           <Counter value={week} />
         </span>
-        <span className="text-[14px] text-muted">{week === 1 ? "thing" : "things"}</span>
+        <span className="text-small text-muted">{week === 1 ? "thing" : "things"}</span>
       </p>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
+      <p className="mt-2 text-footnote leading-relaxed text-muted">
         About {Math.round(week / WEEK_DAYS)} a day
         {peak ? ` · busiest on ${weekdayShort(peak.at)}, ${formatCount(peak.total)}` : ""}
       </p>
@@ -178,12 +178,12 @@ export default function YourActivityPage() {
       </div>
 
       <p className="mt-5 flex items-baseline gap-2">
-        <span className="text-[24px] leading-none font-bold tracking-tight tabular-nums">
+        <span className="text-title1 leading-none font-bold tracking-tight tabular-nums">
           {/* Keyed by the filter so switching group recounts the number
               instead of swapping it. */}
           <Counter key={filter} value={total} />
         </span>
-        <span className="text-[13px] text-muted">
+        <span className="text-footnote text-muted">
           {group ? `${group.label.toLowerCase()} in ${TREND_DAYS} days` : `all of it in ${TREND_DAYS} days`}
         </span>
       </p>

@@ -3,6 +3,7 @@ import { CircleAlert, Clock, ShieldQuestion } from '@tirbeo/design-tokens';
 
 import { useCallback, useEffect, useState } from "react";
 import { Field, Sheet, SheetActions, Textarea, cn } from "@/components/ig-ui";
+import { DecisionTimeline, type TimelineEntry } from "@/components/decision-timeline";
 import { Group, Helper, PageSkeleton, PillButton, PillStack, SectionTitle, SettingsPage, StaticRow } from "@/components/settings-shell";
 import { LoadFailed } from "@/components/page-loading";
 import { ApiError } from "@/lib/api";
@@ -87,7 +88,7 @@ export default function AccountStatusDetailPage({ section, item }: { section: st
   if (!found) {
     return (
       <SettingsPage title="Account status">
-        <p className="mt-1 max-w-[58ch] text-[14px] leading-relaxed text-muted">
+        <p className="mt-1 max-w-[58ch] text-small leading-relaxed text-muted">
           That decision isn&apos;t on your account. It may have been listed under a different check,
           or it has since been lifted.
         </p>
@@ -100,6 +101,49 @@ export default function AccountStatusDetailPage({ section, item }: { section: st
 
   const { section: record, item: decision } = found;
   const status = decisionStatus(decision, appealRow);
+
+  /* The decision and everything done about it, in the order it happened —
+     the account's own face leads, because this is about its record. */
+  const timeline: TimelineEntry[] = [
+    {
+      id: "decision",
+      title: "Decision issued",
+      body: decision.title,
+      at: formatDate(decision.at),
+      tone: status.tone === "muted" ? "neutral" : status.tone,
+    },
+    ...(appealRow
+      ? [
+          {
+            id: "appeal",
+            title: "You asked for a review",
+            body: appealRow.note,
+            at: formatDate(appealRow.at),
+            tone: "warn" as const,
+          },
+          appealRow.decision === "pending" || appealRow.decision === null
+            ? {
+                id: "review",
+                title: "Waiting on the team",
+                body: "Requests are read in the order they arrive. The answer appears on this page; nothing is emailed or messaged.",
+                tone: "neutral" as const,
+              }
+            : {
+                id: "review",
+                title: "The team answered",
+                body: status.word === "Lifted" ? "The decision was lifted." : "The decision stands.",
+                tone: status.word === "Lifted" ? ("ok" as const) : ("neutral" as const),
+              },
+        ]
+      : [
+          {
+            id: "next",
+            title: decision.appealable ? "Waiting on you" : "Nothing further on this one",
+            body: decision.appealable ? decision.ask : "The decision is final.",
+            tone: decision.appealable ? ("warn" as const) : ("neutral" as const),
+          },
+        ]),
+  ];
 
   async function send(note: string) {
     setFiling(true);
@@ -148,20 +192,22 @@ export default function AccountStatusDetailPage({ section, item }: { section: st
           )}
         </span>
         <div className="min-w-0">
-          <h2 className="text-[17px] leading-snug font-bold tracking-tight">{decision.title}</h2>
-          <p className="mt-1 text-[13px] leading-snug text-muted">
+          <h2 className="text-body leading-snug font-bold tracking-tight">{decision.title}</h2>
+          <p className="mt-1 text-footnote leading-snug text-muted">
             {formatDate(decision.at)} · {ago(decision.at)}
           </p>
-          <p className={cn("mt-0.5 text-[13px] leading-snug font-medium", STATUS_TONE[status.tone])}>
+          <p className={cn("mt-0.5 text-footnote leading-snug font-medium", STATUS_TONE[status.tone])}>
             {status.word}
           </p>
         </div>
       </section>
 
+      <DecisionTimeline entries={timeline} label="What this is" />
+
       {/* ── What happened, in one readable column ── */}
-      <p className="mt-7 max-w-[58ch] text-[15px] leading-[1.7] text-fg/90">{decision.sub}</p>
+      <p className="mt-7 max-w-[58ch] text-subhead leading-[1.7] text-fg/90">{decision.sub}</p>
       {decision.appealable && !appealRow ? (
-        <p className="mt-4 max-w-[58ch] text-[14px] leading-relaxed text-muted">{decision.ask}</p>
+        <p className="mt-4 max-w-[58ch] text-small leading-relaxed text-muted">{decision.ask}</p>
       ) : null}
 
       {/* ── Every fact about it ── */}
@@ -189,10 +235,10 @@ export default function AccountStatusDetailPage({ section, item }: { section: st
           <SectionTitle>What you said</SectionTitle>
           <Group>
             <div className="px-4 py-4 sm:px-5">
-              <p className="max-w-[58ch] text-[15px] leading-relaxed whitespace-pre-wrap">
+              <p className="max-w-[58ch] text-subhead leading-relaxed whitespace-pre-wrap">
                 {appealRow.note}
               </p>
-              <p className="mt-3 text-[13px] text-muted">
+              <p className="mt-3 text-footnote text-muted">
                 {formatDate(appealRow.at)} · this decision only · nothing else on the account was
                 attached
               </p>
@@ -266,13 +312,13 @@ function Step({ n, title, sub }: { n: number; title: string; sub: string }) {
     <div className="flex items-start gap-3.5 px-4 py-4 sm:px-5">
       <span
         aria-hidden
-        className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[12.5px] font-semibold text-muted tabular-nums"
+        className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-caption1 font-semibold text-muted tabular-nums"
       >
         {n}
       </span>
       <div className="min-w-0">
-        <p className="text-[15px] font-medium">{title}</p>
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">{sub}</p>
+        <p className="text-subhead font-medium">{title}</p>
+        <p className="mt-1 text-footnote leading-relaxed text-muted">{sub}</p>
       </div>
     </div>
   );
@@ -317,7 +363,7 @@ function ReviewSheet({
               : "Only what you write here and the decision itself go to the reviewer. Nothing else on the account is attached."
           }
           action={
-            <span className="text-[12px] tabular-nums text-muted">
+            <span className="text-caption1 tabular-nums text-muted">
               {trimmed.length}/{MAX_CHARS}
             </span>
           }

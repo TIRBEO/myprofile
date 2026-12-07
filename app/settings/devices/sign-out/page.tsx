@@ -122,7 +122,7 @@ export default function SignOutDevicesPage() {
       </Helper>
 
       <div className="mt-5 mb-3 flex items-center justify-between gap-4 px-1">
-        <span className="text-[13px] font-medium tabular-nums text-muted">
+        <span className="text-footnote font-medium tabular-nums text-muted">
           {picked.length} of {others.length} selected
         </span>
         <Chip
@@ -210,14 +210,14 @@ function PickRow({
       aria-checked={checked}
       aria-label={device.name}
       onClick={onToggle}
- className="flex w-full items-center gap-4 px-5 py-4 text-left outline-none transition-colors hover:bg-surface-2/50 active:bg-surface-2/70"
+      className="flex w-full items-center gap-4 px-5 py-4 text-left outline-none transition-colors hover:bg-surface-3 active:bg-surface-2 focus-visible:bg-surface-3"
     >
       <DeviceTile kind={device.kind} tone={checked ? "current" : "plain"} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium">{device.name}</span>
+        <span className="block truncate text-subhead font-medium">{device.name}</span>
         {/* The address has to be readable while you decide, so this line wraps
             instead of clipping. */}
-        <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+        <span className="mt-0.5 block text-footnote leading-snug text-muted">
           {device.location} · Active {ago(device.lastActiveAt)} · {device.ip}
         </span>
       </span>

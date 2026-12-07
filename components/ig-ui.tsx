@@ -240,7 +240,7 @@ export function Segmented<T extends string>({
             className={cn(
               "flex-1 rounded-[7px] text-center font-semibold whitespace-nowrap",
               "transition-all duration-150",
-              size === "sm" ? "h-8 text-[13px]" : "h-9 text-[15px]",
+              size === "sm" ? "h-8 text-footnote" : "h-9 text-subhead",
               active
                 ? "bg-card text-fg shadow-[var(--shadow-ambient)]"
                 : "bg-transparent text-text-3 hover:text-fg",
@@ -256,17 +256,15 @@ export function Segmented<T extends string>({
 
 /* ── Form controls ──────────────────────────────────────────────── */
 
-/* The accounts/landing field: a 48px plate whose hairline strengthens on
-   hover and turns accent on focus, plus the soft focus ring. `rounded-lg` is
-   the 14px field corner, so a control inside a 17px plate is the same family
-   rather than a slightly rounder rectangle dropped on top. */
+/* Instagram's field: a 6px grey plate with a hairline that only darkens on
+   focus — no accent border, no glow ring. `rounded-[6px]` matches the shape
+   Instagram gives every input inside its 8px cards. */
 const CONTROL =
-  "w-full rounded-lg border border-border bg-field px-4 text-[17px] text-fg outline-none " +
+  "w-full rounded-[6px] border border-border bg-field px-3.5 text-callout text-fg outline-none " +
   "placeholder:text-placeholder " +
-  "transition-[border-color,box-shadow,background-color] duration-150 " +
+  "transition-[border-color,background-color] duration-150 " +
   "hover:border-border-strong hover:bg-field-hover " +
-  "focus:border-ig-hover focus:bg-field-focus " +
-  "focus:shadow-[0_0_0_3px_var(--accent-soft-ring)] focus:outline-none " +
+  "focus:border-border-strong focus:bg-field-focus focus:outline-none " +
   "disabled:opacity-50";
 
 export const Input = forwardRef<
@@ -458,11 +456,11 @@ export function Chip({
         onClick?.(e);
       }}
       className={cn(
-        "inline-flex min-h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13.5px] font-semibold whitespace-nowrap outline-none transition-colors",
+        "inline-flex min-h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-footnote font-semibold whitespace-nowrap outline-none transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         active
-          ? "border-transparent bg-accent-solid text-accent-fg hover:bg-accent-solid-hover"
-          : "border-border-strong bg-transparent text-text-2 hover:bg-hover hover:text-fg",
+          ? "border-transparent bg-[var(--ig-btn)] text-white hover:bg-[var(--ig-btn-hover)]"
+          : "border-transparent bg-fill text-text-2 hover:bg-fill-hover hover:text-fg",
         className,
       )}
     >
@@ -490,9 +488,9 @@ export function EmptyState({
           {icon}
         </span>
       ) : null}
-      <p className="text-[16px] font-semibold">{title}</p>
+      <p className="text-callout font-semibold">{title}</p>
       {description ? (
-        <p className="mt-2 max-w-[36ch] text-[14px] leading-relaxed text-muted">{description}</p>
+        <p className="mt-2 max-w-[36ch] text-small leading-relaxed text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
@@ -555,7 +553,7 @@ export function SearchField({
         aria-label={placeholder}
         className={cn(
           CONTROL,
-          "h-11 rounded-[10px] !border-transparent !bg-fill pr-10 pl-10",
+          "h-10 rounded-full border-transparent !bg-fill pr-10 pl-10",
           "[&::-webkit-search-cancel-button]:hidden",
         )}
       />
@@ -614,6 +612,7 @@ const SheetDeferredClose = createContext<(() => void) | null>(null);
 export function Sheet({
   title,
   description,
+  icon,
   onClose,
   footer,
   children,
@@ -621,6 +620,8 @@ export function Sheet({
 }: {
   title?: string;
   description?: ReactNode;
+  /** A square above the title — the one picture the sheet is about. */
+  icon?: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
   /** Optional — a confirm-only sheet is just a title and a footer. */
@@ -868,6 +869,7 @@ export function Sheet({
                 className="relative flex shrink-0 touch-none select-none items-start gap-2 px-4 pt-2 pb-5 sm:px-5 sm:pt-7"
                 {...dragHandlers}
               >
+                {icon ? <span className="shrink-0">{icon}</span> : null}
                 <div className="min-w-0 flex-1">
                   {title ? (
                     <h2 className="hig-title2 text-balance">
@@ -875,7 +877,7 @@ export function Sheet({
                     </h2>
                   ) : null}
                   {description ? (
-                    <p className="mt-1.5 max-w-[44ch] text-[15px] leading-relaxed text-muted">
+                    <p className="mt-1.5 max-w-[44ch] text-subhead leading-relaxed text-muted">
                       {description}
                     </p>
                   ) : null}
@@ -945,14 +947,14 @@ export function SheetOption({
       <span className="min-w-0 flex-1">
         <span
           className={cn(
-            "block text-[17px] leading-[1.35] font-medium",
+            "block text-body leading-[1.35] font-medium",
             selected ? "text-fg" : "text-text-2",
           )}
         >
           {children}
         </span>
         {description ? (
-          <span className="mt-[3px] block max-w-[56ch] text-[15px] leading-[1.45] text-text-3">{description}</span>
+          <span className="mt-[3px] block max-w-[56ch] text-subhead leading-[1.45] text-text-3">{description}</span>
         ) : null}
       </span>
       <span

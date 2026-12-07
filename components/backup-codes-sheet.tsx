@@ -57,13 +57,13 @@ export function BackupCodesSheet({
           {set.codes.map((code) => (
             <div
               key={code}
-              className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-center font-mono text-[14px] font-semibold tracking-[0.04em]"
+              className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-center font-mono text-small font-semibold tracking-[0.04em]"
             >
               {code}
             </div>
           ))}
         </div>
-        <p className="mt-4 text-[13px] leading-relaxed text-muted">
+        <p className="mt-4 text-footnote leading-relaxed text-muted">
           Each code works once, and signing in without your app is the only thing they're good for.
         </p>
       </div>

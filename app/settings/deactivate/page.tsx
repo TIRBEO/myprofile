@@ -136,10 +136,12 @@ export default function DeactivatePage() {
   if (record) {
     return (
       <SettingsPage title="Deactivate account">
-        <p className="mt-3 px-1 text-[13px] leading-relaxed text-muted">
-          Your profile is hidden. Everything is still there — reactivating brings it straight
-          back, and the {GRACE_DAYS}-day deletion clock never started.
-        </p>
+        <div className="mt-3 rounded-2xl border border-border bg-card px-5 py-4">
+          <p className="text-subhead leading-[1.65] text-muted">
+            Your profile is hidden. Everything is still there — reactivating brings it straight
+            back, and the {GRACE_DAYS}-day deletion clock never started.
+          </p>
+        </div>
 
         <SectionTitle>The record</SectionTitle>
         <Group>
@@ -168,10 +170,12 @@ export default function DeactivatePage() {
 
   return (
     <SettingsPage title="Deactivate account">
-      <p className="mt-3 px-1 text-[13px] leading-relaxed text-muted">
-        Deactivating hides your profile until you sign back in. It isn&apos;t deletion — nothing is
-        removed, and there&apos;s no clock running.
-      </p>
+      <div className="mt-3 rounded-2xl border border-border bg-card px-5 py-4">
+        <p className="text-subhead leading-[1.65] text-muted">
+          Deactivating hides your profile until you sign back in. It isn&apos;t deletion — nothing is
+          removed, and there&apos;s no clock running.
+        </p>
+      </div>
 
       <SectionTitle desc="Your profile details, saved choices and device sessions all wait exactly as they are. Signing back in restores every one of them.">
         What you&apos;re giving up
@@ -208,7 +212,7 @@ export default function DeactivatePage() {
                   : "Optional. Nobody reads this but us, and it doesn't change what the deactivation does."
               }
               action={
-                <span className="text-[12px] tabular-nums text-muted">
+                <span className="text-caption1 tabular-nums text-muted">
                   {note.length}/{NOTE_MAX}
                 </span>
               }

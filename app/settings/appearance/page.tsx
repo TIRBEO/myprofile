@@ -13,7 +13,7 @@ import { THEMES, ThemeDef, ThemeId, applyTheme, readTheme } from "@/lib/theme";
    Appearance — three choices, and picking one applies it immediately.
 
    The tick reads the *stored preference*, not the resolved palette: with
-   "Follow device" selected, <html data-theme> says light or dark, and
+       "System" selected, <html data-theme> says light or dark, and
    matching on that would tick the wrong tile. A MutationObserver on
    data-theme re-reads the preference so the tick stays honest when the
    device's own mode flips while the page is open.
@@ -66,9 +66,9 @@ export default function AppearancePage() {
           />
         ))}
       </div>
-      <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+      <p className="mt-4 text-footnote leading-relaxed text-muted">
         {THEMES.find((d) => d.id === current)?.description ??
-          "Midnight is a black canvas with graphite plates; Daylight is pale grey with white ones."}
+          "Dark is a charcoal canvas; Light is a pale grey one."}
       </p>
     </SettingsPage>
   );
@@ -109,7 +109,7 @@ function ThemeTile({
       <span className="flex min-w-0 items-center gap-1 px-0.5 pb-0.5">
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[13px] font-semibold sm:text-[13.5px]",
+            "min-w-0 flex-1 truncate text-footnote font-semibold sm:text-footnote",
             selected ? "text-accent-text" : "text-fg",
           )}
         >

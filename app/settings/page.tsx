@@ -8,14 +8,17 @@ import { useRouter } from "next/navigation";
 import { Button, SearchField, Spinner, cn } from "@/components/ig-ui";
 import { SignOutSheet } from "@/components/settings-layout";
 import { ActionRow, Group, Helper, LinkRow, SettingsPage } from "@/components/settings-shell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ProfilePicture } from "@/components/profile-picture";
 import { RowsSkeleton } from "@/components/page-loading";
 import { NAV_GROUPS, searchNav, tintFor } from "@/lib/nav";
 import { LANGUAGE_KEY, useLanguage } from "@/lib/language";
 import { THEME_KEY } from "@/lib/theme";
 import { englishFor, useT } from "@/lib/i18n";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useProfile, displayName } from "@/lib/profile";
 import { readEmailPrefs, isPaused } from "@/lib/notification-prefs";
+import { useRevalidate } from "@/lib/revalidate";
 import { failedWrites, retryWrites, subscribePersistFailures, subscribeSettings } from "@/lib/remote-store";
 import { useTwoFactorState } from "@/lib/two-factor";
 import { haptic } from "@/lib/haptics";
@@ -77,6 +80,7 @@ export default function SettingsIndex() {
   const router = useRouter();
   const { lang } = useLanguage();
   const t = useT();
+  useDocumentTitle(t("Settings"));
   const profile = useProfile();
   const { state: twoFactor } = useTwoFactorState();
   const [emailPaused, setEmailPaused] = useState<boolean | null>(null);
@@ -134,6 +138,19 @@ export default function SettingsIndex() {
     };
   }, [emailNonce]);
 
+  /* The hub's "Paused" badge is account state, not a snapshot taken on mount:
+     another device can pause or resume while this row sits on screen. Re-ask
+     on the same contract as the page behind it. */
+  useRevalidate(async () => {
+    try {
+      const prefs = await readEmailPrefs({ refresh: true });
+      setEmailPaused(isPaused(prefs));
+      setEmailFailed(false);
+    } catch {
+      /* keep the last badge; the row's own retry covers a failure */
+    }
+  }, { intervalMs: 60_000 });
+
   /* The store reports every write the account refused; the queue is the
      truth of what still hasn't landed. Rollbacks and adopts emit on the
      settings channel too, so the banner tracks the queue rather than
@@ -188,15 +205,18 @@ export default function SettingsIndex() {
   return (
     <SettingsPage>
       <div className="-mx-4 sm:-mx-6">
-        <div className="glass-bar sticky top-0 z-30 -mt-3 border-b border-hairline py-2.5 sm:-mt-8">
+        <div className="glass-bar sticky top-0 z-30 -mt-3 flex items-center justify-center relative border-b border-hairline py-2.5 sm:-mt-8">
           <span
             aria-hidden
             className={cn(
-              "block text-center text-[17px] font-semibold tracking-[-0.02em] transition-opacity duration-200 motion-reduce:transition-none",
+              "block text-center text-body font-semibold tracking-[-0.02em] transition-opacity duration-200 motion-reduce:transition-none",
               collapsed ? "opacity-100" : "opacity-0",
             )}
           >
             {t("Settings")}
+          </span>
+          <span className="absolute right-2">
+            <ThemeToggle />
           </span>
         </div>
 
@@ -209,8 +229,8 @@ export default function SettingsIndex() {
         <AccountHeader profile={profile} />
 
         <div className="px-4 pt-3 pb-1 sm:px-6">
-          {/* HIG search field: a quiet inset fill, not a floating pill. */}
-          <div className="[&_input]:h-11 [&_input]:rounded-[10px] [&_input]:border-transparent [&_input]:bg-fill">
+          {/* Instagram search: a grey pill, no border, no shadow. */}
+          <div className="[&_input]:h-11 [&_input]:rounded-full [&_input]:bg-fill">
             <SearchField value={query} onChange={setQuery} placeholder={t("Search settings")} />
           </div>
         </div>
@@ -259,7 +279,7 @@ export default function SettingsIndex() {
           {shown ? (
             shown.length ? (
               <Group>
-                <p className="px-4 pt-3 pb-1 text-[13px] font-semibold text-muted sm:px-5">
+                <p className="px-4 pt-3 pb-1 text-footnote font-semibold text-muted sm:px-5">
                   {`${shown.length} ${shown.length === 1 ? t("match") : t("matches")}${
                     full?.length ? ` for “${trimmed}”` : ` — ${t("nothing matches every word in")} “${trimmed}”`
                   }`}
@@ -280,8 +300,8 @@ export default function SettingsIndex() {
             ) : (
               <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
                 <SearchX className="size-7 text-muted" strokeWidth={1.8} />
-                <p className="text-[15px] font-medium">{`${t("Nothing matches")} “${trimmed}”`}</p>
-                <p className="text-[13px] text-muted">
+                <p className="text-subhead font-medium">{`${t("Nothing matches")} “${trimmed}”`}</p>
+                <p className="text-footnote text-muted">
                   {t("Try a shorter word — “dev” finds Devices, “two factor” finds two-factor authentication.")}
                 </p>
                 <Button variant="ghost" className="mt-2" onClick={() => setQuery("")}>
@@ -293,7 +313,7 @@ export default function SettingsIndex() {
             <>
               {NAV_GROUPS.map((group) => (
                 <section key={group.id} className="mt-7 first:mt-2">
-                  <h2 className="mb-1 px-4 text-[13.5px] font-semibold tracking-[0.01em] text-muted sm:px-5">
+                  <h2 className="mb-1 px-4 text-caption1 font-semibold tracking-[0.04em] uppercase text-text-3 sm:px-5">
                     {t(group.title)}
                   </h2>
                   <Group>
@@ -313,7 +333,7 @@ export default function SettingsIndex() {
                 </section>
               ))}
               <section className="mt-7">
-                <h2 className="mb-1 px-4 text-[13.5px] font-semibold tracking-[0.01em] text-muted sm:px-5">
+                <h2 className="mb-1 px-4 text-footnote font-semibold tracking-[0.01em] text-muted sm:px-5">
                   {t("Session")}
                 </h2>
                 <Group>
@@ -342,7 +362,7 @@ function AccountHeader({ profile }: { profile: ReturnType<typeof useProfile> }) 
   const t = useT();
   if (!profile) {
     return (
-      <div className="mx-4 mt-3 flex items-center gap-4 rounded-[16px] bg-card px-5 py-5 sm:mx-6" aria-busy="true">
+      <div className="mx-4 mt-3 flex items-center gap-4 rounded-lg border border-hairline bg-card px-4 py-4 sm:mx-6" aria-busy="true">
         <span className="skeleton size-[62px] shrink-0 rounded-full" />
         <span className="min-w-0 flex-1 space-y-2">
           <span className="skeleton block h-[11px] w-[32%] rounded-full" />
@@ -357,17 +377,17 @@ function AccountHeader({ profile }: { profile: ReturnType<typeof useProfile> }) 
     <Link
       href="/settings/edit-profile"
       onClick={() => haptic("light")}
-      className="mx-4 mt-3 flex items-center gap-4 rounded-[16px] bg-card px-5 py-5 outline-none transition-colors hover:bg-hover active:bg-field-focus sm:mx-6"
+      className="mx-4 mt-3 flex items-center gap-4 rounded-lg border border-hairline bg-card px-4 py-4 outline-none transition-colors hover:bg-hover active:bg-field-focus sm:mx-6"
     >
       <ProfilePicture photo={profile.photo} seed={profile.username || profile.email} name={name} size={62} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium tracking-[-0.004em] text-text-3">
+        <span className="block truncate text-footnote font-medium tracking-[-0.004em] text-text-3">
           {t("Tirbeo Account")}
         </span>
-        <span className="mt-0.5 block truncate text-[20px] leading-[1.2] font-semibold tracking-[-0.02em]">
+        <span className="mt-0.5 block truncate text-body leading-[1.2] font-semibold tracking-[-0.01em]">
           {name}
         </span>
-        <span className="mt-0.5 block truncate text-[15px] leading-snug text-text-3">
+        <span className="mt-0.5 block truncate text-subhead leading-snug text-text-3">
           {profile.username ? `@${profile.username}` : profile.email}
         </span>
       </span>

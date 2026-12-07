@@ -82,25 +82,33 @@ export default function DeleteAccountPage() {
     const over = Date.now() >= finalAt;
     return (
       <SettingsPage title="Delete account">
-        <Group>
-          <StaticRow
-            title={over ? "This close has become final" : `Your account closes on ${formatDate(finalAt)}`}
-            sub={
-              over
-                ? "The window has run out. Sign in to start again, or contact support@tirbeo.com if you believe this is wrong."
-                : `You can cancel any time before that — ${countdownLabel(finalAt)} left on the window. Nothing has been deleted yet.`
-            }
-          />
-        </Group>
-        {!over ? (
-          <PillStack>
-            <PillButton
-              label={busy ? "Cancelling…" : "Cancel deletion and keep my account"}
+        {/* The same card the lock screen shows, so the page and the screen it
+            hands over to read as one thing. */}
+        <div className="mt-3 rounded-2xl border border-border bg-card px-5 py-5 sm:px-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-2 px-3 py-1.5 text-footnote font-medium text-muted">
+            <span aria-hidden className="size-2 rounded-full bg-amber-500" />
+            {over ? "Window closed" : "Scheduled deletion"}
+          </span>
+          <h2 className="mt-4 text-title3 leading-tight font-semibold tracking-[-0.02em]">
+            {over ? "This close has become final" : `Closes on ${formatDate(finalAt)}`}
+          </h2>
+          <p className="mt-2 text-subhead leading-relaxed text-muted">
+            {over
+              ? "The window has run out. Sign in to start again, or write to support@tirbeo.com if you believe this is wrong."
+              : `Nothing has been deleted yet. ${countdownLabel(finalAt)} left to change your mind — cancelling stops the clock entirely.`}
+          </p>
+          {!over ? (
+            <Button
+              variant="primary"
+              block
+              className="mt-5"
+              loading={busy}
               onClick={doCancel}
-              disabled={busy}
-            />
-          </PillStack>
-        ) : null}
+            >
+              {busy ? "Cancelling…" : "Cancel deletion and keep my account"}
+            </Button>
+          ) : null}
+        </div>
       </SettingsPage>
     );
   }
@@ -111,16 +119,21 @@ export default function DeleteAccountPage() {
 
   return (
     <SettingsPage title="Delete account">
-      <Helper lead>
-        Deleting your account is permanent. Your profile, your details and everything saved to it
-        are removed, and every device is signed out. You&apos;ll have {GRACE_DAYS} days to change
-        your mind — after {formatDate(closeDay)}, nothing can be restored, not even by support. If
-        you want a copy of anything,{' '}
-        <Link href="/settings/download-data" className="font-semibold underline">
-          download your data
-        </Link>{" "}
-        first.
-      </Helper>
+      <div className="mt-3 rounded-2xl border border-border bg-card px-5 py-5 sm:px-6">
+        <p className="text-subhead leading-[1.65] text-muted">
+          Deleting your account is permanent. Your profile, your details and everything saved to it
+          are removed, and every device is signed out. You&apos;ll have <span className="font-medium text-fg">{GRACE_DAYS} days</span> to
+          change your mind — after {formatDate(closeDay)}, nothing can be restored, not even by
+          support.
+        </p>
+        <p className="mt-3 text-subhead leading-[1.65] text-muted">
+          If you want a copy of anything,{' '}
+          <Link href="/settings/download-data" className="font-semibold text-fg underline underline-offset-2">
+            download your data
+          </Link>{' '}
+          first.
+        </p>
+      </div>
 
       <PillStack>
         <PillButton

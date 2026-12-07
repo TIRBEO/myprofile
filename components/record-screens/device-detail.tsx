@@ -211,7 +211,7 @@ export default function DeviceDetailPage({ id }: { id: string }) {
             href={`https://www.openstreetmap.org/?mlat=${coords[0]}&mlon=${coords[1]}#map=17/${coords[0]}/${coords[1]}`}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-link underline underline-offset-2"
+            className="mt-2 inline-flex items-center gap-1 text-footnote font-medium text-link underline underline-offset-2"
           >
             Open a larger map
             <ExternalLink className="size-3" strokeWidth={2.4} />

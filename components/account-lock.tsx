@@ -10,24 +10,25 @@ import { Check } from '@tirbeo/design-tokens';
    browsing would just be a banner, and the point of these three states is
    that the account genuinely isn't open.
 
-   Built the same way the account's records are: your face at the top of the
-   column, the state of it in one line under that, then the sentences behind
-   hairlines — why this happened, what it means, what you can do — and the
-   one action held to the bottom of the screen so it is there whatever
-   you're looking at. An icon of a banned sign in the corner made an account
-   stop look like a dialog; the face is the thing you came to check on.
+   Built the way a printed notice is: a rule and the state at the top, your
+   face beside the headline, then each question answered behind a hairline —
+   why this happened, what it means, what you can do — with the actions
+   closing the reading rather than floating over it. An icon of a banned sign
+   in the corner made an account stop look like a dialog; the face is the
+   thing you came to check on.
 
    Coming back out of a pause, or calling off a deletion, ends on the fourth
    screen here — the account open again, said on a page of its own instead of
    in a toast at the bottom of the settings.
    ═══════════════════════════════════════════════════════════════════ */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button, Field, PILL_BASE, PILL_FILL, Sheet, SheetActions, Spinner, Textarea, cn } from "@/components/ig-ui";
 import { ProfilePicture } from "@/components/profile-picture";
-import { Prose, StatementActions, StatementScreen } from "@/components/statement";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Prose, StatementActions, StatementProhibitions, StatementScreen } from "@/components/statement";
 import { SupportPill } from "@/lib/support";
 import {
   clearWelcome,
@@ -50,19 +51,37 @@ import { endSessionAndLeave, redirectToLogin } from "@/lib/session";
 import { ago, formatDate, formatStamp } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
 import { useProfile } from "@/lib/profile";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { useToast } from "@/lib/use-toast";
 import { trackError, trackEvent, withRef } from "@/lib/telemetry";
 
 /** One sentence in is enough to read, but not enough to review. */
-const MIN_CHARS = 40;
+export const MIN_CHARS = 40;
 const MAX_CHARS = 900;
 
+export { SignOutPill };
+export { ReviewSheet };
 export function AccountLockScreen() {
   const { lock, loading, failed, signedOut } = useAccountLock();
   const welcome = useWelcome();
 
+  /* A held account is one screen, not a document to scroll through. The
+     header adds 64px to a viewport-sized statement, which is enough to raise
+     a scrollbar for nothing — hide it, but keep scrolling available for the
+     rare short screen. */
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("scrollbar-none");
+    return () => root.classList.remove("scrollbar-none");
+  }, []);
+
   return (
     <div className="bg-bg">
+      {/* The lock screens replace the whole shell, rail and header included.
+          This bar takes the header's place: the brand on the left, and on the
+          right the two things that are still the reader's — whose account this
+          is, and the theme they read it in. Same 56px sticky bar as accounts. */}
+      <LockHeader />
       {/* The first read hasn't answered, so this screen doesn't yet know which
           of itself it is. It is shown by the gate for any path, which is the
           one moment where the account's state is genuinely unknown — and a
@@ -88,24 +107,141 @@ export function AccountLockScreen() {
   );
 }
 
+/** A quiet action that belongs to the page rather than the bottom bar. */
+function RowButton({
+  children,
+  onClick,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-between gap-4 border-b border-divider py-3 text-left text-callout font-medium text-fg transition-colors last:border-b-0 hover:text-link active:opacity-70"
+    >
+      <span className="truncate">{children}</span>
+      <span aria-hidden className="shrink-0 text-muted">
+        →
+      </span>
+    </button>
+  );
+}
+
+function LockHeader() {
+  const profile = useProfile();
+  return (
+    <header className="sticky top-0 z-50 border-b border-divider bg-bg">
+      {/* Accounts' header geometry, exactly: 64px, a 72rem measure centred,
+          brand at the left edge and every control at the right one. The lock
+          screen is a page of the same product, not a modal in front of it. */}
+      <div className="mx-auto flex h-16 w-full max-w-[72rem] items-center justify-between gap-3 px-5 sm:px-6">
+        <span className="text-body leading-none font-semibold tracking-[-0.02em]">Tirbeo</span>
+        <div className="flex min-w-0 items-center gap-3">
+          {profile?.username ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <ProfilePicture
+                photo={profile.photo}
+                seed={profile.username}
+                name={profile.name}
+                size={24}
+              />
+              <span className="max-w-[170px] truncate text-footnote text-muted">
+                @{profile.username}
+              </span>
+            </span>
+          ) : null}
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}
+
 /** The first read hasn't answered yet. It's a moment, not a page — a ring and
     one line saying what it is waiting for. The line matters: a bare spinner on
     an empty screen reads as a page that broke, and the reader has nothing to
     decide about. It is also bounded now — the read gives up at six seconds and
     becomes `CouldNotRead` below, which has actions. */
 function Checking() {
+  useDocumentTitle("Loading your account");
+  /* The read has its own six-second deadline, so this fallback should never
+     be the screen anyone sees. It exists for the one case the deadline cannot
+     cover — a document whose boot read never settled and whose module state
+     still says "unknown" — so the page stops being a spinner that turns
+     forever and becomes a thing that can be answered: ask again, or leave. */
+  const [slow, setSlow] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSlow(true), 7_000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  if (slow) {
+    return (
+      <div className="grid min-h-dvh place-items-center px-6 py-10 text-center">
+        <div className="flex w-full max-w-[380px] flex-col items-center gap-4">
+          <p className="text-subhead leading-relaxed text-muted">
+            The account hasn’t answered yet. Nothing has changed — it is just
+            taking longer than this screen will wait.
+          </p>
+          <div className="flex w-full flex-col gap-2">
+            <Button
+              variant="primary"
+              loading={retrying}
+              onClick={() => {
+                setRetrying(true);
+                void loadAccountState().finally(() => setRetrying(false));
+              }}
+            >
+              Try again
+            </Button>
+            <Button variant="secondary" onClick={endSessionAndLeave}>
+              Sign out of this device
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* A skeleton shaped like the notice that is coming: centred headline,
+     centred lead, then the same hairlines the answers will sit behind. The
+     layout doesn't jump when the words arrive, and a slow read doesn't look
+     like a page that broke. */
   return (
     <div
-      className="grid min-h-dvh place-items-center px-6 text-center"
+      className="mx-auto w-full max-w-[460px] px-5 pt-9 pb-10"
       role="status"
       aria-live="polite"
+      aria-busy="true"
     >
-      <div className="flex flex-col items-center gap-3 text-muted">
-        <Spinner size={26} />
-        <p className="text-[13.5px] leading-none">Loading…</p>
+      <span className="sr-only">Loading…</span>
+      <div className="flex flex-col items-center">
+        <Shimmer className="h-[26px] w-[82%] rounded-md" />
+        <Shimmer className="mt-2 h-[26px] w-[54%] rounded-md" />
+        <Shimmer className="mt-4 h-[13px] w-[70%] rounded-sm" />
+        <Shimmer className="mt-2 h-[13px] w-[52%] rounded-sm" />
+      </div>
+      <div className="mt-8 flex flex-col">
+        {[0, 1, 2].map((section) => (
+          <div key={section} className="border-t border-divider py-5">
+            <Shimmer className="h-[14px] w-[104px] rounded-sm" />
+            <Shimmer className="mt-3 h-[12px] w-full rounded-sm" />
+            <Shimmer className="mt-2 h-[12px] w-[92%] rounded-sm" />
+            <Shimmer className="mt-2 h-[12px] w-[64%] rounded-sm" />
+          </div>
+        ))}
       </div>
     </div>
   );
+}
+
+/** One grey block of the skeleton, breathing so it reads as "working" rather
+    than as content that failed to load. */
+function Shimmer({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("animate-pulse bg-surface-2", className)} />;
 }
 
 /** The account refused this browser's cookie. The settings gate holds the door
@@ -117,16 +253,25 @@ function SignedOut() {
   return (
     <StatementScreen
       title="You're signed out"
+      status="Signed out"
       lead="This browser no longer holds a session on your account, so there is nothing here for it to read."
       blocks={[
         {
           label: "What happened",
           body: (
-            <Prose>
-              Signing in ends a session on the other devices, an hour of inactivity ends this one,
-              and changing your password ends every session but the one you were using. None of
-              those touch anything saved to the account.
-            </Prose>
+            <>
+              <Prose>This browser no longer holds a session on your account, so there is nothing here for it to read. That can happen after a sign-out, a cleared cookie store, or a session that expired.</Prose>
+              <Prose>It affects this browser only. It does not mean the account was closed or deleted, and other devices you are signed in on are not affected.</Prose>
+            </>
+          ),
+        },
+        {
+          label: "What this means",
+          body: (
+            <>
+              <Prose>Signing in again restores access and brings you back to this page. Nothing was changed on the account while this browser was signed out.</Prose>
+              <Prose>If you don't recognize the sign-out, sign in and review the devices under Settings → Devices, then change your password if anything looks unfamiliar.</Prose>
+            </>
           ),
         },
       ]}
@@ -152,11 +297,26 @@ function CouldNotRead() {
   return (
     <StatementScreen
       title="We couldn't read your account"
+      status="Can't read account"
       lead="The network or the account did not answer, so nothing here can say which state the account is in. Until it does, this is the only page it opens."
       blocks={[
         {
           label: "What you can do",
-          body: <Prose>Try again below. If it keeps failing, write to support — or sign out of this device and come back later.</Prose>,
+          body: (
+            <>
+              <Prose>Try again below. If the first read was a timeout or a dropped connection, the second one usually answers.</Prose>
+              <Prose>If it keeps failing, sign out of this device and sign in again, or write to support with your reference code.</Prose>
+            </>
+          ),
+        },
+        {
+          label: "What this means",
+          body: (
+            <>
+              <Prose>This is a read failure, not a lock. The app could not confirm the account's state, so it is deliberately not showing your settings until it can.</Prose>
+              <Prose>Nothing was changed or deleted by this screen, and no action has been taken on the account.</Prose>
+            </>
+          ),
         },
       ]}
       actions={
@@ -274,27 +434,20 @@ function SignOutPill() {
   return <Plain label="Sign out of this device" onClick={endSessionAndLeave} />;
 }
 
-/** The face in the ring a reopened account puts around it, with the tick on
-    the corner. The ring is an inline style because it's one fixed decorative
-    gradient, not a colour anyone would theme. */
-const RING = "conic-gradient(from 210deg, #feda44, #e1306c, #c13584, #7638fa, #517da2, #feda44)";
-
+/** The face a reopened account puts up, with the tick on the corner. The
+    ring is a hairline and the tick the one accent: an account coming back is
+    a quiet correction, not a celebration. */
 function BackMark() {
   const profile = useProfile();
   if (!profile) return null;
   return (
-    <span className="relative grid place-items-center rounded-full p-[3px]" style={{ background: RING }}>
-      {/* The gap is its own ring of page background rather than a `ring` on the
-          picture, because a box-shadow paints over the gradient it should sit
-          inside. */}
-      <span className="rounded-full bg-bg p-[3px]">
-        <ProfilePicture photo={profile.photo} seed={profile.username} name={profile.name} size={80} />
-      </span>
+    <span className="relative grid shrink-0 place-items-center rounded-full border border-border p-1">
+      <ProfilePicture photo={profile.photo} seed={profile.username} name={profile.name} size={64} />
       <span
         aria-hidden
-        className="absolute -right-0.5 -bottom-0.5 grid size-[30px] place-items-center rounded-full bg-accent text-accent-fg shadow-[0_0_0_3px_var(--bg)]"
+        className="absolute -right-0.5 -bottom-0.5 grid size-[26px] place-items-center rounded-full bg-accent text-accent-fg shadow-[0_0_0_3px_var(--bg)]"
       >
-        <Check className="size-[15px]" strokeWidth={3} />
+        <Check className="size-[13px]" strokeWidth={3} />
       </span>
     </span>
   );
@@ -324,45 +477,52 @@ function Deactivated({ lock }: { lock: Lock }) {
   return (
     <StatementScreen
       title={lock.title}
+      status="Account paused"
       lead={lock.sub}
       meta={record ? `Paused on ${formatStamp(record.at)}` : null}
       blocks={[
-        record
-          ? {
-              label: "Why this happened",
-              body: (
-                <>
-                  <Prose>You paused this account yourself on {formatStamp(record.at)}.</Prose>
-                  {record.reason ? <Prose>The reason you gave: {record.reason}.</Prose> : null}
-                </>
-              ),
-            }
-          : {
-              label: "Why this happened",
-              body: <Prose>You paused this account yourself, from the settings.</Prose>,
-            },
         {
-          label: "What this means",
+          label: "Why this happened",
           body: (
             <>
-              <Prose>
-                Nothing was deleted. Your profile details, your saved choices and your records are
-                held exactly where you left them, on the account.
+              <Prose className="text-subhead leading-relaxed">
+                You paused this account yourself{record ? ` on ${formatStamp(record.at)}` : ""}{record?.reason ? `, with the reason “${record.reason}”.` : "."}
               </Prose>
-              <Prose>
-                Every other device was signed out when the profile went away, so they&apos;ll need to
-                sign in again once it&apos;s back.
+              <Prose className="text-subhead leading-relaxed">
+                A pause is a break you can take without giving anything up. The account stays yours: it is hidden from other people rather than removed, and nothing is deleted while the pause stands.
+              </Prose>
+              <Prose className="text-subhead leading-relaxed">
+                While paused, your profile is not shown, people who visit it are told it is unavailable, and posts, replies and messages from this account stop reaching anyone new. Your username stays held for you, so no one else can take it.
+              </Prose>
+              <Prose className="text-subhead leading-relaxed">
+                Every other device was signed out when the pause started. When you bring the account back you will sign in again with your password, and sessions you had forgotten about stay signed out until you sign in on them again.
+              </Prose>
+              <Prose className="text-subhead leading-relaxed">
+                There is no deadline on a pause. It lasts until you reactivate, and you can reactivate at any time — today, next month, or a year from now.
+              </Prose>
+              <Prose className="text-small leading-relaxed">
+                Read about <a href="https://docs.tirbeo.com/guidelines/account-pause" target="_blank" rel="noreferrer" className="text-link underline">pausing your account</a>, how <a href="https://docs.tirbeo.com/guidelines/account-reactivation" target="_blank" rel="noreferrer" className="text-link underline">reactivation works</a>, or <a href="https://docs.tirbeo.com/guidelines/support" target="_blank" rel="noreferrer" className="text-link underline">contact support</a> if something doesn't look right.
               </Prose>
             </>
           ),
         },
         {
-          label: "What you can do",
+          label: "What stays the same",
           body: (
-            <Prose>
-              Reactivate below. The account opens on the settings page it left, with the{" "}
-              {GRACE_DAYS}-day deletion clock never having started.
-            </Prose>
+            <>
+              <Prose className="text-subhead leading-relaxed">Nothing was deleted. Your posts, photos, replies, messages, followers, saved items and settings are all still on the account, exactly where you left them.</Prose>
+              <Prose className="text-subhead leading-relaxed">People who already had something from you in a feed or a chat keep what they already received; the pause stops new things from reaching them.</Prose>
+              <Prose className="text-subhead leading-relaxed">The account is not searchable and the profile is not public while the pause stands.</Prose>
+            </>
+          ),
+        },
+        {
+          label: "What this means",
+          body: (
+            <>
+              <Prose className="text-subhead leading-relaxed">Only the pause is new. Reactivating puts the profile back and lets the account post and message again; it does not undo the sign-out on other devices.</Prose>
+              <Prose className="text-subhead leading-relaxed">If you would rather leave for good, deleting the account is a separate step. Pausing first does not start, shorten or cancel a deletion window.</Prose>
+            </>
           ),
         },
       ]}
@@ -395,6 +555,18 @@ function Deletion({ lock }: { lock: Lock }) {
      the final date minus that. */
   const asked = finalAtMs != null ? finalAtMs - GRACE_DAYS * 86_400_000 : Date.now();
   const { busy, run } = useAction();
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
+
+  /* Downloading needs the account open, so the sheet's real offer is to stop
+     the deletion and take the reader straight to the copy — one decision, not
+     a round trip through settings. */
+  async function cancelAndDownload() {
+    setDownloadOpen(false);
+    if (!await run(() => apiCancelDeletion(), "The deletion is called off")) return;
+    trackEvent("settings.account_deletion_cancelled", { detail: "download_sheet" });
+    window.location.assign("/settings/download-data");
+  }
 
   async function keepIt() {
     if (!await run(() => apiCancelDeletion(), "The deletion is called off")) return;
@@ -402,7 +574,13 @@ function Deletion({ lock }: { lock: Lock }) {
     writeWelcome({ kind: "deletion-cancelled", at: Date.now(), from: asked });
   }
 
-  const left = finalAtMs != null ? remaining(finalAtMs, Date.now()) : null;
+  const left = finalAtMs != null ? remaining(finalAtMs) : null;
+  const leftLabel = !left || left.done
+    ? "the window has run out"
+    : left.days >= 1
+      ? `${left.days} day${left.days === 1 ? "" : "s"} left`
+      : `${left.hours} hour${left.hours === 1 ? "" : "s"} left`;
+
   const refCode = account?.refCode ?? null;
   const supportLines = [
     "Account state: scheduled for deletion",
@@ -414,15 +592,35 @@ function Deletion({ lock }: { lock: Lock }) {
     return (
       <StatementScreen
         title={lock.title}
+        status="Scheduled deletion"
         lead="Nothing has been deleted yet, but the account hasn’t given the date the deletion would run."
         blocks={[
           {
             label: "Why this happened",
-            body: <Prose>You asked for this account to be closed. Nothing else asked for it and nothing has run.</Prose>,
+            body: (
+              <>
+                <Prose>You asked to close this account. Nothing has run yet.</Prose>
+                <Prose>The account's record is missing the date the deletion would run, so this screen cannot show a countdown or promise when anything would happen.</Prose>
+              </>
+            ),
+          },
+          {
+            label: "What this means",
+            body: (
+              <>
+                <Prose>A missing date does not mean the account has been deleted. It means the request exists but the deadline could not be read here.</Prose>
+                <Prose>Nothing was removed while this screen was shown. The account and its content are still there.</Prose>
+              </>
+            ),
           },
           {
             label: "What you can do",
-            body: <Prose>Reload to ask the account again, or keep it open below — cancelling works either way.</Prose>,
+            body: (
+              <>
+                <Prose>“Keep my account” below calls the deletion off. If that does not go through, write to support with your reference code and a person can find the request and stop it.</Prose>
+                <Prose>Do not open another account to work around this — that is a separate problem, not a fix for this request.</Prose>
+              </>
+            ),
           },
         ]}
         actions={
@@ -436,48 +634,219 @@ function Deletion({ lock }: { lock: Lock }) {
     );
   }
 
-  const when = left?.done
-    ? `The window ran out on ${formatDate(finalAtMs)}`
-    : `Final on ${formatDate(finalAtMs)} · ${left!.days} ${left!.days === 1 ? "day" : "days"} left`;
 
   return (
-    <StatementScreen
-      title={lock.title}
-      lead="Nothing has been deleted yet. You can stop it below."
-      meta={`Asked for on ${formatStamp(asked)} · ${when}`}
-      blocks={[
-        {
-          label: "Why this happened",
-          body: <Prose>You asked for this account to be closed on {formatStamp(asked)}.</Prose>,
-        },
-        {
-          label: "What this means",
-          body: (
-            <Prose>
-              Unless you stop it, the account and everything saved to it are permanently deleted on{" "}
-              {formatDate(finalAtMs)}. Until then, nothing has been removed.
-            </Prose>
-          ),
-        },
-        {
-          label: "What you can do",
-          body: (
-            <Prose>
-              Keep the account open below. The request is forgotten; asking again later starts a
-              fresh {GRACE_DAYS}-day window.
-            </Prose>
-          ),
-        },
-      ]}
-      actions={
-        <StatementActions
-          primary={<Full label={busy ? "Cancelling…" : "Keep my account"} busy={busy} onClick={keepIt} />}
-          secondary={[<SupportPill key="support" refCode={refCode} subject="Scheduled deletion" lines={supportLines} />]}
-          quiet={<SignOutPill />}
-        />
-      }
-    />
+    <>
+      <StatementScreen
+        title={lock.title}
+        status="Scheduled deletion"
+        lead="Nothing has been deleted yet. You can stop it below."
+        meta={`Asked for on ${formatStamp(asked)} · Final on ${formatDate(finalAtMs)} · ${leftLabel}`}
+        blocks={[
+          {
+            label: "Why this happened",
+            body: (
+              <>
+                <Prose>
+                  You asked to close this account on {formatStamp(asked)}. That request opened a{" "}
+                  {GRACE_DAYS}-day window that runs out on {formatDate(finalAtMs)} — until then,
+                  nothing has been deleted.
+                </Prose>
+                <Prose>
+                  While the clock runs, the account is closed to normal use: no posting, replying,
+                  messaging or changing settings. The record itself is still whole, and the deletion
+                  can still be called off.
+                </Prose>
+                <Prose>
+                  Every other device was signed out when the request was made. Signing in somewhere
+                  else does not cancel the deletion — only the button below does.
+                </Prose>
+              </>
+            ),
+          },
+          {
+            label: "What happens at the deadline",
+            body: (
+              <>
+                <Prose>
+                  If you do nothing, everything — your profile, posts, photos, replies, messages,
+                  followers, saved items and settings — is removed on {formatDate(finalAtMs)}.
+                </Prose>
+                <Prose>
+                  Deletion is permanent once it runs. The account and its content cannot be
+                  recovered, and your username may become available to someone else.
+                </Prose>
+                <Prose>
+                  Some records can outlive the account where the law, fraud prevention or a safety
+                  review requires it, and backup copies expire on their own schedule.
+                </Prose>
+              </>
+            ),
+          },
+          {
+            label: "What this means",
+            body: (
+              <Prose>
+                Nothing has been deleted yet. The account is still whole; only the request and the
+                window are new. Calling it off stops the clock entirely, and asking again later
+                starts a fresh {GRACE_DAYS}-day window.
+              </Prose>
+            ),
+          },
+          {
+            label: "Your data, and the fine print",
+            body: (
+              <>
+                <Prose>
+                  If you want a copy of your information, it can be prepared before the deadline —
+                  but the download page needs an open account, so it opens once the deletion is
+                  called off.
+                </Prose>
+                <RowButton onClick={() => setPolicyOpen(true)}>Read the full policy</RowButton>
+              </>
+            ),
+          },
+        ]}
+        actions={
+          <StatementActions
+            primary={<Full label={busy ? "Cancelling…" : "Keep my account"} busy={busy} onClick={keepIt} />}
+            secondary={[
+              <Full
+                key="download"
+                tone="outline"
+                label="Download your data"
+                onClick={() => setDownloadOpen(true)}
+              />,
+              <SupportPill
+                key="support"
+                refCode={refCode}
+                subject="Scheduled deletion"
+                lines={supportLines}
+              />,
+            ]}
+            quiet={<SignOutPill />}
+          />
+        }
+        foot={`Cancel any time before the deadline. The clock stops the moment you do. The window is ${GRACE_DAYS} days from the request.`}
+      />
+
+      {downloadOpen ? (
+        <Sheet
+          title="Download your data"
+          onClose={() => setDownloadOpen(false)}
+          footer={
+            <SheetActions
+              cancelLabel="Close"
+              onCancel={() => setDownloadOpen(false)}
+              confirmLabel={busy ? "Cancelling…" : "Cancel deletion & download"}
+              loading={busy}
+              onConfirm={() => { if (!busy) void cancelAndDownload(); }}
+            />
+          }
+        >
+          <div className="flex flex-col gap-4">
+            {/* What the reader gets, said once, in the same card language as
+                the page behind it. */}
+            <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface-2 p-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-caption2 font-semibold text-text-2">
+                ZIP
+              </span>
+              <div className="min-w-0">
+                <p className="text-callout font-semibold">A copy of everything on your account</p>
+                <p className="mt-1 text-footnote leading-relaxed text-muted">
+                  Prepared by Settings → Download your data, which stays closed while a deletion
+                  is scheduled.
+                </p>
+              </div>
+            </div>
+
+            <ul className="flex flex-col gap-3">
+              {[
+                "Calling the deletion off changes nothing else — your posts, photos and messages stay exactly as they are.",
+                "The download page opens straight away, and a fresh request can still be started later.",
+                "Can’t sign in? Support can prepare a copy for you.",
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2.5 text-subhead leading-[1.5] text-fg/85">
+                  <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="text-footnote leading-relaxed text-muted">
+              For a copy without opening the account, write to{" "}
+              <a
+                href="mailto:support@tirbeo.com?subject=Copy%20of%20my%20data"
+                className="font-medium text-link underline underline-offset-2"
+              >
+                support@tirbeo.com
+              </a>
+              .
+            </p>
+          </div>
+        </Sheet>
+      ) : null}
+
+      {policyOpen ? (
+        <Sheet
+          title="About deleting an account"
+          description={`What the ${GRACE_DAYS}-day window is, what is kept, and what can be undone.`}
+          onClose={() => setPolicyOpen(false)}
+          footer={
+            <button
+              type="button"
+              onClick={() => setPolicyOpen(false)}
+              className={cn(PILL_BASE, PILL_FILL.primary)}
+            >
+              Got it
+            </button>
+          }
+        >
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface-2">
+            {[
+              {
+                title: "The window",
+                body: `Asking to close an account starts a ${GRACE_DAYS}-day pause before anything runs. During it the account is closed to normal use but nothing is deleted, and calling the request off restores everything as it was.`,
+              },
+              {
+                title: "At the deadline",
+                body: "The account, its content and its settings are removed permanently and cannot be recovered. The username may become available to someone else.",
+              },
+              {
+                title: "What can outlive it",
+                body: "Records the law, fraud prevention or a safety review requires, plus backup copies that expire on their own schedule.",
+              },
+              {
+                title: "Changing your mind later",
+                body: `A cancelled request is not reused — asking to close the account again starts a fresh ${GRACE_DAYS}-day window.`,
+              },
+            ].map((row, index) => (
+              <div
+                key={row.title}
+                className={cn("px-4 py-3.5", index > 0 && "border-t border-divider")}
+              >
+                <p className="text-callout font-semibold tracking-[-0.01em]">{row.title}</p>
+                <p className="mt-1 text-footnote leading-relaxed text-muted">{row.body}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-footnote leading-relaxed text-muted">
+            The full policy lives at{" "}
+            <a
+              href="https://docs.tirbeo.com/guidelines/account-deletion"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-link underline underline-offset-2"
+            >
+              docs.tirbeo.com/guidelines/account-deletion
+            </a>
+            .
+          </p>
+        </Sheet>
+      ) : null}
+    </>
   );
+
 }
 
 /* ── 3. A decision that has to be read ─────────────────────────── */
@@ -490,6 +859,7 @@ function Restricted({ lock }: { lock: Lock }) {
     decision ? appealFor(decision.item.id) : null,
   );
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const { busy, run } = useAction();
 
   if (!decision) return null;
@@ -528,6 +898,7 @@ function Restricted({ lock }: { lock: Lock }) {
     <>
       <StatementScreen
         title={item.title}
+        status="Access restricted"
         lead={item.sub}
         meta={`Decided on ${formatDate(item.at)} · ${ago(item.at)}`}
         blocks={[
@@ -535,11 +906,24 @@ function Restricted({ lock }: { lock: Lock }) {
             label: "Why this happened",
             body: (
               <>
-                <Prose>
-                  A decision under {section.title.toLowerCase()} was made on {formatDate(item.at)} (
-                  {ago(item.at)}).
+                <Prose className="text-subhead leading-relaxed">
+                  A decision under {section.title.toLowerCase()} was recorded on {formatDate(item.at)}.
                 </Prose>
-                <Prose>The rule applied: {item.guideline}.</Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  Rule applied: {item.guideline}.
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  A decision is a finding about something the account did, not a deletion. The account and its content are still here.
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  The account is held where this decision reaches until it is reviewed or set aside. What it covers can be one feature, one post, or the whole account — the decision text above says which.
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  Reading the decision does not change it. You can appeal it, set it aside, or leave the account alone and come back to it later.
+                </Prose>
+                <Prose className="text-small leading-relaxed">
+                  Read about <a href="https://docs.tirbeo.com/guidelines/account-integrity" target="_blank" rel="noreferrer" className="text-link underline">account integrity</a>, how <a href="https://docs.tirbeo.com/guidelines/appeals" target="_blank" rel="noreferrer" className="text-link underline">appeals</a> work, or <a href="https://docs.tirbeo.com/guidelines/support" target="_blank" rel="noreferrer" className="text-link underline">contact support</a> if you think this is a mistake.
+                </Prose>
               </>
             ),
           },
@@ -547,22 +931,25 @@ function Restricted({ lock }: { lock: Lock }) {
             label: "What this means",
             body: appealRow ? (
               <>
-                <Prose>
-                  You filed an appeal {ago(appealRow.at)} — the decision stands until a person comes
-                  back to it.
-                </Prose>
-                <Prose className="text-fg/85">{status.word}</Prose>
+                <Prose className="text-subhead leading-relaxed">Your appeal was filed {ago(appealRow.at)} and is waiting on review. {status.word}. The account stays where this decision reaches until the review answers.</Prose>
+                <Prose className="text-subhead leading-relaxed">An appeal asks a person to look at the decision again. It can be changed, confirmed, or answered with a different outcome, and the result appears under Account status.</Prose>
               </>
             ) : (
-              <Prose>
-                The account is held where this decision reaches. It stays on file under Account
-                status whatever you choose next.
-              </Prose>
+              <>
+                <Prose className="text-subhead leading-relaxed">The decision limits the account where it applies. Nothing has been deleted, and the rest of the account is unaffected apart from what the decision names.</Prose>
+                <Prose className="text-subhead leading-relaxed">You can appeal it, or set it aside so it stops blocking the account. Either way the decision stays listed under Account status as part of the record.</Prose>
+              </>
             ),
           },
           {
             label: "What you can do",
-            body: <Prose>{item.ask}</Prose>,
+            body: (
+              <>
+                <Prose className="text-subhead leading-relaxed">{item.ask} You can also read the full decision and the guidelines that apply before you decide.</Prose>
+                <Prose className="text-subhead leading-relaxed">If you appeal, include the details a reviewer needs: what happened, what you think was misread, and any dates, links or context that help. Only what you write and the decision itself go to the reviewer.</Prose>
+                <Prose className="text-subhead leading-relaxed">Setting the decision aside lets you carry on; it does not remove the decision from your record. If you would rather leave the account, that is a separate step under Settings.</Prose>
+              </>
+            ),
           },
         ]}
         actions={
@@ -582,6 +969,13 @@ function Restricted({ lock }: { lock: Lock }) {
               appealRow ? null : (
                 <Full tone="outline" label="I've read this — carry on" onClick={carryOn} />
               ),
+              <button
+                type="button"
+                onClick={() => setInfoOpen(true)}
+                className="text-footnote font-medium text-link underline"
+              >
+                Learn more
+              </button>,
               <SupportPill
                 refCode={getAccountState()?.refCode}
                 subject="Account decision"
@@ -601,6 +995,21 @@ function Restricted({ lock }: { lock: Lock }) {
       {sheetOpen ? (
         <ReviewSheet ask={item.ask} busy={busy} onClose={() => setSheetOpen(false)} onFiled={send} />
       ) : null}
+
+      {infoOpen ? (
+        <Sheet title="About this decision" onClose={() => setInfoOpen(false)}>
+          <div className="space-y-3 text-small leading-relaxed text-fg">
+            <p>{item.title}</p>
+            <p className="text-text-3">{item.guideline}</p>
+            <p>
+              Guidelines:{" "}
+              <a href="https://docs.tirbeo.com/guidelines/account-integrity" target="_blank" rel="noreferrer" className="text-link underline">
+                docs.tirbeo.com/guidelines/account-integrity
+              </a>
+            </p>
+          </div>
+        </Sheet>
+      ) : null}
     </>
   );
 }
@@ -617,6 +1026,7 @@ function Blocked({ lock }: { lock: Lock }) {
   const account = getAccountState();
   const [appealRow, setAppealRow] = useState<Appeal | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
   const { busy, run } = useAction();
 
   const banned = lock.kind === "banned";
@@ -665,41 +1075,88 @@ function Blocked({ lock }: { lock: Lock }) {
     <>
       <StatementScreen
         title={lock.title}
+        status={deleted ? "Account deleted" : banned ? "Account banned" : "Account suspended"}
         lead={lock.sub}
         meta={meta}
         blocks={[
           {
             label: "Why this happened",
-            body: reason ? (
-              <Prose>{reason}</Prose>
-            ) : (
-              <Prose>
-                A decision on this account closed access. Its reason is on the account record, and
-                support can read it back to you.
-              </Prose>
+            body: (
+              <>
+                <Prose className="text-subhead leading-relaxed">
+                  {reason || "A decision on this account closed access. Its reason is on the account record, and support can read it back to you."}
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  A closure is the strongest step an account can be held at. While it stands you cannot sign in, post, reply, message, or use any part of the account from any device.
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  {deleted
+                    ? "This closure is permanent. The account is not coming back, and the way forward is a conversation with support, not a sign-in."
+                    : suspended
+                      ? `This suspension has an end date${untilMs ? ` of ${formatDate(untilMs)}` : ""}. Until then the account is closed; when the date passes, access returns unless a new decision extends or changes it.`
+                      : "This ban has no end date shown here. It stands until a review changes it, which is why an appeal is the way forward."}
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  {deleted
+                    ? "Nothing here can be reactivated from this screen."
+                    : "Nothing has been deleted. Your posts, photos, replies, messages, followers and settings remain on the account while it is closed, and other devices were signed out when it started."}
+                </Prose>
+                <Prose className="text-subhead leading-relaxed">
+                  Opening another account to work around the closure is not allowed. It can be treated as the same account and can extend the closure.
+                </Prose>
+                <Prose className="text-small leading-relaxed">
+                  Read about <a href="https://docs.tirbeo.com/guidelines/account-integrity" target="_blank" rel="noreferrer" className="text-link underline">account integrity</a>, how <a href="https://docs.tirbeo.com/guidelines/appeals" target="_blank" rel="noreferrer" className="text-link underline">appeals</a> work, or <a href="https://docs.tirbeo.com/guidelines/support" target="_blank" rel="noreferrer" className="text-link underline">contact support</a> if you think this is a mistake.
+                </Prose>
+              </>
             ),
           },
+          ...(deleted ? [] : [{
+            label: "Not allowed",
+            body: (
+              <StatementProhibitions
+                items={[
+                  suspended
+                    ? "Signing in until the suspension ends or is lifted."
+                    : "Signing in or using this account while the ban stands.",
+                  "Opening another account to work around the closure.",
+                  "Asking someone else to post, message or act for you on this account.",
+                ]}
+              />
+            ),
+          }]),
           {
             label: "What this means",
             body: deleted ? (
-              <Prose>The account and everything saved to it have been removed. Nothing here can bring it back.</Prose>
+              <>
+                <Prose className="text-subhead leading-relaxed">The account and everything saved to it have been removed. Your profile, posts, messages and settings are no longer available on the service.</Prose>
+                <Prose className="text-subhead leading-relaxed">Some records can outlive the account where the law, fraud prevention or a safety review requires it, and backup copies expire on their own schedule. If you think this closure is a mistake, write to support below — a person reads every message.</Prose>
+              </>
             ) : (
-              <Prose>
-                Nothing has been deleted. The account is simply closed to you until the decision
-                changes — your details, choices and records are held exactly as they were.
-              </Prose>
+              <>
+                <Prose className="text-subhead leading-relaxed">Nothing has been deleted. The account is closed to you until the decision changes; your content, followers and settings remain on it.</Prose>
+                <Prose className="text-subhead leading-relaxed">Other devices were signed out and stay signed out. Opening another account to get around the closure is not allowed and can extend it.</Prose>
+              </>
             ),
           },
           {
             label: "What you can do",
             body: appealable ? (
               filed ? (
-                <Prose>Your appeal is filed and waiting on a review. Support can be reached below as well.</Prose>
+                <>
+                  <Prose className="text-subhead leading-relaxed">Your appeal has been filed and is waiting on review. You can still write to support below if you have more to add.</Prose>
+                  <Prose className="text-subhead leading-relaxed">Include your reference code, the dates on this page, and anything that helps a reviewer see what you think was misread.</Prose>
+                </>
               ) : (
-                <Prose>Appeal the decision below, or write to support. A person reads every appeal.</Prose>
+                <>
+                  <Prose className="text-subhead leading-relaxed">You can appeal this decision below, or write to support. Setting the decision aside stops it blocking the account, but it stays listed under Account status.</Prose>
+                  <Prose className="text-subhead leading-relaxed">An appeal should include what happened, what you think was misread, and any dates, links or context that help. Only what you write and the decision itself go to the reviewer.</Prose>
+                </>
               )
             ) : (
-              <Prose>Write to support using the button below — the account cannot be reopened from this screen.</Prose>
+              <>
+                <Prose className="text-subhead leading-relaxed">Write to support below. Include your reference code and the dates on this page, and a person will explain what remains and whether anything can be reviewed.</Prose>
+                <Prose className="text-subhead leading-relaxed">A deleted account cannot be reactivated from here, so support is the only way this closure can speak to anyone.</Prose>
+              </>
             ),
           },
         ]}
@@ -714,6 +1171,14 @@ function Blocked({ lock }: { lock: Lock }) {
               ) : null
             }
             secondary={[
+              <button
+                key="learn"
+                type="button"
+                onClick={() => setInfoOpen(true)}
+                className="text-footnote font-medium text-link underline"
+              >
+                Learn more
+              </button>,
               <SupportPill key="support" refCode={refCode} subject="Closed account" lines={supportLines} />,
             ]}
             quiet={<SignOutPill />}
@@ -728,6 +1193,22 @@ function Blocked({ lock }: { lock: Lock }) {
           onClose={() => setSheetOpen(false)}
           onFiled={send}
         />
+      ) : null}
+
+      {infoOpen ? (
+        <Sheet title="About this decision" onClose={() => setInfoOpen(false)}>
+          <div className="space-y-3 text-small leading-relaxed text-fg">
+            <p>
+              {reason || "A decision on this account closed access. Its reason is on the account record."}
+            </p>
+            <p className="text-small leading-relaxed">
+              Read about <a href="https://docs.tirbeo.com/guidelines/account-integrity" target="_blank" rel="noreferrer" className="text-link underline">account integrity</a>, how <a href="https://docs.tirbeo.com/guidelines/appeals" target="_blank" rel="noreferrer" className="text-link underline">appeals</a> work, or <a href="https://docs.tirbeo.com/guidelines/support" target="_blank" rel="noreferrer" className="text-link underline">contact support</a>.
+            </p>
+            <p className="text-text-3">
+              If you think this is a mistake, write to support below. A person reads every message.
+            </p>
+          </div>
+        </Sheet>
       ) : null}
     </>
   );
@@ -747,6 +1228,7 @@ function BackAgain({ welcome }: { welcome: Welcome }) {
   return (
     <StatementScreen
       title={paused ? "You're back" : "Your account stays open"}
+      status={paused ? "Account open" : "Deletion cancelled"}
       lead={
         paused
           ? "The pause is over. The profile is public again and everything is where you left it."
@@ -764,45 +1246,18 @@ function BackAgain({ welcome }: { welcome: Welcome }) {
           label: "What this means",
           body: paused ? (
             <>
-              <Prose>
-                Nothing was deleted while the account was paused, and nothing had to be put back —
-                it was all kept on this device, waiting for you to sign back in.
-              </Prose>
-              <Prose>
-                Other devices and apps were signed out when the profile went away. They&apos;ll need
-                your password again; nothing else about them changed.
-              </Prose>
+              <Prose>Nothing was deleted while paused. Your posts, photos, replies, messages, followers and settings are exactly as you left them.</Prose>
+              <Prose>The profile is public again and posts and messages reach people as before. Other devices were signed out when the pause started and will need your password again.</Prose>
             </>
           ) : (
             <>
-              <Prose>
-                The {GRACE_DAYS}-day window only closes an account if it runs out. This one was
-                called off inside it, so the deletion never ran and nothing was removed.
-              </Prose>
-              <Prose>
-                The request stays in your account history as a thing you asked for and then drew
-                back. That&apos;s the only trace of it.
-              </Prose>
+              <Prose>The deletion never ran — nothing was removed, and the account is open with everything as it was.</Prose>
+              <Prose>The old request is not reused. Asking to close the account later starts a fresh {GRACE_DAYS}-day window.</Prose>
             </>
-          ),
-        },
-        {
-          label: "What you can do",
-          body: paused ? (
-            <Prose>
-              Carry on from here. Pausing the account again, or closing it for good, both live under
-              Account status whenever you want them.
-            </Prose>
-          ) : (
-            <Prose>
-              Carry on from here, with everything exactly as it was. Asking to close the account
-              later starts a fresh {GRACE_DAYS}-day window.
-            </Prose>
           ),
         },
       ]}
       actions={<StatementActions primary={<Full label="Done" onClick={done} />} />}
-      foot="This screen only tells you what already happened — the account reopened the moment you pressed the button on the page before it."
     />
   );
 }
@@ -847,7 +1302,7 @@ function ReviewSheet({
               : "Only what you write here and the decision itself go to the reviewer."
           }
           action={
-            <span className="text-[12px] tabular-nums text-muted">
+            <span className="text-caption1 tabular-nums text-muted">
               {trimmed.length}/{MAX_CHARS}
             </span>
           }

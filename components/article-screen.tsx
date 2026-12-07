@@ -233,7 +233,7 @@ export default function ArticlePage() {
            also the way back, so the article needs no second breadcrumb. */
         <Link
           href="/settings/help"
- className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-[12px] font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
+ className="-mt-3 -mb-[4px] inline-flex max-w-full truncate py-3 text-caption1 font-semibold tracking-[0.08em] text-muted uppercase outline-none transition-colors hover:text-fg"
         >
           {article.category}
         </Link>
@@ -244,7 +244,7 @@ export default function ArticlePage() {
           page, then the summary as a standfirst — bare prose, because the
           thing you read first shouldn't be the thing inside a box. */}
       <header>
-        <p className="text-[12.5px] font-medium text-muted">
+        <p className="text-caption1 font-medium text-muted">
           {article.steps.length} {article.steps.length === 1 ? "step" : "steps"}
           {" · about "}
           {minutes} {minutes === 1 ? "minute" : "minutes"}
@@ -333,7 +333,7 @@ export default function ArticlePage() {
               data-narr={`intro-${i}`}
               className={cn(
                 "max-w-[62ch] leading-[1.65] transition-colors",
-                i ? "text-[15px] text-muted" : "text-[16.5px] text-fg/90",
+                i ? "text-subhead text-muted" : "text-callout text-fg/90",
                 active === `intro-${i}` && "text-accent-text",
               )}
             >
@@ -387,7 +387,7 @@ export default function ArticlePage() {
                 >
                   <span
                     className={cn(
-                      "min-w-0 flex-1 text-[15px] leading-snug font-medium transition-colors",
+                      "min-w-0 flex-1 text-subhead leading-snug font-medium transition-colors",
                       active === `note-${i}` && "text-accent-text",
                     )}
                   >
@@ -402,7 +402,7 @@ export default function ArticlePage() {
                   />
                 </button>
                 <Disclosure open={isOpen}>
-                  <p className="px-4 pb-4.5 text-[14.5px] leading-relaxed text-muted sm:px-5">
+                  <p className="px-4 pb-4.5 text-small leading-relaxed text-muted sm:px-5">
                     {note.a}
                   </p>
                 </Disclosure>
@@ -416,7 +416,7 @@ export default function ArticlePage() {
           container, so it reads as one thing being asked rather than a
           sentence with two unrelated buttons after it. */}
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 sm:px-5">
-        <p className="text-[14.5px] font-medium">
+        <p className="text-small font-medium">
           {vote
             ? vote === "yes"
               ? t("Noted — thank you.")
@@ -536,7 +536,7 @@ export default function ArticlePage() {
                   )
                 }
               />
-              <span className="min-w-0 flex-1 px-1 text-center text-[12.5px] tabular-nums text-muted">
+              <span className="min-w-0 flex-1 px-1 text-center text-caption1 tabular-nums text-muted">
                 {voice.at + 1} / {blocks.length}
               </span>
               <IconButton
@@ -569,7 +569,7 @@ export default function ArticlePage() {
           onClose={() => setVoiceSheet(false)}
         >
           <div className="px-4 pb-2 sm:px-5">
-            <p className="mb-1.5 text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+            <p className="mb-1.5 text-caption2 font-semibold tracking-[0.06em] text-muted uppercase">
               {t("Voice")}
             </p>
           </div>
@@ -585,13 +585,13 @@ export default function ArticlePage() {
                 </SheetOption>
               ))
             ) : (
-              <p className="px-4 py-4 text-[14px] text-muted sm:px-5">
+              <p className="px-4 py-4 text-small text-muted sm:px-5">
                 This browser hasn&apos;t given up any English voices yet — the reading still works
                 with whatever English voice it has, which it may not have announced.
               </p>
             )}
           </div>
-          <p className="mt-7 mb-1.5 px-4 text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase sm:px-5">
+          <p className="mt-7 mb-1.5 px-4 text-caption2 font-semibold tracking-[0.06em] text-muted uppercase sm:px-5">
             {t("Speed")}
           </p>
           <div role="radiogroup" aria-label={t("Speed")} className="grouped list-divide">
@@ -656,15 +656,15 @@ function StepBlock({
       <span
         aria-hidden
         className={cn(
-          "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-[13.5px] font-bold tabular-nums transition-colors",
+          "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full text-footnote font-bold tabular-nums transition-colors",
           active ? "bg-accent-solid text-accent-fg" : "bg-surface-3 text-fg",
         )}
       >
         {n}
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[18.5px] leading-snug font-bold tracking-[-0.02em]">{step.title}</h3>
-        <p className="mt-2 max-w-[62ch] text-[15px] leading-[1.65] text-muted">{step.body}</p>
+        <h3 className="text-lead leading-snug font-bold tracking-[-0.02em]">{step.title}</h3>
+        <p className="mt-2 max-w-[62ch] text-subhead leading-[1.65] text-muted">{step.body}</p>
         {step.href ? (
           <Link
             href={step.href}
@@ -729,7 +729,7 @@ function Figure({
           rather than two stacked and hidden by CSS. */}
       {gone || !scheme ? (
         gone ? (
-          <p className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-[13px] text-muted">
+          <p className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-footnote text-muted">
             The picture for this step didn&apos;t come through — the words above are the whole
             instruction.
           </p>
@@ -753,7 +753,7 @@ function Figure({
             />
           </span>
           {figure.caption ? (
-            <span className="block border-t border-divider px-3.5 py-2.5 text-[13px] leading-relaxed text-muted">
+            <span className="block border-t border-divider px-3.5 py-2.5 text-footnote leading-relaxed text-muted">
               {figure.caption}
             </span>
           ) : null}
@@ -801,7 +801,7 @@ function FigureViewer({
           />
         ) : null}
         {caption ? (
-          <figcaption className="mt-3 px-1 pb-1 text-[13px] leading-relaxed text-muted">
+          <figcaption className="mt-3 px-1 pb-1 text-footnote leading-relaxed text-muted">
             {caption}
           </figcaption>
         ) : null}

@@ -91,8 +91,8 @@ export function DeviceRow({
     >
       <DeviceTile kind={kind} tone={tone} />
       <span className="min-w-0 flex-1">
-        <span className="truncate text-[15.5px] font-semibold">{title}</span>
-        <span className="mt-1 block truncate text-[13.5px] text-muted">
+        <span className="truncate text-subhead font-semibold">{title}</span>
+        <span className="mt-1 block truncate text-footnote text-muted">
           {location}
           {current ? (
             <>
@@ -101,7 +101,7 @@ export function DeviceRow({
             </>
           ) : null}
         </span>
-        {sub ? <span className="mt-0.5 block truncate text-[13px] text-muted">{sub}</span> : null}
+        {sub ? <span className="mt-0.5 block truncate text-footnote text-muted">{sub}</span> : null}
       </span>
       <ChevronRight className="size-5 shrink-0 text-muted" strokeWidth={2} />
     </Link>

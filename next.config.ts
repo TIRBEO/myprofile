@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
       ...(process.env.NODE_ENV === "development"
         ? ["connect-src 'self' http://localhost:3000 ws://localhost:3000 https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]
         : ["connect-src 'self' https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]),
-      "frame-src https://www.openstreetmap.org https://challenges.cloudflare.com",
+      "frame-src 'self' https://www.openstreetmap.org https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",

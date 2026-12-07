@@ -48,7 +48,18 @@ export type Thread = {
 };
 
 export const MIN_REPLY = 2;
-export const MAX_REPLY = 4000;
+export const MAX_REPLY = 2000;
+
+/** Is the compose box holding something worth sending — long enough, and not
+    past the cap? Returns the reason in the negative so the screen can say it
+    without re-deriving the rule. */
+export function replyState(draft: string): "empty" | "short" | "over" | "ready" {
+  const length = draft.trim().length;
+  if (length === 0) return "empty";
+  if (length < MIN_REPLY) return "short";
+  if (length > MAX_REPLY) return "over";
+  return "ready";
+}
 
 export async function loadThread(ref: string): Promise<Thread> {
   const res = await apiJson<{ thread: Thread }>(
@@ -79,7 +90,7 @@ export async function closeThread(ref: string): Promise<Thread> {
 
 /** Who wrote it, in the words a reader expects. */
 export function speaker(from: ThreadFrom): string {
-  if (from === "staff") return "Tirbeo Support";
-  if (from === "system") return "This thread";
+  if (from === "staff") return "Support";
+  if (from === "system") return "Thread";
   return "You";
 }

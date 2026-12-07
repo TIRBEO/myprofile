@@ -246,7 +246,7 @@ export default function TwoFactorPage() {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+    <span className="mb-2 block text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
       {children}
     </span>
   );
@@ -315,7 +315,7 @@ function TurnOffSheet({ onConfirm, onClose }: { onConfirm: () => void; onClose: 
           />
         }
       >
-        <ul className="-mx-4 space-y-2.5 px-5 text-[14px] leading-relaxed text-muted sm:-mx-5">
+        <ul className="-mx-4 space-y-2.5 px-5 text-small leading-relaxed text-muted sm:-mx-5">
           <li>· Sign-ins stop asking for a code from your app.</li>
           <li>· Your current backup codes stop working.</li>
           <li>· Email codes stay on.</li>
@@ -354,7 +354,7 @@ function TurnOffSheet({ onConfirm, onClose }: { onConfirm: () => void; onClose: 
               <OtpInput value={code} onChange={(next) => { setError(null); setCode(next); }} onEnter={confirm} />
             )}
           </div>
-          {error ? <p className="text-[13px] leading-relaxed text-danger-text">{error}</p> : null}
+          {error ? <p className="text-footnote leading-relaxed text-danger-text">{error}</p> : null}
         </div>
       </Sheet>
       {reauthDialog}
@@ -429,13 +429,13 @@ function AuthenticatorSheet({
     >
       <div className="-mx-4 flex flex-col items-center px-5 py-2 sm:-mx-5">
           <TotpQr value={uri} />
-          <p className="mt-4 text-center text-[12.5px] leading-relaxed text-muted">
+          <p className="mt-4 text-center text-caption1 leading-relaxed text-muted">
             Scans into any authenticator app. The key below is the same code the QR carries.
           </p>
           <div className="mt-5 w-full rounded-lg bg-surface-2 px-4 py-3">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">Setup key</p>
+            <p className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">Setup key</p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
-              <span className="break-all font-mono text-[14.5px] font-semibold tracking-[0.08em] text-fg">
+              <span className="break-all font-mono text-small font-semibold tracking-[0.08em] text-fg">
                 {formatKey(secret)}
               </span>
               <Button
@@ -454,7 +454,7 @@ function AuthenticatorSheet({
           <OtpInput value={code} onChange={(next) => { setError(null); setCode(next); }} onEnter={confirm} />
           <p
             className={cn(
-              "mt-4 text-center text-[13px] leading-relaxed",
+              "mt-4 text-center text-footnote leading-relaxed",
               error ? "text-danger-text" : "text-muted",
             )}
           >

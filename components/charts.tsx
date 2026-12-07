@@ -52,7 +52,7 @@ function Readout({
   if (!point) return null;
   return (
     <p
-      className="mb-3 text-center text-[13px] font-semibold tabular-nums"
+      className="mb-3 text-center text-footnote font-semibold tabular-nums"
       style={{ animation: "ig-fade 450ms ease-out backwards" }}
     >
       {point.readout ?? point.label}
@@ -190,7 +190,7 @@ export function Bars({
           <span
             key={p.label}
             className={cn(
-              "min-w-0 flex-1 truncate text-center text-[11px] transition-colors",
+              "min-w-0 flex-1 truncate text-center text-caption2 transition-colors",
               i === sel ? "font-semibold text-fg" : "text-muted",
             )}
           >
@@ -385,7 +385,7 @@ export function Trend({
         </div>
       </div>
 
-      <div className="relative mt-2 h-4 text-[11px] text-muted">
+      <div className="relative mt-2 h-4 text-caption2 text-muted">
         {ticks.map((s, i) => (
           <span
             key={s.p.label}
@@ -532,7 +532,7 @@ export function TrendAll({
         </div>
       </div>
 
-      <div className="relative mt-2 h-4 text-[11px] text-muted">
+      <div className="relative mt-2 h-4 text-caption2 text-muted">
         {ticks.map((i, n) => {
           const p = series[0].points[i];
           return (
@@ -555,7 +555,7 @@ export function TrendAll({
         {series.map((s) => (
           <span
             key={s.label}
-            className="flex min-w-0 items-center gap-2 text-[12.5px] text-muted tabular-nums"
+            className="flex min-w-0 items-center gap-2 text-caption1 text-muted tabular-nums"
           >
             <span aria-hidden className="size-[8px] shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="truncate">{s.label}</span>

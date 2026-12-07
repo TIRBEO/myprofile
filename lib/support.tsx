@@ -25,9 +25,13 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 import { useState } from "react";
-import { Button, Field, Sheet, SheetActions, Textarea } from "@/components/ig-ui";
+import { ArrowUpRight, CheckCircle2, Clock, MessageCircle } from "@tirbeo/design-tokens";
+
+import { Field, Sheet, SheetActions, Textarea, cn } from "@/components/ig-ui";
 import { ApiError, apiJson } from "@/lib/api";
+import { ago } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
+import { loadThread, speaker, type Thread } from "@/lib/support-thread";
 import { useToast } from "@/lib/use-toast";
 import { trackError } from "@/lib/telemetry";
 
@@ -61,18 +65,6 @@ function factsOf(lines: (string | null | undefined | false)[], ref?: string | nu
 
 const asText = (facts: Fact[]): string[] =>
   facts.map((fact) => (fact.label ? `${fact.label}: ${fact.value}` : fact.value));
-
-/* The sheet promises "the rest travels with the message", so the record's facts
-   are filed with the note instead of being decoration above it. The reference is
-   the one line left out of what travels: the request is written against the
-   account, and a panel that already knows which account is asking for a code to
-   find it. The mail-app route below keeps it — there is no record behind that
-   one. */
-function filedMessage(note: string, lines: (string | null | undefined | false)[]): string {
-  const facts = asText(factsOf(lines)).filter((line) => !/^reference:\s/i.test(line));
-  if (!facts.length) return note;
-  return `${note}\n\nAbout this record\n${facts.join('\n')}`.slice(0, MAX_MESSAGE);
-}
 
 export function supportMailto(
   subject: string,
@@ -111,22 +103,63 @@ type Filing = {
   alreadyOnRecord?: boolean;
 };
 
+type ExistingThread = {
+  ref: string;
+  subject: string;
+  status: "open" | "answered" | "closed";
+  waitingOn: "you" | "the team" | null;
+  lastAt: string | null;
+  unread: boolean;
+  replies: number;
+};
+
+/** The same grouping the desk uses (`subjectKey` in
+    `features/support/requests`): a "Re:" prefix, case and extra spaces are not
+    a different issue. */
+function subjectKey(value: string): string {
+  return value
+    .replace(/^\s*re:\s*/i, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Is a conversation already open on this subject?
+ *
+ *  The desk keeps one open thread per account per subject, so this is the
+ *  question that turns "Email support" into "Open conversation" instead of a
+ *  composer whose send would only join the thread that is already there. A
+ *  failed read is not a reason to withhold the composer — the send has its own
+ *  answer — so a failure simply means "no thread I can see". */
+async function findOpenThread(subject: string): Promise<ExistingThread | null> {
+  try {
+    const res = await apiJson<{ threads: ExistingThread[] }>("/api/support/threads");
+    const key = subjectKey(subject);
+    return (
+      (res.threads ?? []).find(
+        (thread) => thread.status !== "closed" && subjectKey(thread.subject) === key,
+      ) ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
 /** The toast, in the words that answer the question the person actually has:
     did the desk get it, and do they need to press the button again? */
 function outcomeOf(filing: Filing): string {
-  if (filing.alreadyOnRecord) return `Those words are already on ${filing.ref} — it is still open.`;
-  if (filing.intoThread) return `Sent onto your open record for this issue — ${filing.ref}.`;
-  return `Sent — quote ${filing.ref} if you write again`;
+  if (filing.alreadyOnRecord) return "Those words are already on your open record — it is still open.";
+  if (filing.intoThread) return "Sent onto your open conversation for this issue.";
+  return "Sent — your message is on the record.";
 }
 
 /** The same three answers, in the sentence the panel leaves up after the toast
     has gone. */
 function sentenceOf(filing: Filing) {
-  const code = <span className="font-mono text-[14px] text-fg">{filing.ref}</span>;
   if (filing.alreadyOnRecord) {
     return (
       <>
-        Nothing was added — those words are already the last thing on record {code}, and that
+        Nothing was added — those words are already on your open record for this subject, and that
         record is still open. Write something new when there is something new to say.
       </>
     );
@@ -134,16 +167,13 @@ function sentenceOf(filing: Filing) {
   if (filing.intoThread) {
     return (
       <>
-        It joined your open record {code} for this subject — the same one your earlier message went
-        into, so whoever reads it sees the whole conversation rather than two of them.
+        It joined your open conversation for this subject, so the whole thread stays in one place.
       </>
     );
   }
   return (
     <>
-      Quote {code} if you write again about this issue — it opens the same record this message went
-      into, and another message about this subject goes onto it. A different issue starts its own
-      record.
+      Your message is on the record. Quote the reference if you write again about this issue.
     </>
   );
 }
@@ -160,6 +190,7 @@ export function SupportPill({
   refCode,
   label = "Email support",
   mailOnly = false,
+  variant = "secondary",
 }: {
   subject: string;
   lines: (string | null | undefined | false)[];
@@ -168,6 +199,9 @@ export function SupportPill({
   refCode?: string | null;
   label?: string;
   mailOnly?: boolean;
+  /** The stand-alone support screen makes this the page's one primary action;
+      every other caller keeps the quiet secondary pill. */
+  variant?: "primary" | "secondary";
 }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -177,10 +211,33 @@ export function SupportPill({
   /** The filing did not go through. Not a dead end — the note is still here,
       and the one door that cannot fail is the mail app on this device. */
   const [unfiled, setUnfiled] = useState(false);
+  /** A conversation this subject already has, found before the composer is
+      shown so an existing thread is opened rather than duplicated. */
+  const [existing, setExisting] = useState<ExistingThread | null>(null);
+  const [checking, setChecking] = useState(false);
+  /** The conversation itself, read once the list says it exists — the sheet
+      shows its last message rather than only its name. */
+  const [existingDetail, setExistingDetail] = useState<Thread | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const trimmed = message.trim();
   const short = trimmed.length < MIN_MESSAGE;
   const attached = factsOf(lines, refCode);
+  const threadPreview = existingDetail?.messages?.length
+    ? existingDetail.messages[existingDetail.messages.length - 1]
+    : null;
+  const threadStatus =
+    existing?.waitingOn === "you"
+      ? "Waiting on you"
+      : existing?.waitingOn === "the team"
+        ? "Waiting on support"
+        : existing?.status === "answered"
+          ? "Answered"
+          : "Open";
+  const needsYou = existing?.waitingOn === "you" || !!existing?.unread;
+  const replyCount = existingDetail?.messages.length ?? existing?.replies ?? 0;
+  const threadLastAt = existingDetail?.lastAt ?? existing?.lastAt ?? null;
+  const openRef = filing?.ref ?? existing?.ref ?? null;
 
   if (mailOnly) {
     return (
@@ -190,12 +247,44 @@ export function SupportPill({
     );
   }
 
+  /** Put the found thread on screen and read its last message in the
+      background. A detail read that fails still leaves the door open — the
+      card is the conversation's handle, not its contents. */
+  function revealThread(thread: ExistingThread) {
+    setExisting(thread);
+    setExistingDetail(null);
+    setDetailLoading(true);
+    loadThread(thread.ref)
+      .then((detail) => setExistingDetail(detail))
+      .catch(() => {
+        /* The Open conversation link below still works. */
+      })
+      .finally(() => setDetailLoading(false));
+  }
+
+  /** Look for the open thread first; a read that fails still gets the
+      composer, because the send itself is the authority. */
+  async function openSheet() {
+    setOpen(true);
+    setChecking(true);
+    setExistingDetail(null);
+    const thread = await findOpenThread(subject);
+    setChecking(false);
+    if (thread) revealThread(thread);
+  }
+
   async function send() {
     setSending(true);
     try {
       const filed = await apiJson<Filing>("/api/support/request", {
         method: "POST",
-        body: JSON.stringify({ subject, message: filedMessage(trimmed, lines) }),
+        body: JSON.stringify({
+          subject,
+          message: trimmed,
+          /* The record's facts ride beside the note, not inside it: staff get
+             the context, the conversation the person reads stays their words. */
+          context: asText(attached).join("\n").slice(0, 2000),
+        }),
       });
       setFiling(filed);
       setUnfiled(false);
@@ -206,10 +295,20 @@ export function SupportPill({
     } catch (err) {
       haptic("error");
       trackError("support.send", err);
-      setUnfiled(true);
-      toast.error(
-        err instanceof ApiError && err.message ? err.message : "The message couldn't be sent.",
-      );
+      /* A refused send can mean the desk already had a thread on this
+         subject. That is not a dead end to report as an error — it is the
+         conversation to open. */
+      const thread = await findOpenThread(subject);
+      if (thread) {
+        setUnfiled(false);
+        revealThread(thread);
+        toast.success("You already have an open conversation about this.");
+      } else {
+        setUnfiled(true);
+        toast.error(
+          err instanceof ApiError && err.message ? err.message : "The message couldn't be sent.",
+        );
+      }
     } finally {
       setSending(false);
     }
@@ -218,27 +317,65 @@ export function SupportPill({
   const close = () => {
     setOpen(false);
     setFiling(null);
+    setExisting(null);
+    setExistingDetail(null);
+    setDetailLoading(false);
+    setChecking(false);
   };
 
   return (
     <>
-      <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={
+          variant === "primary"
+            ? "btn btn-primary w-full max-w-full"
+            : "btn btn-secondary w-full max-w-full"
+        }
+        onClick={() => void openSheet()}
+      >
         {label}
       </button>
       {open && (
         <Sheet
-          title={filing ? "On the record" : "Email support"}
+          icon={
+            filing ? (
+              <span className="grid size-10 place-items-center rounded-xl border border-divider bg-surface-2 text-accent-text">
+                <CheckCircle2 className="size-[20px]" strokeWidth={1.9} />
+              </span>
+            ) : undefined
+          }
+          title={filing ? "On the record" : existing ? "Open conversation" : "Email support"}
           description={
             filing
-              ? "A person reads these in the order they arrive, and the answer comes to the address on your account."
-              : "Only the box below is yours to write — the rest travels with the message."
+              ? "Your message is on the record."
+              : existing
+                ? "One conversation per subject keeps the whole history under one reference."
+                : "Type below. The rest travels with it."
           }
           onClose={close}
           footer={
-            filing ? (
-              <Button variant="primary" className="btn flex-1 max-sm:w-full" onClick={close}>
-                Done
-              </Button>
+            openRef ? (
+              <div className="flex flex-col gap-2 px-4 py-4 sm:px-5">
+                <a
+                  href={`/support/thread/${encodeURIComponent(openRef)}`}
+                  className="btn btn-primary w-full justify-center gap-2"
+                >
+                  Open conversation
+                  <ArrowUpRight className="size-[17px]" strokeWidth={2.2} aria-hidden />
+                </a>
+                <button
+                  type="button"
+                  onClick={close}
+                  className="text-center text-footnote font-medium text-muted transition-colors hover:text-fg"
+                >
+                  Done
+                </button>
+              </div>
+            ) : checking ? (
+              <div className="px-4 py-4 text-center text-caption1 text-muted sm:px-5">
+                Just a moment…
+              </div>
             ) : (
               <SheetActions
                 cancelLabel="Cancel"
@@ -252,14 +389,110 @@ export function SupportPill({
           }
         >
           {filing ? (
-            <div className="space-y-3">
-              <p className="text-[15px] leading-relaxed text-text-2">{sentenceOf(filing)}</p>
-              <a
-                href={`/support/thread/${encodeURIComponent(filing.ref)}`}
-                className="btn btn-secondary max-sm:w-full"
-              >
-                Open the conversation
-              </a>
+            <div className="space-y-4">
+              <p className="text-subhead leading-relaxed text-text-2">{sentenceOf(filing)}</p>
+              <div className="rounded-xl border border-divider bg-surface-2/50 px-4 py-3">
+                <p className="text-caption1 font-semibold tracking-[0.06em] text-muted uppercase">
+                  Conversation
+                </p>
+                <p className="mt-1 text-subhead font-medium text-fg">{subject}</p>
+                <p className="mt-0.5 font-mono text-caption1 tracking-tight text-text-3">
+                  {filing.ref}
+                </p>
+              </div>
+            </div>
+          ) : checking ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-divider bg-surface-2/50 px-4 py-4">
+                <span className="skeleton block h-3 w-24 rounded" />
+                <span className="skeleton mt-3 block h-4 w-2/3 rounded" />
+                <span className="skeleton mt-2 block h-3 w-1/2 rounded" />
+              </div>
+              <p className="text-footnote leading-relaxed text-muted">
+                Looking for a conversation already open on this subject.
+              </p>
+            </div>
+          ) : existing ? (
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-xl border border-divider bg-surface-2/50">
+                <div className="flex items-start gap-3 px-4 py-4">
+                  <span
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-xl border",
+                      needsYou
+                        ? "border-accent/25 bg-accent/10 text-accent-text"
+                        : "border-divider bg-surface-3 text-text-2",
+                    )}
+                  >
+                    <MessageCircle className="size-[20px]" strokeWidth={1.9} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-bg/40 px-2 py-0.5 text-caption1 font-semibold tracking-[0.06em] text-text-2 uppercase">
+                        <span
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            needsYou ? "bg-accent" : "bg-text-4",
+                          )}
+                        />
+                        {threadStatus}
+                      </span>
+                      {existing.unread ? (
+                        <span className="inline-flex items-center rounded-full bg-accent/12 px-2 py-0.5 text-caption1 font-semibold text-accent-text">
+                          Unread reply
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-2 truncate text-headline leading-snug text-fg">
+                      {existing.subject || "Support conversation"}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption1 text-muted">
+                      <span className="font-mono tracking-tight text-text-2">{existing.ref}</span>
+                      <span aria-hidden className="text-fg/20">
+                        ·
+                      </span>
+                      <span>
+                        {replyCount} {replyCount === 1 ? "message" : "messages"}
+                      </span>
+                      {threadLastAt ? (
+                        <>
+                          <span aria-hidden className="text-fg/20">
+                            ·
+                          </span>
+                          <span>Updated {ago(new Date(threadLastAt).getTime())}</span>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+
+                {threadPreview ? (
+                  <div className="border-t border-divider px-4 py-3">
+                    <p className="flex items-center gap-1.5 text-caption1 font-semibold tracking-[0.06em] text-muted uppercase">
+                      <Clock className="size-[13px]" strokeWidth={2} aria-hidden />
+                      {speaker(threadPreview.from)}
+                      <span aria-hidden className="text-fg/20">
+                        ·
+                      </span>
+                      {ago(new Date(threadPreview.at).getTime())}
+                    </p>
+                    <p className="mt-1.5 line-clamp-3 text-subhead leading-relaxed text-text-2">
+                      {threadPreview.text}
+                    </p>
+                  </div>
+                ) : detailLoading ? (
+                  <div className="border-t border-divider px-4 py-3">
+                    <span className="skeleton block h-3 w-28 rounded" />
+                    <span className="skeleton mt-2 block h-3 w-3/4 rounded" />
+                    <span className="skeleton mt-1.5 block h-3 w-1/2 rounded" />
+                  </div>
+                ) : null}
+              </div>
+
+              <p className="text-footnote leading-relaxed text-muted">
+                Reply there and the whole exchange stays together — one subject, one reference, one
+                history a person can read from the beginning.
+              </p>
             </div>
           ) : (
             <>
@@ -272,7 +505,7 @@ export function SupportPill({
                       : undefined
                   }
                   action={
-                    <span className="text-[12px] tabular-nums text-muted">
+                    <span className="text-caption1 tabular-nums text-muted">
                       {trimmed.length}/{MAX_MESSAGE}
                     </span>
                   }
@@ -280,33 +513,16 @@ export function SupportPill({
                   <Textarea
                     value={message}
                     maxLength={MAX_MESSAGE}
-                    rows={5}
+                    rows={6}
+                    className="min-h-[132px] resize-y text-subhead leading-relaxed"
                     placeholder="What happened, and what you were trying to do."
                     onChange={(event) => setMessage(event.target.value)}
                   />
                 </Field>
               </div>
 
-              {attached.length > 0 && (
-                <div className="mt-2 border-t border-divider pt-3">
-                  <div className="mb-1.5 text-[12px] text-muted">About this record</div>
-                  <div className="space-y-[3px]">
-                    {attached.map((fact, index) => (
-                      <div key={index} className="flex gap-3 text-[13px] leading-[20px]">
-                        {fact.label && (
-                          <span className="w-[86px] shrink-0 text-muted">{fact.label}</span>
-                        )}
-                        <span className="min-w-0 flex-1 break-words text-text-2">
-                          {fact.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {unfiled && (
-                <div className="mt-4 rounded-xl border border-divider bg-surface-2 px-4 py-3 text-[13px] leading-relaxed break-words text-text-2">
+                <div className="mt-4 rounded-xl border border-divider bg-surface-2 px-4 py-3 text-footnote leading-relaxed break-words text-text-2">
                   Nothing was filed and your note is still here.{" "}
                   <a
                     href={supportMailto(subject, lines, trimmed, refCode)}
@@ -322,8 +538,9 @@ export function SupportPill({
                   notice carries it, and the standing line would only repeat it
                   two lines below. */}
               {!unfiled && (
-                <p className="mt-4 text-[13px] leading-relaxed text-muted">
-                  Goes to {SUPPORT_EMAIL}, or{" "}
+                <p className="mt-4 text-small leading-relaxed text-muted">
+                  Only the support team sees this. It goes to{" "}
+                  <span className="text-text-2">{SUPPORT_EMAIL}</span>, or{" "}
                   <a
                     href={supportMailto(subject, lines, undefined, refCode)}
                     className="text-accent underline underline-offset-2"

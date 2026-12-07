@@ -101,7 +101,7 @@ export default function DevicesPage() {
           </Group>
         </>
       ) : (
-        <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        <p className="mt-3 text-footnote leading-relaxed text-muted">
           No other device holds a session. Anyone signing in somewhere new will show up here.
         </p>
       )}

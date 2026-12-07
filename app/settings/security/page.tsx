@@ -440,11 +440,11 @@ function ChangePasswordSheet({
         {fields.map((f, i) => (
           <div key={f.key}>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
                 {f.label}
               </span>
               {f.key === "next" && form.next.length > 0 ? (
-                <span className={cn("text-[12px] font-semibold", strength.text)}>{strength.label}</span>
+                <span className={cn("text-caption1 font-semibold", strength.text)}>{strength.label}</span>
               ) : null}
             </div>
 
@@ -491,7 +491,7 @@ function ChangePasswordSheet({
             ) : null}
 
             {errorFor(f.key) ? (
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-danger-text">{errorFor(f.key)}</p>
+              <p className="mt-1.5 text-caption1 leading-relaxed text-danger-text">{errorFor(f.key)}</p>
             ) : null}
           </div>
         ))}
@@ -499,7 +499,7 @@ function ChangePasswordSheet({
         {needs2FA ? (
           <div className="mt-6 border-t border-divider pt-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
                 {useBackup ? "Backup code" : "Authenticator code"}
               </span>
               <button
@@ -542,7 +542,7 @@ function ChangePasswordSheet({
                 onEnter={submit}
               />
             )}
-            <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
+            <p className="mt-3 text-caption1 leading-relaxed text-muted">
               Your account asks for a second factor before a password changes. Codes refresh every
               30 seconds, so send the one showing right now.
             </p>
@@ -550,7 +550,7 @@ function ChangePasswordSheet({
         ) : null}
 
         {error ? (
-          <p className="text-[13px] leading-relaxed text-danger-text">{error}</p>
+          <p className="text-footnote leading-relaxed text-danger-text">{error}</p>
         ) : null}
       </div>
     </Sheet>
@@ -678,7 +678,7 @@ function RecoverySheet({
       }
     >
       <div className="-mx-4 px-4 py-4 sm:-mx-5 sm:px-5">
-        <span className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+        <span className="mb-2 block text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
           Email address
         </span>
         <Input
@@ -701,13 +701,13 @@ function RecoverySheet({
           autoComplete="email"
         />
         {!sent && error ? (
-          <p className="mt-4 text-[13px] leading-relaxed text-danger-text">{error}</p>
+          <p className="mt-4 text-footnote leading-relaxed text-danger-text">{error}</p>
         ) : null}
       </div>
 
       {sent ? (
         <div className="-mx-4 border-t border-divider px-4 pb-2 pt-5 sm:-mx-5 sm:px-5">
-          <p className="mb-4 text-[13px] leading-relaxed text-muted">
+          <p className="mb-4 text-footnote leading-relaxed text-muted">
             {delivered
               ? `We sent a 6-digit code to ${email.trim()}.`
               : `Tirbeo couldn’t get the code to ${email.trim()} out the door. The address is stored as unconfirmed — ask for the code again, or check the address.`}
@@ -721,7 +721,7 @@ function RecoverySheet({
             onEnter={confirm}
           />
           {error ? (
-            <p className="mt-4 text-[13px] leading-relaxed text-danger-text">{error}</p>
+            <p className="mt-4 text-footnote leading-relaxed text-danger-text">{error}</p>
           ) : null}
           <Button
             variant="link"

@@ -14,6 +14,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Extra search terms so "2fa" or "logout" still find the page. */
   keywords?: string;
+  /** Optional badge count (e.g. unread support threads). */
+  badge?: number;
 };
 
 export type NavGroup = {
@@ -176,6 +178,13 @@ export const NAV_GROUPS: NavGroup[] = [
         description: "Guides, policies and the way to ask about the rest",
         icon: CircleHelp,
         keywords: "support contact tickets docs faq guide article terms privacy documentation",
+      },
+      {
+        href: "/support/threads",
+        label: "Support conversations",
+        description: "Your open threads with the support team",
+        icon: Mail,
+        keywords: "support threads inbox messages conversations unread",
       },
     ],
   },
