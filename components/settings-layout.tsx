@@ -361,8 +361,6 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       {/* The same 64px wordmark bar as accounts.tirbeo.com — one chrome, so
           the two apps read as one product. */}
-      <SiteHeader themeControl={<ThemeToggle />} />
-
       <div className="relative flex-1">
         <SideRail
           query={railQuery}
@@ -371,10 +369,9 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
           badges={supportUnread > 0 ? { "/support/threads": supportUnread } : undefined}
         />
 
-        <main ref={mainRef} key={cycle} className={cn("min-h-[calc(100dvh-4rem)]", RAIL_WIDTH)}>
+        <main ref={mainRef} key={cycle} className={cn("min-h-dvh", RAIL_WIDTH)}>
           {serviceDown ? <SessionNotice onRetry={retryProbe} rechecking={rechecking} /> : null}
           {children}
-          <SiteFooter />
         </main>
       </div>
 
@@ -429,7 +426,7 @@ function SideRail({
 }) {
   const t = useT();
   return (
-    <aside className="fixed top-16 bottom-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
+    <aside className="fixed top-0 bottom-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
       <div className="px-5 pt-7 pb-4">
         <div className="flex items-center justify-between gap-2">
           <Wordmark />
