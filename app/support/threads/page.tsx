@@ -5,7 +5,6 @@ import { Inbox, Plus } from "@tirbeo/design-tokens";
 import { useEffect, useMemo, useState } from "react";
 
 import { SearchField, cn } from "@/components/ig-ui";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ApiError, apiJson } from "@/lib/api";
 import { ago } from "@/lib/dates";
 
@@ -60,7 +59,7 @@ export default function SupportThreadsInboxPage() {
         : `${threads.length} ${threads.length === 1 ? "conversation" : "conversations"}${unread ? `, ${unread} unread` : ""}`;
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex-1">
       <div className="mx-auto w-full max-w-[1152px] px-5 pb-14 sm:px-6">
         {/* Title row — the page's one action sits on the same line where it fits. */}
         <div className="flex flex-wrap items-end justify-between gap-3 pt-7 pb-6">
@@ -70,13 +69,10 @@ export default function SupportThreadsInboxPage() {
             </h1>
             <p className="mt-1.5 text-body text-text-3">{summary}</p>
           </div>
-          <div className="flex items-center gap-1.5">
-            <ThemeToggle size={48} />
-            <Link href="/settings/help/support" className="btn btn-primary">
-              <Plus className="size-[19px]" strokeWidth={2.4} aria-hidden />
-              New message
-            </Link>
-          </div>
+          <Link href="/settings/help/support" className="btn btn-primary">
+            <Plus className="size-[19px]" strokeWidth={2.4} aria-hidden />
+            New message
+          </Link>
         </div>
 
         {!loading && !error && threads.length > 0 ? (
@@ -95,7 +91,7 @@ export default function SupportThreadsInboxPage() {
             ))}
           </div>
         ) : error ? (
-          <div className="mt-2 rounded-2xl border border-danger/30 bg-danger/8 px-6 py-5 text-body text-danger">
+          <div className="mt-2 rounded-2xl border border-danger/30 bg-danger/8 px-6 py-5 text-small text-danger">
             {error}
           </div>
         ) : threads.length === 0 ? (

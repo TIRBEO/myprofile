@@ -3,7 +3,7 @@ import { Download, Eye, EyeOff } from '@tirbeo/design-tokens';
 
 import { useCallback, useEffect, useState } from "react";
 import { Button, IconButton, Input, Sheet, SheetActions, cn } from "@/components/ig-ui";
-import { OtpInput } from "@/components/otp-input";
+import { OtpInput } from "@/components/ig-ui";
 import { SignOutSheet } from "@/components/settings-layout";
 import {
   ActionRow,
@@ -440,9 +440,7 @@ function ChangePasswordSheet({
         {fields.map((f, i) => (
           <div key={f.key}>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
-                {f.label}
-              </span>
+              <span className="tb-label mb-0">{f.label}</span>
               {f.key === "next" && form.next.length > 0 ? (
                 <span className={cn("text-caption1 font-semibold", strength.text)}>{strength.label}</span>
               ) : null}
@@ -491,7 +489,7 @@ function ChangePasswordSheet({
             ) : null}
 
             {errorFor(f.key) ? (
-              <p className="mt-1.5 text-caption1 leading-relaxed text-danger-text">{errorFor(f.key)}</p>
+              <p role="alert" className="tb-hint tb-error">{errorFor(f.key)}</p>
             ) : null}
           </div>
         ))}
@@ -499,7 +497,7 @@ function ChangePasswordSheet({
         {needs2FA ? (
           <div className="mt-6 border-t border-divider pt-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
+              <span className="tb-label mb-0">
                 {useBackup ? "Backup code" : "Authenticator code"}
               </span>
               <button
@@ -550,7 +548,7 @@ function ChangePasswordSheet({
         ) : null}
 
         {error ? (
-          <p className="text-footnote leading-relaxed text-danger-text">{error}</p>
+          <p role="alert" className="tb-hint tb-error">{error}</p>
         ) : null}
       </div>
     </Sheet>
@@ -678,9 +676,7 @@ function RecoverySheet({
       }
     >
       <div className="-mx-4 px-4 py-4 sm:-mx-5 sm:px-5">
-        <span className="mb-2 block text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
-          Email address
-        </span>
+        <span className="tb-label">Email address</span>
         <Input
           type="email"
           inputMode="email"
@@ -701,7 +697,7 @@ function RecoverySheet({
           autoComplete="email"
         />
         {!sent && error ? (
-          <p className="mt-4 text-footnote leading-relaxed text-danger-text">{error}</p>
+          <p role="alert" className="tb-hint tb-error">{error}</p>
         ) : null}
       </div>
 
@@ -721,7 +717,7 @@ function RecoverySheet({
             onEnter={confirm}
           />
           {error ? (
-            <p className="mt-4 text-footnote leading-relaxed text-danger-text">{error}</p>
+            <p role="alert" className="tb-hint tb-error">{error}</p>
           ) : null}
           <Button
             variant="link"

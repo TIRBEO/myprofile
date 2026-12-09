@@ -9,7 +9,7 @@ import {
   Sheet,
   SheetActions,
 } from "@/components/ig-ui";
-import { OtpInput } from "@/components/otp-input";
+import { OtpInput } from "@/components/ig-ui";
 import { haptic } from "@/lib/haptics";
 import { ApiError } from "@/lib/api";
 import { trackError, trackEvent, withRef } from "@/lib/telemetry";
@@ -246,7 +246,7 @@ export function ReauthSheet({
       {notice ? (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-footnote leading-relaxed text-danger-text"
+          className="mb-4 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-small leading-relaxed text-danger-text"
         >
           {notice}
         </p>

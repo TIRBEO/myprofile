@@ -40,7 +40,7 @@ const CHOICE_KEY = "tirbeo:theme:local";
     picture of the app that quietly stops being the app is the exact drift
     the miniature was built to avoid. */
 const DARK_SWATCH = { bg: "#141414", bar: "#0095f6", card: "#1c1c1c", line: "#2f2f2f", ink: "#a8a8a8" };
-const LIGHT_SWATCH = { bg: "#fafafa", bar: "#0095f6", card: "#ffffff", line: "#dbdbdb", ink: "#6e6e6e" };
+const LIGHT_SWATCH = { bg: "#f0f0f0", bar: "#0095f6", card: "#ffffff", line: "#dbdbdb", ink: "#6e6e6e" };
 
 export const THEMES: ThemeDef[] = [
   {
@@ -125,12 +125,27 @@ export function applyTheme(id: ThemeId, { persist = true }: { persist?: boolean 
     /* private mode — palette still applies for this session */
   }
   if (!persist) return;
+  /* A theme tap is a device preference, not an account action. The public
+     auth screens (the OAuth hand-off / signup completion) render this control
+     before there is a session, so mirroring the choice to `/api/settings` and
+     `/api/preferences` answered 401 — which the session guard treats as a dead
+     login and uses to clear every cookie and bounce to sign-in. Persist the
+     choice locally always; only mirror it to the account when we are not on a
+     pre-session screen. */
+  if (isPreSessionRoute()) return;
   // Mirror the choice onto the account — the bag for the other Tirbeo
   // surfaces' stores, the typed column for admin analytics and the account
   // export. It records what this device chose; it never comes back as an
   // order to this device or to any other one, whose OS is its own answer.
   pushSetting(THEME_KEY, id);
   saveSemanticPrefs({ theme: id });
+}
+
+/** Routes that paint before an account session exists. */
+function isPreSessionRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  const path = window.location.pathname;
+  return path === "/login" || path.startsWith("/oauth-complete");
 }
 
 /** A "system" choice tracks the device; the other two never move. */

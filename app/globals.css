@@ -83,7 +83,7 @@
   /* Accounts-app aliases — identical values, shared naming so component
      class strings (bg-field, text-text-3, border-hairline…) render the
      same in both apps. */
-  --field: #1c1c1c;
+  --field: #252525;
   --field-hover: #282828;
   --field-focus: #2a2a2a;
   --surface-hover: #333333;
@@ -98,14 +98,14 @@
   --btn-disabled-fg: rgba(255, 255, 255, 0.45);
   /* Instagram's button language: one flat blue for every primary action, one
      solid grey for the way out. No gradients, no glow, 8px corners. */
-  --ig-btn: #1560c9;
-  --ig-btn-hover: #1153ad;
-  --ig-btn-press: #0e4691;
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0a5ac9;
+  --ig-btn-press: #0052b3;
   --ig-btn-fg: #ffffff;
   --ig-btn-disabled: #123a66;
   --ig-btn-disabled-fg: rgba(255, 255, 255, 0.58);
-  --ig-btn-2: #363636;
-  --ig-btn-2-hover: #2b2b2b;
+  --ig-btn-2: #2a2a2a;
+  --ig-btn-2-hover: #333333;
   --ig-btn-2-fg: #f5f5f5;
   --hairline: #2f2f2f;
   --glass: rgba(20, 20, 20, 0.85);
@@ -123,6 +123,7 @@
   --faint: rgba(255, 255, 255, 0.05);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --chart-1: #0095f6;
   --chart-2: #1cd14f;
   --chart-3: #ffd60a;
@@ -139,6 +140,27 @@
   --btn-primary-bg-hover: #1877f2;
   --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
   --press-shade: rgba(0, 0, 0, 0.28);
+  --btn-label: rgba(17, 17, 17, 0.85);
+  --radius: 12px;
+  /* shadcn-style semantic aliases — the same names the accounts app exposes,
+     mapped onto this app's tokens so markup written against either vocabulary
+     renders the same plate. */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--card);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --input: var(--field);
+  --ring: var(--accent);
+  --ring-color: var(--accent);
 }
 
 /* Light palette. Same token names, same ladder: systemGroupedBackground
@@ -147,7 +169,7 @@
    with, so the two are one language rather than two dialects. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #fafafa;
+  --bg: #f0f0f0;
   --card: #ffffff;
   --surface: #ffffff;
   --surface-2: #fafafa;
@@ -194,11 +216,11 @@
   --autofill-fill: #fafafa;
   --ink: #262626;
   --ink-fg: #ffffff;
-  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%),
-    0 18px 44px -22px rgb(0 0 0 / 60%);
-  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 20%), 0 10px 26px -18px rgb(0 0 0 / 30%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%), 0 2px 6px -1px rgb(0 0 0 / 12%),
+    0 18px 44px -22px rgb(0 0 0 / 30%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 45%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 18%), 0 14px 40px -12px rgb(0 0 0 / 32%);
   --field: #ffffff;
   --field-hover: #fafafa;
   --field-focus: #f5f5f5;
@@ -208,15 +230,15 @@
   --fill-press: #c7c7c7;
   --btn-disabled-bg: rgba(0, 0, 0, 0.08);
   --btn-disabled-fg: rgba(0, 0, 0, 0.4);
-  --ig-btn: #0b4da2;
-  --ig-btn-hover: #0a3f85;
-  --ig-btn-press: #083571;
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0a5ac9;
+  --ig-btn-press: #0052b3;
   --ig-btn-fg: #ffffff;
   --ig-btn-disabled: #c7dbf7;
   --ig-btn-disabled-fg: #5d7599;
-  --ig-btn-2: #efefef;
-  --ig-btn-2-hover: #dbdbdb;
-  --ig-btn-2-fg: #262626;
+  --ig-btn-2: #ebebeb;
+  --ig-btn-2-hover: #e4e4e4;
+  --ig-btn-2-fg: #171717;
   --hairline: #dbdbdb;
   --glass: rgba(255, 255, 255, 0.9);
   --glass-2: rgba(255, 255, 255, 0.96);
@@ -241,6 +263,25 @@
   --btn-primary-bg-hover: #1877f2;
   --focus-glow: 0 0 0 0 rgba(0, 149, 246, 0);
   --press-shade: rgba(0, 0, 0, 0.06);
+  --btn-label: rgba(255, 255, 255, 0.9);
+  --radius: 12px;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--card);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --input: var(--field);
+  --ring: var(--accent);
+  --ring-color: var(--accent);
 }
 
 @theme inline {
@@ -285,7 +326,27 @@
   --color-ink-fg: var(--ink-fg);
   --font-sans: var(--stack-sans);
   --font-mono: var(--stack-mono);
-  --color-card: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-2: var(--muted-2, var(--text-3));
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--accent);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 26px -18px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 2px 6px -1px rgb(0 0 0 / 22%), 0 18px 44px -22px rgb(0 0 0 / 60%);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 35%), 0 14px 40px -12px rgb(0 0 0 / 62%);
+  --shadow-sheet: 0 -24px 70px -14px rgb(0 0 0 / 70%);
   --color-faint: var(--faint);
   --color-hover: var(--hover);
   --color-text-2: var(--text-2);
@@ -381,8 +442,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus-ring) !important;
-    outline-offset: 3px !important;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   :where(:focus):not(:focus-visible) {
@@ -390,13 +451,10 @@
   }
 
   /* Inputs draw their own focus (accent border + soft ring), like the
-     accounts app — no outline crossing the field. The ring above is
-     `!important`, so this has to be too: without it every field inherited the
-     blue ring the ring rule paints, which is what put a hard blue box around
-     the message composer on focus. */
+     accounts app — no outline crossing the field. */
   :where(input, textarea, select),
   :where(input, textarea, select):focus-visible {
-    outline: none !important;
+    outline: none;
   }
 
   input:-webkit-autofill,
@@ -436,8 +494,8 @@ body {
      when the font comes from the platform. An installed "SF Pro Text" file
      would pin one cut; -apple-system is what earns this for free. */
   font-optical-sizing: auto;
-  font-size: var(--text-subhead);
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior-y: none;
@@ -598,10 +656,12 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-@keyframes ig-toast-in {
+/* The accounts app's toast entrance, so a notification enters the same way on
+   both surfaces. */
+@keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(.97);
+    transform: translateY(10px) scale(0.97);
   }
 
   to {
@@ -610,7 +670,7 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-@keyframes ig-toast-out {
+@keyframes toast-out {
   from {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -618,7 +678,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
   to {
     opacity: 0;
-    transform: translateY(-8px) scale(.97);
+    transform: translateY(8px) scale(0.97);
   }
 }
 
@@ -661,6 +721,15 @@ input[type="number"]::-webkit-outer-spin-button {
   color: var(--fg);
 }
 
+/* The sheet's title. Accounts carries the identical rule. */
+.hig-title2 {
+  font-size: var(--text-title2);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
 .tb-sub {
   font-size: var(--text-callout);
   line-height: 1.6;
@@ -673,32 +742,76 @@ input[type="number"]::-webkit-outer-spin-button {
   display: block;
   margin-bottom: 8px;
   font-size: var(--text-small);
+  line-height: 1.25rem;
   font-weight: 500;
   color: var(--text-2);
 }
 
+/* The field's own escape hatch sits on the label's line — "Forgot password?"
+   is part of the password field, not a row the form has to carry. */
+.tb-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.tb-label-row .tb-label {
+  margin-bottom: 0;
+}
+
+/* The availability check said yes. Quiet on purpose — it confirms, it does not
+   celebrate. */
+/* One size, weight and rhythm for every note under a control — hint, error
+   and success alike. Only the colour changes with the tone. */
 .tb-hint {
   margin-top: 8px;
   font-size: var(--text-small);
   line-height: 1.45;
+  font-weight: 400;
   color: var(--text-3);
 }
 
+.tb-hint-ok {
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--success-text);
+}
+
 .tb-error {
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-weight: 500;
   color: var(--danger-text);
 }
 
-/* Inline error/success line on auth screens (accounts recipe). */
+.login-card input[aria-invalid='true']:focus,
+.login-card select[aria-invalid='true']:focus,
+.login-card textarea[aria-invalid='true']:focus,
+.login-card .is-invalid:focus {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+/* The same voice as the note under a field: one size, one weight, one
+   rhythm. Only the colour and the centring are the notice's own. */
 .form-notice {
-  margin-top: -8px;
+  margin-top: -4px;
   text-align: center;
   font-size: var(--text-small);
-  font-weight: 600;
+  line-height: 1.45;
+  font-weight: 500;
   animation: fade-in 180ms var(--ease-enter) both;
 }
 
 .form-notice-error {
   color: var(--danger-text);
+}
+
+.form-notice-success {
+  color: var(--success-text);
 }
 
 /* Toast — frosted pill (accounts recipe). The viewport in lib/use-toast
@@ -709,18 +822,24 @@ input[type="number"]::-webkit-outer-spin-button {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 14px 20px;
+  padding: 13px 18px;
   border: 0;
   border-radius: 8px;
   background: #262626;
   box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
-  font-size: var(--text-small);
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
   color: #ffffff;
   will-change: transform, opacity;
+  animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tb-toast.is-leaving {
+  animation: toast-out 220ms cubic-bezier(0.32, 0, 0.67, 0) both;
 }
 
 .tb-toast--success {
-  border-color: rgba(0, 168, 68, 0.35);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
 }
 
 .tb-toast--success > span:first-child {
@@ -728,7 +847,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .tb-toast--error {
-  border-color: rgba(255, 48, 64, 0.35);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
 .tb-toast--error > span:first-child {
@@ -767,7 +886,7 @@ input[type="number"]::-webkit-outer-spin-button {
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   font: inherit;
   font-size: var(--text-small);
   font-weight: 600;
@@ -780,6 +899,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn:active:not(:disabled) {
   opacity: 0.7;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -885,11 +1009,6 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-.btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* Primary is the charcoal plate — black on light, near-white on dark — the one
    accent the interface spends. A disabled fill mutes the plate and the label
    (iOS), rather than showing the enabled colour through glass. */
@@ -917,6 +1036,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-secondary {
   background: var(--ig-btn-2);
+  border: 0;
   color: var(--ig-btn-2-fg);
 }
 
@@ -1066,12 +1186,7 @@ input[type="number"]::-webkit-outer-spin-button {
    it would beat every `rounded-*` utility at the call site — the consumer
    owns its own corners, promise-of-layout and all. */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--surface-2) 25%,
-    var(--surface-3) 37%,
-    var(--surface-2) 63%
-  );
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -1083,11 +1198,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
 ::-webkit-scrollbar-thumb {
   background: var(--track);
-  border-radius: 4px;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+  background: var(--border-strong);
 }
 
 ::-webkit-scrollbar-track {
@@ -1116,7 +1231,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background: var(--track);
-  border-radius: 4px;
+  border-radius: 999px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-track {
@@ -1124,12 +1239,9 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .text-link {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.text-link:hover {
+  color: var(--link);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 html,
@@ -1141,28 +1253,6 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--track) transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 0;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--track);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-  background-clip: content-box;
-}
-
-*::-webkit-scrollbar-track,
-*::-webkit-scrollbar-corner {
-  background: transparent;
 }
 
 .map-tiles {
@@ -1193,7 +1283,7 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 20px;
   height: 20px;
-  margin-top: -9px;
+  margin-top: -8px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--fg);
@@ -1210,7 +1300,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 input[type="range"]:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 5px var(--accent-soft);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 input[type="range"]:disabled {
@@ -1257,32 +1347,6 @@ input[type="range"]:disabled {
   }
 }
 
-@media (max-width: 63.9375rem) {
-  @keyframes ig-toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes ig-toast-out {
-    from {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    to {
-      opacity: 0;
-      transform: translateY(8px) scale(.97);
-    }
-  }
-}
-
 /* ═══════════════════════════════════════════════════════════════════════
    Tirbeo auth shell — ported from the accounts app.
 
@@ -1324,28 +1388,177 @@ body:has(.auth-dark) {
    landing's 17px corner. It keeps `--shadow-card` where in-page plates lost
    it — the card genuinely floats on the empty canvas, a bordered plate
    inside a page does not. Not drift; deliberate. */
+/* Same plate as accounts: no inner padding, inputs run to the card edge. */
 .login-page .login-card {
-  --u: min(
-    clamp(13px, 0.45vw + 10.6px, 18px),
-    clamp(12px, 2.1vh + 4px, 18px)
-  );
   box-sizing: border-box;
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(468px, 100%);
+  width: min(530px, 100%);
   margin: auto;
-  padding: 24px 20px 22px;
-  font-size: var(--u);
+  padding: 0;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--card);
   box-shadow: none;
 }
 
 .login-page .login-card[data-wide="true"] {
-  width: min(560px, 100%);
+  width: min(530px, 100%);
+}
+
+/* ── OAuth hand-off — the accounts-app chrome ───────────────────────────
+   Wordmark + theme control in the header, the message centred on the canvas,
+   and a full-width legal footer. No card and no illustration: the page is
+   the surface. */
+.login-page.oauth-handoff {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: 100dvh;
+  /* Footer scrolls with the page instead of pinning to the viewport. */
+}
+
+/* The frame owns the viewport so the legal footer always sits on the bottom
+   edge, exactly like the accounts sign-in screen. The middle is the only
+   scroller. Centring is done with `margin-block: auto` on the card, not
+   `align-items: center`: auto margins collapse to 0 when the card is taller
+   than the band, so the heading stays reachable instead of being clipped
+   above an unscrollable top edge. */
+
+/* The PC rule turns `.login-page` into a two-row grid for the auth card and
+   paints a fixed canvas behind it. This page has a real header and main, so
+   it stays a flex column and the pseudo-canvas is not needed. */
+.login-page.oauth-handoff::before {
+  display: none;
+}
+
+.oauth-handoff-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(530px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 12px 0;
+  text-align: center;
+}
+
+/* The form branches (signup completion, pending link, link expired) reuse the
+   same chrome but keep a wider column. Like the accounts screens there is no
+   card plate: the canvas is the surface and the form is the column. */
+.oauth-handoff-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 24px 20px;
+  overflow: visible;
+  overscroll-behavior: auto;
+  -ms-overflow-style: none;
+}
+
+.oauth-handoff-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Scoped with the full oauth path so the shared `.login-page .login-card`
+   media rules (530px) cannot widen or plate this column. */
+.login-page.oauth-handoff .oauth-handoff-body .login-card {
+  width: min(530px, 100%);
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Same 530px column as /login — the handoff is a continuation of that
+   screen, never a different width. */
+.login-page.oauth-handoff .oauth-handoff-body .login-card[data-wide="true"] {
+  width: min(530px, 100%);
+}
+
+/* /oauth-complete: inputs carry no fill of their own — the card already
+   provides the surface, so the field reads as a line, not a box. */
+.login-page.oauth-handoff .oauth-handoff-body .login-card input,
+.login-page.oauth-handoff .oauth-handoff-body .login-card select,
+.login-page.oauth-handoff .oauth-handoff-body .login-card input:hover,
+.login-page.oauth-handoff .oauth-handoff-body .login-card input:focus,
+.login-page.oauth-handoff .oauth-handoff-body .login-card input:focus-visible,
+.login-page.oauth-handoff .oauth-handoff-body .login-card select:hover,
+.login-page.oauth-handoff .oauth-handoff-body .login-card select:focus,
+.login-page.oauth-handoff .oauth-handoff-body .login-card select:focus-visible {
+  background: transparent;
+  border-color: var(--border);
+}
+
+/* Accounts' shared `.tb-heading` recipe — the sign-in reference measures
+   28px at this width, so the handoff must not drift larger. */
+.login-page.oauth-handoff .oauth-handoff-body .login-card .tb-heading {
+  font-size: clamp(24px, 0.8vw + 20px, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.oauth-handoff-main .tb-heading {
+  font-size: clamp(30px, 3.6vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
+
+.oauth-handoff-main .tb-sub {
+  max-width: 46ch;
+  margin-top: 14px;
+  font-size: var(--text-callout);
+  line-height: 1.55;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.oauth-handoff-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 30px;
+}
+
+.oauth-handoff-note {
+  margin: 18px 0 0;
+  font-size: var(--text-caption1);
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+@media (min-width: 640px) {
+  .oauth-handoff-body {
+    padding: 56px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .oauth-handoff-main {
+    padding: 40px 0;
+  }
+
+  .oauth-handoff-body {
+    padding: 40px 20px;
+  }
 }
 
 /* The wordmark rides the top-left corner at every width. */
@@ -1364,13 +1577,6 @@ body:has(.auth-dark) {
 .login-page .page-brand:hover {
   opacity: 1;
 }
-
-/* Two cuts of the wordmark ship in the DOM and one is shown: dark ink on
-   the light canvas, white on black. Declared after .page-brand so its
-   display: block does not win the tie. */
-.brand-mark { display: none !important; }
-:root[data-theme="light"] .brand-mark:first-child { display: block !important; }
-:root[data-theme="dark"] .brand-mark:last-child { display: block !important; }
 
 .login-page .login-head {
   flex: none;
@@ -1401,16 +1607,17 @@ body:has(.auth-dark) {
   font-size: 0.98em;
 }
 
+/* The accounts signup's footer line, value for value: 17px headline, --text-3,
+   and the same 28/22 rhythm under the button. The action itself is accent. */
 .login-page .login-terms {
-  margin-top: auto;
-  padding-bottom: 0.6em;
-  margin-bottom: 0;
-  padding-top: 2.2em;
+  margin-top: 28px;
+  padding-top: 22px;
   border-top: 1px solid var(--divider);
-  font-size: 0.8em;
-  line-height: 1.55;
+  font-size: var(--text-headline);
+  line-height: var(--text-headline--line-height);
+  font-weight: 600;
   text-align: center;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .login-page .login-terms a,
@@ -1419,7 +1626,7 @@ body:has(.auth-dark) {
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--text-3);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -1427,7 +1634,7 @@ body:has(.auth-dark) {
 
 .login-page .login-terms a:hover,
 .login-page .login-terms button:hover {
-  color: var(--fg);
+  color: var(--accent-hover, var(--fg));
 }
 
 /* Legal bar — muted link row over a language/copyright row. */
@@ -1477,14 +1684,13 @@ body:has(.auth-dark) {
 /* ── Below the PC split: ONE fluid rule set, same plate sizes as the pane. ── */
 @media (max-width: 1279px) {
   .login-page .login-card {
-    --u: 16px;
-    width: min(468px, 100%);
+    width: min(530px, 100%);
     margin: auto;
-    padding: 30px 30px 26px;
+    padding: 0;
   }
 
   .login-page .login-card[data-wide='true'] {
-    width: min(560px, 100%);
+    width: min(530px, 100%);
   }
 
   .login-page .login-card .tb-heading {
@@ -1515,26 +1721,22 @@ body:has(.auth-dark) {
   .login-page .login-card input,
   .login-page .login-card select {
     height: 48px;
-    border-radius: 14px;
+    border-radius: 12px;
     border-color: var(--border);
     font-size: var(--text-callout);
+    line-height: 1.3125rem;
   }
 
   .login-page .login-card button[type='submit'] {
-    height: 48px;
-    border-radius: 999px;
+    height: 50px;
+    border-radius: 12px;
   }
 
-  .login-page .login-terms {
-    margin-top: 1.9em;
-    padding-top: 1.6em;
-  }
 }
 
 @media (max-width: 639px) {
   .login-page .login-card {
-    --u: 12.5px;
-    padding: 24px 20px 22px;
+    padding: 0;
   }
 
   .login-page .login-card .tb-heading {
@@ -1573,22 +1775,24 @@ body:has(.auth-dark) {
 
   .login-page .login-card {
     --u: 16px;
-    width: min(468px, 92%);
-    max-width: 468px;
+    width: min(530px, 92%);
+    max-width: 530px;
     /* Auto margins, not `align-items: center`: when the card is taller than
        the band there is no free space to distribute, so the margins collapse
        to zero and the card runs off the BOTTOM (where it scrolls) instead of
        bleeding equally into the wordmark above and the legal bar below. */
     margin: auto;
-    padding: 24px;
+    padding: 0;
     text-align: left;
     z-index: 2;
   }
 
+  /* The shared heading recipe (accounts' signup included) — not a
+     page-local display size. */
   .login-page .login-card .tb-heading {
-    font-size: var(--text-display);
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+    font-size: clamp(24px, 0.8vw + 20px, 28px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     color: var(--fg);
   }
 
@@ -1596,21 +1800,25 @@ body:has(.auth-dark) {
     margin-bottom: 24px;
   }
 
+  /* Field labels are the shared `.tb-label` recipe, as on the accounts
+     signup: 14px, medium, --text-2. The local override painted them grey
+     and semibold, so the same field looked like a different control here. */
   .login-page .login-card .tb-label {
-    font-size: var(--text-subhead);
-    font-weight: 600;
-    color: var(--text-3);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text-2);
     margin-bottom: 8px;
   }
 
-  .login-page .login-card input {
-    height: 48px;
-    font-size: var(--text-callout);
-    border-radius: 14px;
-    background: var(--field);
-    border-color: var(--border);
-    color: var(--fg);
-  }
+     .login-page .login-card input {
+     height: 48px;
+     font-size: var(--text-callout);
+     line-height: 1.3125rem;
+     border-radius: 12px;
+     background: var(--field);
+     border-color: var(--border);
+     color: var(--fg);
+   }
 
   .login-page .login-card input::placeholder {
     color: var(--placeholder);
@@ -1618,25 +1826,19 @@ body:has(.auth-dark) {
 
   .login-page .login-card input:hover {
     background: var(--field-hover);
+    border-color: var(--border-strong);
   }
 
   .login-page .login-card input:focus {
     background: var(--field-focus);
-    border-color: var(--accent-hover);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    border-color: var(--border-strong);
+    box-shadow: none;
   }
 
   .login-page .login-card button[type='submit'] {
-    height: 48px;
-    font-size: var(--text-subhead);
-    border-radius: 999px;
-  }
-
-  .login-page .login-terms {
-    margin-top: 32px;
-    padding-top: 26px;
-    text-align: center;
-    font-size: var(--text-subhead);
+    height: 50px;
+    font-size: var(--text-callout);
+    border-radius: 12px;
   }
 
   .login-page .legal-bar {
@@ -1653,16 +1855,152 @@ body:has(.auth-dark) {
 }
 
 /* The landing action is flat: one accent-solid fill, a darker hover, and the
-   same 42px pill as everywhere else. No gradient, lift or glow. */
+   same rectangle as everywhere else. No gradient, lift or glow. */
 .login-page .login-card button[type='submit']:not(:disabled) {
   box-shadow: none;
   transition: background-color 150ms ease;
 }
 
 .login-page .login-card button[type='submit']:hover:not(:disabled) {
-  background-color: var(--accent-solid-hover);
+  background-color: var(--ig-btn-hover);
 }
 
 .login-page .login-card button[type='submit']:active:not(:disabled) {
-  background-color: var(--accent-solid-hover);
+  background-color: var(--ig-btn-press);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Page chrome — the same header and footer the accounts app draws
+
+   These class names are shared: packages/design-tokens/src/kit.tsx renders
+   the markup, and both apps carry this exact recipe, so the wordmark, the
+   theme control and the policy links sit in the same places at the same
+   sizes on every Tirbeo surface.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: var(--divider);
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 640px) {
+  .site-header-inner {
+    padding: 0 24px;
+  }
+}
+
+.site-brand {
+  border-radius: 8px;
+  font-size: var(--text-lead);
+  line-height: 1.4375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.site-brand:hover {
+  color: var(--text-2);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (min-width: 640px) {
+  .site-nav {
+    gap: 8px;
+  }
+}
+
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 24px 20px;
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 72rem;
+  margin: 0 auto;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  color: var(--text-3);
+}
+
+@media (min-width: 640px) {
+  .site-footer-inner {
+    flex-direction: row;
+  }
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 20px;
+  row-gap: 8px;
+}
+
+.site-footer-links a,
+.site-footer-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin: -4px 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.site-footer-links a:hover,
+.site-footer-links button:hover {
+  color: var(--fg);
+}
+
+/* A digit landing in an OTP box earns a little pop — the same spring the
+   accounts app plays, driven by the shared OtpInput. */
+.otp-box--filled {
+  animation: otp-pop 240ms var(--ease-spring);
+}
+
+@keyframes otp-pop {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
 }

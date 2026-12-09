@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { Button, SearchField, Spinner, cn } from "@/components/ig-ui";
 import { SignOutSheet } from "@/components/settings-layout";
 import { ActionRow, Group, Helper, LinkRow, SettingsPage } from "@/components/settings-shell";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ProfilePicture } from "@/components/profile-picture";
 import { RowsSkeleton } from "@/components/page-loading";
 import { NAV_GROUPS, searchNav, tintFor } from "@/lib/nav";
@@ -205,7 +204,7 @@ export default function SettingsIndex() {
   return (
     <SettingsPage>
       <div className="-mx-4 sm:-mx-6">
-        <div className="glass-bar sticky top-0 z-30 -mt-3 flex items-center justify-center relative border-b border-hairline py-2.5 sm:-mt-8">
+        <div className="glass-bar sticky top-16 z-30 -mt-3 flex items-center justify-center relative border-b border-hairline py-2.5 sm:-mt-8">
           <span
             aria-hidden
             className={cn(
@@ -214,9 +213,6 @@ export default function SettingsIndex() {
             )}
           >
             {t("Settings")}
-          </span>
-          <span className="absolute right-2">
-            <ThemeToggle />
           </span>
         </div>
 

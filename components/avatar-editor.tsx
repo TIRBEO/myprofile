@@ -168,9 +168,7 @@ export function AvatarEditor({
         </div>
 
         <div className="mt-5 flex items-center gap-3">
-          <span className="text-caption2 font-semibold tracking-[0.08em] text-muted uppercase">
-            Zoom
-          </span>
+          <span className="tb-label mb-0">Zoom</span>
           <input
             type="range"
             aria-label="Zoom"

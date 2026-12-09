@@ -173,7 +173,7 @@ export default function HelpPage() {
             sub="Filed requests live on your account with their reference — what the reviewer has done with each one shows up here too. Anything still only on this device is listed beside them."
           >
             {requestsError ? (
-              <p className="px-4 py-3 text-footnote leading-relaxed text-danger-text sm:px-5">
+              <p className="px-4 py-3 text-small leading-relaxed text-danger-text sm:px-5">
                 {requestsError} — what's shown here is only this device's copy.
               </p>
             ) : null}

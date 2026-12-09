@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { OtpInput } from "@/components/otp-input";
+import { OtpInput } from "@/components/ig-ui";
 import { Button, Sheet, SheetActions } from "@/components/ig-ui";
 import { Group, Helper, PageSkeleton, PillButton, PillStack, SettingsPage, StaticRow } from "@/components/settings-shell";
 import { GRACE_DAYS, countdownLabel } from "@/lib/delete-account";

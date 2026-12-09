@@ -16,8 +16,8 @@ import { ChevronLeft, ChevronRight, Lock } from '@tirbeo/design-tokens';
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ThemeToggle } from "@/components/theme-toggle";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { animateSwitchKnob } from "@tirbeo/design-tokens/motion";
 
 import { cn, GlyphTile, PILL_BASE, PILL_DISABLED, PILL_FILL, Spinner } from "@/components/ig-ui";
 import { navItem, parentHref, titleFor } from "@/lib/nav";
@@ -116,7 +116,7 @@ export function SettingsPage({
       ) : null}
 
       {inBar ? (
-        <div className="glass-bar sticky top-0 z-30 -mx-4 -mt-4 mb-3 flex items-center gap-1 border-b border-hairline px-1.5 py-1.5 sm:-mx-6 sm:-mt-9 lg:hidden">
+        <div className="glass-bar sticky top-16 z-30 -mx-4 -mt-4 mb-3 flex items-center gap-1 border-b border-hairline px-1.5 py-1.5 sm:-mx-6 sm:-mt-9 lg:hidden">
           {back ? (
             <Link
               href={back}
@@ -138,7 +138,9 @@ export function SettingsPage({
           >
             {t(title!)}
           </span>
-          <ThemeToggle />
+          {/* Balances the back chevron so the title stays optically centred.
+              The theme control lives once, in the shared site header above. */}
+          <span aria-hidden className="size-10 shrink-0" />
         </div>
       ) : null}
 
@@ -156,46 +158,12 @@ export function SettingsPage({
       {children}
 
       <Guides pathname={pathname} />
-
-      <SettingsFooter />
     </div>
   );
 }
 
 /** The bottom of every settings page: who we are, where the help is, and the
     one address that reaches a person. Small and muted — a sign, not a section. */
-function SettingsFooter() {
-  const t = useT();
-  return (
-    <footer className="mt-14 border-t border-divider pt-5 pb-2">
-      <nav
-        aria-label="Tirbeo links"
-        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-caption1 font-medium text-muted"
-      >
-        <Link href="/settings/help" onClick={() => haptic("light")} className="transition-colors hover:text-fg">
-          {t("Help")}
-        </Link>
-        <a href="mailto:support@tirbeo.com" className="transition-colors hover:text-fg">
-          {t("Contact support")}
-        </a>
-        <Link href="/settings/help/policy/privacy" onClick={() => haptic("light")} className="transition-colors hover:text-fg">
-          {t("Privacy")}
-        </Link>
-        <Link href="/settings/help/policy/terms" onClick={() => haptic("light")} className="transition-colors hover:text-fg">
-          {t("Terms")}
-        </Link>
-        <Link href="/settings/help/policy/community" onClick={() => haptic("light")} className="transition-colors hover:text-fg">
-          {t("Community guidelines")}
-        </Link>
-        <a href="https://tirbeo.com" target="_blank" rel="noreferrer" className="transition-colors hover:text-fg">
-          tirbeo.com
-        </a>
-      </nav>
-      <p className="mt-2 text-center text-caption2 text-text-3">© {new Date().getFullYear()} Tirbeo</p>
-    </footer>
-  );
-}
-
 /** The articles written about this page, printed at the bottom of it — the
     documentation is no use if you only find it after you've given up. Which
     guides belong here is listed in lib/docs-links rather than derived from
@@ -395,6 +363,15 @@ export function Helper({
     the scrollbar track — the two only happen to look alike on one of the two
     palettes, and a switch that matches its own row's separator disappears. */
 export function SwitchVisual({ on }: { on: boolean }) {
+  const knobRef = useRef<HTMLSpanElement>(null);
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    animateSwitchKnob(knobRef.current, on, 3);
+  }, [on]);
   return (
     <span
       aria-hidden
@@ -404,8 +381,9 @@ export function SwitchVisual({ on }: { on: boolean }) {
       )}
     >
       <span
+        ref={knobRef}
         className={cn(
-          "block size-[22px] rounded-full bg-accent-fg shadow-[0_1px_3px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-out motion-reduce:transition-none",
+          "block size-[22px] rounded-full bg-accent-fg shadow-[0_1px_3px_rgb(0_0_0/0.35)] motion-reduce:transition-none",
           on ? "translate-x-[26px]" : "translate-x-[3px]",
         )}
       />

@@ -1,24 +1,23 @@
 "use client";
 
-/* The same theme control the accounts app carries in its header: one round
-   button, three states, the same symbols and the same order. It reads and
-   writes the shared `tirbeo:theme` key, so a choice made in either app is the
-   choice the other one paints with. */
+/* The same theme control the accounts header carries: one round button,
+   three states, the same symbols, the same order and the same 44px target —
+   it is the shared ThemeControl from @tirbeo/design-tokens. It reads and
+   writes the shared `tirbeo:theme` key, so a choice made in either app is
+   the choice the other one paints with. */
 
 import { useEffect, useState } from "react";
 import { Auto, LightMode, Moon } from "@tirbeo/design-tokens";
+import { TIRBEO_THEME_CONTROL_SIZE, ThemeControl } from "@tirbeo/design-tokens/kit";
 
-import { haptic } from "@/lib/haptics";
 import { DEFAULT_THEME, applyTheme, readTheme, type ThemeId } from "@/lib/theme";
 
 const ORDER: ThemeId[] = ["system", "light", "dark"];
-const ICON = { system: Auto, light: LightMode, dark: Moon };
+const ICONS = { system: Auto, light: LightMode, dark: Moon };
 const LABEL = { system: "Auto", dark: "Dark", light: "Light" };
 
-/** `size` is the visible target in px; the glyph follows it, so the control
- *  keeps the same optical weight wherever it is placed — a quiet 40px in the
- *  settings rail, a larger one on the support screens. */
-export function ThemeToggle({ size = 40 }: { size?: number } = {}) {
+/** `size` is the visible target in px; the glyph follows it. */
+export function ThemeToggle({ size = TIRBEO_THEME_CONTROL_SIZE }: { size?: number } = {}) {
   const [theme, setTheme] = useState<ThemeId>(DEFAULT_THEME);
 
   useEffect(() => {
@@ -33,27 +32,18 @@ export function ThemeToggle({ size = 40 }: { size?: number } = {}) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  function cycle() {
-    const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
-    applyTheme(next);
-    setTheme(next);
-  }
-
-  const Icon = ICON[theme];
+  const Icon = ICONS[theme];
 
   return (
-    <button
-      type="button"
+    <ThemeControl
+      size={size}
+      label={`Theme: ${LABEL[theme]}. Click to change.`}
+      icon={<Icon style={{ width: Math.round(size * 0.48), height: Math.round(size * 0.48) }} />}
       onClick={() => {
-        haptic("light");
-        cycle();
+        const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+        applyTheme(next);
+        setTheme(next);
       }}
-      aria-label={`Theme: ${LABEL[theme]}. Click to change.`}
-      title={`Theme: ${LABEL[theme]}`}
-      style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-full text-muted outline-none transition-colors hover:bg-hover hover:text-fg active:bg-field-focus"
-    >
-      <Icon style={{ width: Math.round(size * 0.48), height: Math.round(size * 0.48) }} />
-    </button>
+    />
   );
 }

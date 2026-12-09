@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { Textarea, cn } from "@/components/ig-ui";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { useReauthGuard } from "@/components/reauth-sheet";
 import { ApiError, csrfToken } from "@/lib/api";
 import { wasDeclined } from "@/lib/reauth";
@@ -324,7 +323,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
 
   if (missing) {
     return (
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
         <div className="mx-auto flex w-full max-w-[1152px] flex-1 flex-col items-center justify-center px-5 py-16 text-center sm:px-6">
           <p className="text-body font-semibold leading-snug">This conversation isn’t on this account.</p>
           <p className="mt-2 max-w-[42ch] text-small leading-relaxed text-muted">
@@ -341,9 +340,9 @@ export default function SupportThreadScreen({ code }: { code: string }) {
   if (!thread) {
     if (failed) {
       return (
-        <div className="flex min-h-dvh flex-col">
+        <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
           <div className="mx-auto flex w-full max-w-[1152px] flex-1 flex-col items-center justify-center px-5 py-16 sm:px-6">
-            <p className="text-subhead text-danger">{failed}</p>
+            <p className="text-small text-danger">{failed}</p>
           </div>
         </div>
       );
@@ -352,7 +351,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
     /* The conversation's own shape, greyed out: bar, bubbles, composer. The
        page settles into place instead of jumping when the words arrive. */
     return (
-      <div className="flex h-dvh w-full flex-col overflow-hidden bg-bg" role="status" aria-busy="true" aria-live="polite">
+      <div className="flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-bg" role="status" aria-busy="true" aria-live="polite">
         <span className="sr-only">Loading conversation…</span>
         <div className="border-b border-divider bg-bg/95">
           <div className="mx-auto flex w-full max-w-[1152px] items-center gap-3 px-5 py-3 sm:px-6">
@@ -390,7 +389,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
   const canSend = state === "ready" && !busy && !uploading;
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-bg text-callout">
+    <div className="flex h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden bg-bg text-callout">
       {/* The conversation's own bar — which thread this is, and the one action
           that ends it. Held to the same measure as the list and the messages. */}
       <div className="z-20 shrink-0 border-b border-divider bg-bg/95">
@@ -408,7 +407,6 @@ export default function SupportThreadScreen({ code }: { code: string }) {
               {closed ? "Closed" : thread.waitingOn ? `Waiting on ${thread.waitingOn}` : "Open"}
             </p>
           </div>
-          <ThemeToggle size={48} />
           {!closed ? (
             <button
               type="button"
@@ -544,7 +542,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
           </p>
         ) : null}
         {over ? (
-          <p className="mx-auto mt-1 max-w-[1152px] px-5 text-footnote text-danger sm:px-6">
+          <p className="mx-auto mt-1 max-w-[1152px] px-5 text-small text-danger sm:px-6">
             {outgoing.length - MAX_REPLY} over the limit
           </p>
         ) : null}

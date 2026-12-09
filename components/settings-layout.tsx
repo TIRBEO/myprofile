@@ -5,7 +5,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { Button, EmptyState, GlyphTile, SearchField, Sheet, SheetActions, cn } from "@/components/ig-ui";
+import {
+  Button,
+  EmptyState,
+  GlyphTile,
+  SearchField,
+  Sheet,
+  SheetActions,
+  SiteFooter,
+  SiteHeader,
+  cn,
+} from "@/components/ig-ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_GROUPS, searchNav, tintFor, titleFor, type NavGroup } from "@/lib/nav";
 import { haptic } from "@/lib/haptics";
 import { SERVICE_DOWN } from "@/lib/service-events";
@@ -347,18 +358,25 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
   if (welcomeBack) return <WelcomeBackScreen welcome={welcomeBack} />;
 
   return (
-    <div className="min-h-dvh">
-      <SideRail
-        query={railQuery}
-        onQuery={setRailQuery}
-        onSignOut={() => setSignOutOpen(true)}
-        badges={supportUnread > 0 ? { "/support/threads": supportUnread } : undefined}
-      />
+    <div className="flex min-h-dvh flex-col">
+      {/* The same 64px wordmark bar as accounts.tirbeo.com — one chrome, so
+          the two apps read as one product. */}
+      <SiteHeader themeControl={<ThemeToggle />} />
 
-      <main ref={mainRef} key={cycle} className={cn("min-h-dvh", RAIL_WIDTH)}>
-        {serviceDown ? <SessionNotice onRetry={retryProbe} rechecking={rechecking} /> : null}
-        {children}
-      </main>
+      <div className="relative flex-1">
+        <SideRail
+          query={railQuery}
+          onQuery={setRailQuery}
+          onSignOut={() => setSignOutOpen(true)}
+          badges={supportUnread > 0 ? { "/support/threads": supportUnread } : undefined}
+        />
+
+        <main ref={mainRef} key={cycle} className={cn("min-h-[calc(100dvh-4rem)]", RAIL_WIDTH)}>
+          {serviceDown ? <SessionNotice onRetry={retryProbe} rechecking={rechecking} /> : null}
+          {children}
+          <SiteFooter />
+        </main>
+      </div>
 
       <PullToRefresh onRefresh={refresh} target={mainRef} />
 
@@ -411,7 +429,7 @@ function SideRail({
 }) {
   const t = useT();
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
+    <aside className="fixed top-16 bottom-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
       <div className="px-5 pt-7 pb-4">
         <div className="flex items-center justify-between gap-2">
           <Wordmark />

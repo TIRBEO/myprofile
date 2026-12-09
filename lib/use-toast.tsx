@@ -125,10 +125,7 @@ function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: 
         return (
           <div
             key={t.id}
-            style={{
-              animation: `${t.leaving ? "ig-toast-out" : "ig-toast-in"} ${t.leaving ? OUT_MS : 300}ms cubic-bezier(0.32, 0.72, 0, 1) both`,
-            }}
-            className={`tb-toast pointer-events-auto ${tone.pill}`}
+            className={`tb-toast pointer-events-auto ${tone.pill}${t.leaving ? " is-leaving" : ""}`}
           >
             <span aria-hidden className="shrink-0 [&_svg]:size-[17px]">
               <Mark tone={t.tone} />

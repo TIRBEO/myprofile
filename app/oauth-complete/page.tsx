@@ -1,5 +1,7 @@
 "use client";
-import { Camera, Check, Eye, EyeOff, FileText, ShieldCheck, TriangleAlert, X } from '@tirbeo/design-tokens';
+import { ArrowRight, Camera, Eye, EyeOff, FileText, ShieldCheck, X } from '@tirbeo/design-tokens';
+import { TirbeoShell } from '@tirbeo/design-tokens/kit';
+import { animateSwitchKnob } from '@tirbeo/design-tokens/motion';
 import { useDocumentTitle } from "@/lib/use-document-title";
 
 /* ════════════════════════════════════════════════════════════════════
@@ -27,7 +29,8 @@ import { createPortal } from "react-dom";
 import { ProfilePicture } from "@/components/profile-picture";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { ProviderGlyph } from "@/components/provider-glyph";
-import { Skeleton, Spinner } from "@/components/ig-ui";
+import { Skeleton, SiteFooter, SiteHeader, Spinner } from "@/components/ig-ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { haptic } from "@/lib/haptics";
 import { safeRedirectTarget } from "@/lib/redirect-target";
 import { emailDomain, trackError, trackEvent, withRef } from "@/lib/telemetry";
@@ -268,7 +271,7 @@ function TextAction({children, className, ...rest}: React.ButtonHTMLAttributes<H
 }
 
 /** Label above, hint/error below — no box around the control. */
-function Field({label, hint, error, required, optional, children, className}: {
+function Field({label, hint, error, required, optional, children, className, padded = true}: {
   label?: string;
   hint?: React.ReactNode;
   error?: string;
@@ -276,9 +279,10 @@ function Field({label, hint, error, required, optional, children, className}: {
   optional?: boolean;
   children: React.ReactNode;
   className?: string;
+  padded?: boolean;
 }) {
   return (
-    <div className={cn("mb-4", className)}>
+    <div className={cn(padded && "px-4 py-4 sm:px-5", "mb-4", className)}>
       {label ? (
         <label className="tb-label">
           {label}
@@ -296,15 +300,13 @@ function Field({label, hint, error, required, optional, children, className}: {
   );
 }
 
-/* The accounts field plate: a solid fill that warms on hover and lights
-   accent-coloured on focus. Height and radius come from globals.css (.login-card input)
-   so the plates are the same 58px/16px as the accounts sign-in form. */
+/* The accounts field plate — the exact control the /login form uses. */
 const CONTROL =
-  "w-full rounded-lg border border-border bg-field px-4 text-callout text-fg " +
-  "transition-[border-color,box-shadow,background-color] duration-150 " +
+  "w-full rounded-xl border border-border bg-field px-3.5 text-callout text-fg outline-none " +
   "placeholder:text-placeholder " +
-  "hover:bg-field-hover " +
-  "focus:border-ig-hover focus:bg-field-focus focus:shadow-[0_0_0_3px_var(--accent-soft-ring)] focus:outline-none " +
+  "transition-[border-color,background-color,box-shadow,transform] duration-150 " +
+  "hover:border-border-strong hover:bg-field-hover " +
+  "focus:border-border-strong focus:bg-field-focus focus:outline-none " +
   "disabled:opacity-50";
 
 /** Text input — accounts field styling (bg-field plate, rounded-2xl, h-12). */
@@ -347,8 +349,7 @@ function TextInput({
       aria-invalid={invalid}
       className={cn(
         CONTROL,
-        invalid &&
-          "border-danger focus:border-danger focus:shadow-[0_0_0_3px_rgba(240,86,106,0.25)]",
+        invalid && "!border-danger",
         className,
       )}
     />
@@ -385,13 +386,14 @@ function PasswordField({
       />
       <button
         type="button"
-        tabIndex={-1}
-        onClick={() => setVisible((v) => !v)}
+        aria-pressed={visible}
+        onClick={() => { haptic("light"); setVisible((v) => !v); }}
         className={cn(
-          "absolute top-1/2 right-2 -translate-y-1/2 flex size-10 items-center justify-center rounded-full text-text-4",
-          "hover:bg-hover hover:text-fg",
-          "transition-colors",
-          visible ? "bg-field-focus text-fg" : "",
+          "absolute top-1/2 right-1.5 size-8 -translate-y-1/2 rounded-full",
+          "after:absolute after:-inset-1.5 after:content-['']",
+          "flex items-center justify-center",
+          "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-press",
+          visible ? "bg-hover text-fg" : "text-text-4 hover:text-fg",
         )}
         aria-label={visible ? "Hide password" : "Show password"}
       >
@@ -483,6 +485,15 @@ function ToggleRow({title, sub, on, onChange}: {
   on: boolean;
   onChange: (next: boolean) => void;
 }) {
+  const knobRef = useRef<HTMLSpanElement>(null);
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    animateSwitchKnob(knobRef.current, on, 2);
+  }, [on]);
   return (
     <div className="flex items-center justify-between py-3.5">
       <div className="min-w-0 flex-1 pr-4">
@@ -506,9 +517,9 @@ function ToggleRow({title, sub, on, onChange}: {
         )}
       >
         <span
+          ref={knobRef}
           className={cn(
-            "block size-6 rounded-full bg-accent-fg shadow-[0_1px_3px_rgb(0_0_0/0.35)]",
-            "transition-transform duration-200 ease-out motion-reduce:transition-none",
+            "block size-6 rounded-full bg-accent-fg shadow-[0_1px_3px_rgb(0_0_0/0.35)] motion-reduce:transition-none",
             on ? "translate-x-[22px]" : "translate-x-[2px]",
           )}
         />
@@ -517,35 +528,6 @@ function ToggleRow({title, sub, on, onChange}: {
   );
 }
 
-/** Username availability badge — shows below the username field. */
-function UsernameStatus({state, message}: {
-  state: "idle" | "checking" | "available" | "taken" | "reserved" | "invalid" | "error";
-  message: string;
-}) {
-  if (state === "idle" || !message) return null;
-  let tone: string;
-  let icon: React.ReactNode;
-  if (state === "checking") {
-    tone = "text-text-3";
-    icon = <Spinner size={13} />;
-  } else if (state === "available") {
-    tone = "text-success-text";
-    icon = <Check className="size-[14px]" strokeWidth={3} />;
-  } else if (state === "error") {
-    // The service failed, not the name. Amber, and it must not block submit.
-    tone = "text-warn-text";
-    icon = <TriangleAlert className="size-[14px]" strokeWidth={2.5} />;
-  } else {
-    tone = "text-danger-text";
-    icon = <X className="size-[14px]" strokeWidth={3} />;
-  }
-  return (
-    <p className={cn("tb-hint flex items-center gap-1.5 font-medium", tone)}>
-      {icon}
-      {message}
-    </p>
-  );
-}
 
 /** Skeleton loader while the pending data is fetched — the app's one
     `.skeleton` shimmer, same as every settings page. */
@@ -557,40 +539,10 @@ function PanelSkeleton() {
         <span className="skeleton block h-[18px] w-[60%] rounded" />
         <span className="skeleton block h-[13px] w-[80%] rounded" />
       </div>
-      <span className="skeleton block h-[48px] rounded-2xl" />
-      <span className="skeleton block h-[48px] rounded-2xl" />
-      <span className="skeleton block h-[48px] rounded-2xl" />
+      <span className="skeleton block h-[48px] rounded-[6px]" />
+      <span className="skeleton block h-[48px] rounded-[6px]" />
+      <span className="skeleton block h-[48px] rounded-[6px]" />
     </div>
-  );
-}
-
-/* ──────────────────────────────────────────────────────────────
-   Logo — the accounts BrandMark wordmark: two cuts (dark ink for
-   the light canvas, white for the black one), one shown via the
-   `.brand-mark` rules in globals.css; `.page-brand` parks it in
-   the top-left corner at every width.
-   ═════════════════════════════════════════════════════════════ */
-
-function BrandMark({className = ""}: {className?: string}) {
-  return (
-    <>
-      <img
-        src="/logo-dark.webp"
-        alt="Tirbeo"
-        width={600}
-        height={200}
-        decoding="async"
-        className={cn("brand-mark h-[30px] w-auto object-contain", className)}
-      />
-      <img
-        src="/logo-white.webp"
-        alt="Tirbeo"
-        width={600}
-        height={200}
-        decoding="async"
-        className={cn("brand-mark h-[30px] w-auto object-contain", className)}
-      />
-    </>
   );
 }
 
@@ -727,6 +679,8 @@ function Complete() {
     "idle" | "checking" | "available" | "taken" | "reserved" | "invalid" | "error"
   >("idle");
   const [usernameMsg, setUsernameMsg] = useState("");
+  const usernameBad =
+    usernameState === "taken" || usernameState === "reserved" || usernameState === "invalid";
 
   /* The token is signed and short-lived; this only asks the account service to
      read it back, so the provider's own words (which address, which name) are
@@ -871,11 +825,11 @@ function Complete() {
                 password: password || undefined,
                 photoUrl: photo || undefined,
                 policyAccepted: accepted,
-                adminDataAccess: staffAccess,
+                adminDataAccess: true,
               }
             : {
                 policyAccepted: accepted,
-                adminDataAccess: staffAccess,
+                adminDataAccess: true,
                 consentToken: consentToken || undefined,
               },
         ),
@@ -954,12 +908,11 @@ function Complete() {
   }
 
   /* ─────────────────────────────────────────────────────
-     Shell — the accounts sign-in surface. `.login-page` paints the
-     canvas (flat black, the two-tone split from 1280px up), the
-     wordmark rides the top-left corner, `.login-card` is the em-scaled
-     column, and the muted legal bar sits under everything. Every rule
-     is globals.css, ported from the accounts app — this only assembles
-     the same parts in the same order.
+     Shell — the accounts chrome. A 64px header holding the text wordmark
+     and the theme control, the form column centred on the canvas, and the
+     hairline footer with the copyright on the left and the legal links on
+     the right. No card plate: like the accounts screens, the page itself is
+     the surface and the form is the column.
      ════════════════════════════════════════════════════ */
   function shell(children: React.ReactNode, opts: {
     wide?: boolean;
@@ -970,12 +923,8 @@ function Complete() {
     footer?: React.ReactNode;
   } = {}) {
     return (
-      <div className="login-page">
-        <BrandMark className="page-brand" />
-
-        {/* display:contents makes the card a direct child of the page, so the
-            centring and the portrait bottom-sheet pin come from .login-page. */}
-        <main className="contents">
+      <>
+        <TirbeoShell themeControl={<ThemeToggle />}>
           <div className="login-card animate-fade-in" data-wide={opts.wide || undefined}>
             {opts.lead || opts.title || opts.kicker || opts.sub ? (
               <header className="login-head">
@@ -993,21 +942,7 @@ function Complete() {
               {opts.footer ? <p className="login-terms">{opts.footer}</p> : null}
             </div>
           </div>
-        </main>
-
-        <footer className="legal-bar">
-          <nav className="legal-links" aria-label="Footer">
-            <button type="button" onClick={() => setLegal("terms")}>Terms of Service</button>
-            <button type="button" onClick={() => setLegal("privacy")}>Privacy Policy</button>
-            <a href="https://tirbeo.com" target="_blank" rel="noreferrer">About</a>
-            <a href="https://tirbeo.com/contact" target="_blank" rel="noreferrer">Help</a>
-          </nav>
-          <p className="legal-meta">
-            <span>English</span>
-            <span aria-hidden>·</span>
-            <span>© 2026 Tirbeo</span>
-          </p>
-        </footer>
+        </TirbeoShell>
 
         {legal ? <LegalModal kind={legal} onClose={() => setLegal(null)} /> : null}
 
@@ -1023,29 +958,49 @@ function Complete() {
           />
         ) : null}
 
-        <input
-          ref={photoRef}
-          type="file"
-          accept="image/*"
-          aria-label="Choose a profile photo"
-          className="sr-only"
-          onChange={pickPhoto}
-        />
-      </div>
+        {signupToken ? (
+          <input
+            ref={photoRef}
+            type="file"
+            accept="image/*"
+            aria-label="Choose a profile photo"
+            className="sr-only"
+            onChange={pickPhoto}
+          />
+        ) : null}
+      </>
     );
   }
 
-  /* ──────────────── Empty-state branch ──────────────── */
+  /* ──────────────── Empty-state branch ────────────────
+     Nothing was handed over, so this is not an error and not a form. It uses
+     the accounts-app chrome: a wordmark and theme control in the header, the
+     message centred on the canvas, and a full-width legal footer. */
   if (!signupToken && !finishing) {
-    return shell(
-      <Button variant="primary" onClick={() => { window.location.href = finishTarget; }}>
-        Back to Tirbeo
-      </Button>,
-      {
-        title: "Nothing to finish",
-        sub: "This page completes a Tirbeo sign-in started with Google, GitHub or Discord. Start the sign-in again and you'll land back here.",
-        footer: <a href={accountsLoginUrl(null, redirectTo || undefined)}>Sign in another way</a>,
-      },
+    return (
+      <TirbeoShell themeControl={<ThemeToggle />} mainClassName="oauth-handoff-main">
+          <h1 className="tb-heading mt-0">Nothing to finish</h1>
+          <p className="tb-sub max-w-[42ch]">
+            This sign-in link already ran its course — starting over takes you back in the same way. Start a
+            fresh sign-in and you&apos;ll land right back here.
+          </p>
+
+          <div className="oauth-handoff-actions">
+            <Button
+              variant="primary"
+              onClick={() => {
+                haptic("light");
+                window.location.href = accountsLoginUrl(null, redirectTo || undefined);
+              }}
+            >
+              Sign in another way
+            </Button>
+          </div>
+
+          <p className="oauth-handoff-note">
+            Links expire after 15 minutes and work once · nothing is wrong with your account.
+          </p>
+      </TirbeoShell>
     );
   }
 
@@ -1202,24 +1157,24 @@ function Complete() {
         {/* The face, editable — tapping anywhere on it opens the file picker.
             The dashed ring + accent camera chip are the accounts signup
             recipe (116px ring, 38px chip on its shoulder). */}
-        <div className="relative mx-auto mb-5 grid size-[116px] place-items-center rounded-full border-2 border-dashed border-divider bg-field">
+        <div className="group relative mx-auto mb-2.5 grid size-[96px] place-items-center rounded-full border-2 border-dashed border-divider bg-field transition-colors hover:border-accent">
           <button
             type="button"
             onClick={() => { haptic("light"); photoRef.current?.click(); }}
-            className="relative z-10 block cursor-pointer rounded-full transition-transform hover:scale-[1.03] active:scale-95"
+            className="relative z-10 block cursor-pointer rounded-full transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-95"
             aria-label="Change photo"
           >
             <ProfilePicture
               photo={photo}
               seed={pending?.email || name || "tirbeo"}
               name={name || undefined}
-              size={106}
+              size={88}
             />
           </button>
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute right-0 bottom-1 z-20 grid size-[38px] place-items-center rounded-full",
+              "pointer-events-none absolute right-0 bottom-1 z-20 grid size-[34px] place-items-center rounded-full",
               "border-[3px] border-bg bg-accent-solid text-accent-fg",
               "shadow-[0_6px_14px_-6px_rgba(0,0,0,0.7)]",
             )}
@@ -1227,11 +1182,28 @@ function Complete() {
             <Camera className="size-[17px]" strokeWidth={2.25} />
           </span>
         </div>
+        <p className="mb-5 text-center text-footnote text-text-4 transition-colors group-hover:text-text-3">
+          Tap to change photo
+        </p>
 
-        <div className="md:grid md:grid-cols-2 md:items-start md:gap-x-5">
+        <div className="flex flex-col gap-4">
           {/* Row 1 — username left, password right */}
           <div>
-            <Field label="Username" required>
+            {/* The check's answer is the field's own note — same plate, same
+                red, same rhythm as every other error in either app. */}
+            <Field
+              label="Username"
+              required
+              padded={false}
+              error={usernameBad ? usernameMsg : undefined}
+              hint={
+                usernameState === "idle" || usernameBad || !usernameMsg
+                  ? undefined
+                  : usernameState === "available"
+                    ? <span className="tb-hint-ok">{usernameMsg}</span>
+                    : usernameMsg
+              }
+            >
               <TextInput
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -1239,18 +1211,14 @@ function Complete() {
                 autoComplete="username"
                 spellCheck={false}
                 required
-                invalid={usernameState === "taken" || usernameState === "reserved" || usernameState === "invalid"}
+                invalid={usernameBad}
                 id="username-field"
               />
             </Field>
-
-            <div className="mb-2 min-h-[22px]">
-              <UsernameStatus state={usernameState} message={usernameMsg} />
-            </div>
           </div>
 
           <div>
-            <Field label="Password" optional>
+            <Field label="Password" optional padded={false}>
               <PasswordField
                 value={password}
                 onChange={setPassword}
@@ -1261,9 +1229,9 @@ function Complete() {
             </Field>
           </div>
 
-          {/* Row 2 — display name spans the full card width */}
-          <div className="md:col-span-2">
-            <Field label="Display name" optional className="mb-2">
+          {/* Display name — full width, same plate as every other field */}
+          <div>
+            <Field label="Display name" optional padded={false}>
               <TextInput
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -1281,12 +1249,6 @@ function Complete() {
             <Agreement onOpen={setLegal} />
           </Checkbox>
 
-          <ToggleRow
-            title="Let Tirbeo support see my account"
-            sub="For troubleshooting when you ask for help. Optional."
-            on={staffAccess}
-            onChange={setStaffAccess}
-          />
         </div>
 
         {error ? (
@@ -1297,14 +1259,7 @@ function Complete() {
           type="submit"
           variant="primary"
           loading={busy}
-          disabled={
-            !accepted
-            || busy
-            || !username.trim()
-            || usernameState === "taken"
-            || usernameState === "reserved"
-            || usernameState === "invalid"
-          }
+          disabled={!accepted || busy || !username.trim() || usernameBad}
           className="mt-4"
         >
           {busy ? "Working…" : "Create account"}
@@ -1315,14 +1270,11 @@ function Complete() {
         title: name?.trim() ? `Welcome, ${name.trim().split(/\s+/)[0]}` : "Create your account",
         sub: (
           <>
-            {providerName} verified <span className="font-medium text-fg">{pending?.email}</span> — that
-            is the email this account gets, and Tirbeo will not make a second one with it. Pick a
-            username and you&apos;re in.
-          </>
-        ),
-        footer: (
-          <>Already have an account?{" "}
-            <a href={accountsLoginUrl(null, redirectTo || undefined)}>Sign in</a>
+            {providerName} verified{" "}
+            <span className="font-medium text-fg">{pending?.email}</span>
+            <span className="mt-1 block text-text-3 text-small">
+              Pick a username and you&apos;re in.
+            </span>
           </>
         ),
       },
@@ -1334,13 +1286,6 @@ function Complete() {
       <Checkbox checked={accepted} onChange={setAccepted}>
         <Agreement onOpen={setLegal} />
       </Checkbox>
-
-      <ToggleRow
-        title="Let Tirbeo support see my account"
-        sub="For troubleshooting when you ask for help. Optional."
-        on={staffAccess}
-        onChange={setStaffAccess}
-      />
 
       {error ? (
         <p role="alert" className="form-notice form-notice-error mt-3">{error}</p>

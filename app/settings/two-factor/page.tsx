@@ -3,7 +3,7 @@ import { Check, Copy } from '@tirbeo/design-tokens';
 
 import { useState } from "react";
 import { Button, Input, Sheet, SheetActions, cn } from "@/components/ig-ui";
-import { OtpInput } from "@/components/otp-input";
+import { OtpInput } from "@/components/ig-ui";
 import {
   Group,
   Helper,
@@ -246,9 +246,7 @@ export default function TwoFactorPage() {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-2 block text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
-      {children}
-    </span>
+    <span className="tb-label">{children}</span>
   );
 }
 
@@ -354,7 +352,7 @@ function TurnOffSheet({ onConfirm, onClose }: { onConfirm: () => void; onClose: 
               <OtpInput value={code} onChange={(next) => { setError(null); setCode(next); }} onEnter={confirm} />
             )}
           </div>
-          {error ? <p className="text-footnote leading-relaxed text-danger-text">{error}</p> : null}
+          {error ? <p role="alert" className="tb-hint tb-error">{error}</p> : null}
         </div>
       </Sheet>
       {reauthDialog}
@@ -433,7 +431,7 @@ function AuthenticatorSheet({
             Scans into any authenticator app. The key below is the same code the QR carries.
           </p>
           <div className="mt-5 w-full rounded-lg bg-surface-2 px-4 py-3">
-            <p className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">Setup key</p>
+            <p className="tb-label">Setup key</p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <span className="break-all font-mono text-small font-semibold tracking-[0.08em] text-fg">
                 {formatKey(secret)}

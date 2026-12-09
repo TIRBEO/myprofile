@@ -534,9 +534,10 @@ export default function EditProfilePage() {
                   <ReqNote show={attempted && missing.includes(k)} id={`req-${k}`} />
                   {k === "username" && usernameStatus !== "idle" && (
                     <p
+                      role={usernameBad ? "alert" : undefined}
                       className={cn(
-                        "mt-1.5 text-caption1 font-medium",
-                        usernameBad ? "text-danger-text" : "text-muted",
+                        "tb-hint",
+                        usernameBad ? "tb-error" : usernameStatus === "available" && "tb-hint-ok",
                       )}
                     >
                       {USERNAME_NOTES[usernameStatus]}
@@ -1037,9 +1038,7 @@ function EditorSheet({
 
         {/* Zoom */}
         <div className="mt-5 flex items-center gap-3">
-          <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-muted">
-            Zoom
-          </span>
+          <span className="tb-label mb-0">Zoom</span>
           <input
             type="range"
             aria-label="Zoom"
@@ -1171,7 +1170,7 @@ function BioBlock({ bio, onEdit }: { bio: string | null; onEdit?: () => void }) 
 
 function FieldLabel({ text, required }: { text: string; required?: boolean }) {
   return (
-    <p className="mb-1.5 text-caption2 font-semibold tracking-[0.08em] text-muted uppercase">
+    <p className="tb-label">
       {text}
       {required ? <span className="text-danger"> *</span> : null}
     </p>
@@ -1188,7 +1187,7 @@ function ReqLabel({ k }: { k: ReqKey }) {
 function ReqNote({ show, id }: { show: boolean; id: string }) {
   if (!show) return null;
   return (
-    <p id={id} className="mt-1.5 text-caption1 font-medium text-danger-text">
+    <p id={id} role="alert" className="tb-hint tb-error">
       Needed before you can save
     </p>
   );
