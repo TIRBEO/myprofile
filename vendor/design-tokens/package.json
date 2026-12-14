@@ -1,0 +1,36 @@
+{
+  "name": "@tirbeo/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/react.tsx",
+    "./kit": "./src/kit.tsx",
+    "./haptics": "./src/haptics.ts",
+    "./symbols": "./src/symbols.ts",
+    "./ui": "./src/ui.tsx",
+    "./motion": "./src/motion.ts",
+    "./core": "./src/core.ts",
+    "./validation": "./src/validation.ts",
+    "./hooks": "./src/hooks.ts",
+    "./theme": "./src/theme.tsx",
+    "./inputs": "./src/inputs.tsx",
+    "./selection": "./src/selection.tsx",
+    "./controls": "./src/controls.tsx",
+    "./buttons": "./src/buttons.tsx",
+    "./overlays": "./src/overlays.tsx",
+    "./layout": "./src/layout.tsx",
+    "./auth": "./src/auth.tsx",
+    "./social": "./src/social.tsx",
+    "./messaging": "./src/messaging.tsx",
+    "./profile": "./src/profile.tsx",
+    "./media": "./src/media.tsx",
+    "./tokens.css": "./src/tokens.css",
+    "./forms.css": "./src/forms.css",
+    "./typography.css": "./src/typography.css",
+    "./dynamic-type.css": "./src/dynamic-type.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

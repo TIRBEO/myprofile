@@ -103,7 +103,7 @@ export default function HelpPage() {
       </p>
 
       <div className="mt-5 [&_input]:h-12 [&_input]:rounded-full [&_input]:border-transparent [&_input]:bg-surface-2">
-        <SearchField value={query} onChange={setQuery} placeholder="Search the documentation" />
+        <SearchField value={query} onChange={setQuery} placeholder="Search the documentation" className="[&_input]:h-14 [&_input]:rounded-[17px] [&_input]:border-border [&_input]:bg-transparent" />
         {query.trim() && !searching ? (
           <p className="mt-2 px-1 text-footnote text-muted">Type one more character to search.</p>
         ) : null}

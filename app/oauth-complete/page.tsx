@@ -300,13 +300,15 @@ function Field({label, hint, error, required, optional, children, className, pad
   );
 }
 
-/* The accounts field plate — the exact control the /login form uses. */
+/* The accounts field plate — the exact control the /login form uses.
+   Transparent background to match the shared design-tokens kit (no field
+   plate): the card/canvas provides the surface. */
 const CONTROL =
-  "w-full rounded-xl border border-border bg-field px-3.5 text-callout text-fg outline-none " +
+  "w-full rounded-xl border border-border bg-transparent px-3.5 text-callout text-fg outline-none " +
   "placeholder:text-placeholder " +
   "transition-[border-color,background-color,box-shadow,transform] duration-150 " +
-  "hover:border-border-strong hover:bg-field-hover " +
-  "focus:border-border-strong focus:bg-field-focus focus:outline-none " +
+  "hover:border-border-strong hover:bg-transparent " +
+  "focus:border-border-strong focus:bg-transparent focus:outline-none " +
   "disabled:opacity-50";
 
 /** Text input — accounts field styling (bg-field plate, rounded-2xl, h-12). */
@@ -929,7 +931,7 @@ function Complete() {
             {opts.lead || opts.title || opts.kicker || opts.sub ? (
               <header className="login-head">
                 {opts.lead ? <div className="mb-4 flex justify-center">{opts.lead}</div> : null}
-                {opts.kicker ? <p className="login-kicker mt-0">{opts.kicker}</p> : null}
+                {opts.kicker ? <p className="login-kicker mt-0 text-center">{opts.kicker}</p> : null}
                 {opts.title ? (
                   <h1 className={cn("tb-heading", opts.kicker ? "mt-[0.42em]" : "mt-0")}>{opts.title}</h1>
                 ) : null}
@@ -1152,72 +1154,95 @@ function Complete() {
      Signup: the card is the form itself — no marketing column, and on a PC
      the fields split into two. Consent-only finish: same surface, narrower. */
   if (signupToken) {
+    const firstName = name?.trim().split(/\s+/)[0];
     return shell(
-      <form onSubmit={submit}>
-        {/* The face, editable — tapping anywhere on it opens the file picker.
-            The dashed ring + accent camera chip are the accounts signup
-            recipe (116px ring, 38px chip on its shoulder). */}
-        <div className="group relative mx-auto mb-2.5 grid size-[96px] place-items-center rounded-full border-2 border-dashed border-divider bg-field transition-colors hover:border-accent">
-          <button
-            type="button"
-            onClick={() => { haptic("light"); photoRef.current?.click(); }}
-            className="relative z-10 block cursor-pointer rounded-full transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-95"
-            aria-label="Change photo"
-          >
-            <ProfilePicture
-              photo={photo}
-              seed={pending?.email || name || "tirbeo"}
-              name={name || undefined}
-              size={88}
-            />
-          </button>
-          <span
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute right-0 bottom-1 z-20 grid size-[34px] place-items-center rounded-full",
-              "border-[3px] border-bg bg-accent-solid text-accent-fg",
-              "shadow-[0_6px_14px_-6px_rgba(0,0,0,0.7)]",
-            )}
-          >
-            <Camera className="size-[17px]" strokeWidth={2.25} />
-          </span>
-        </div>
-        <p className="mb-5 text-center text-footnote text-text-4 transition-colors group-hover:text-text-3">
-          Tap to change photo
-        </p>
-
-        <div className="flex flex-col gap-4">
-          {/* Row 1 — username left, password right */}
-          <div>
-            {/* The check's answer is the field's own note — same plate, same
-                red, same rhythm as every other error in either app. */}
-            <Field
-              label="Username"
-              required
-              padded={false}
-              error={usernameBad ? usernameMsg : undefined}
-              hint={
-                usernameState === "idle" || usernameBad || !usernameMsg
-                  ? undefined
-                  : usernameState === "available"
-                    ? <span className="tb-hint-ok">{usernameMsg}</span>
-                    : usernameMsg
-              }
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        {/* ── Who this account is ───────────────────────────────────
+            The face and the verified address are one block, side by side: the
+            reader confirms both at a glance instead of reading a sentence to
+            find out which mailbox the provider handed over. Tapping the face
+            opens the same picker as the accounts signup. */}
+        <div className="flex items-center gap-4 rounded-2xl border border-border bg-field p-3.5">
+          <div className="group relative grid size-[64px] shrink-0 place-items-center rounded-full border-2 border-dashed border-divider transition-colors hover:border-accent">
+            <button
+              type="button"
+              onClick={() => { haptic("light"); photoRef.current?.click(); }}
+              className="relative z-10 block cursor-pointer rounded-full transition-[transform,opacity] duration-200 hover:opacity-90 active:scale-95"
+              aria-label="Change photo"
             >
+              <ProfilePicture
+                photo={photo}
+                seed={pending?.email || name || "tirbeo"}
+                name={name || undefined}
+                size={56}
+              />
+            </button>
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute -right-0.5 -bottom-0.5 z-20 grid size-[24px] place-items-center rounded-full",
+                "border-2 border-bg bg-accent-solid text-accent-fg",
+              )}
+            >
+              <Camera className="size-[12px]" strokeWidth={2.4} />
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-callout font-semibold text-fg">
+              <span className="truncate">{name?.trim() || "Your name"}</span>
+              <ShieldCheck className="size-[15px] shrink-0 text-success" aria-label="Verified" />
+            </span>
+            <span className="mt-0.5 block truncate text-footnote text-text-3">
+              {pending?.email || ""}
+            </span>
+            <button
+              type="button"
+              onClick={() => { haptic("light"); photoRef.current?.click(); }}
+              className="mt-1 text-footnote font-medium text-link underline underline-offset-2"
+            >
+              {photo ? "Change photo" : "Add a photo"}
+            </button>
+          </div>
+        </div>
+
+        {/* ── The details this account lives by ────────────────────── */}
+        <div className="flex flex-col gap-4">
+          <Field
+            label="Username"
+            required
+            padded={false}
+            error={usernameBad ? usernameMsg : undefined}
+            hint={
+              usernameState === "idle" || usernameBad || !usernameMsg
+                ? undefined
+                : usernameState === "available"
+                  ? <span className="tb-hint-ok">{usernameMsg}</span>
+                  : usernameMsg
+            }
+          >
+            <TextInput
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="bishnuneupane"
+              autoComplete="username"
+              spellCheck={false}
+              required
+              invalid={usernameBad}
+              id="username-field"
+            />
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Display name" optional padded={false}>
               <TextInput
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="bishnuneupane"
-                autoComplete="username"
-                spellCheck={false}
-                required
-                invalid={usernameBad}
-                id="username-field"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Bishnu Neupane"
+                autoComplete="name"
+                id="display-name-field"
               />
             </Field>
-          </div>
 
-          <div>
             <Field label="Password" optional padded={false}>
               <PasswordField
                 value={password}
@@ -1228,53 +1253,43 @@ function Complete() {
               />
             </Field>
           </div>
-
-          {/* Display name — full width, same plate as every other field */}
-          <div>
-            <Field label="Display name" optional padded={false}>
-              <TextInput
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Bishnu Neupane"
-                autoComplete="name"
-                id="display-name-field"
-              />
-            </Field>
-          </div>
+          <p className="text-footnote leading-relaxed text-text-4">
+            You can change any of this later in Settings.
+          </p>
         </div>
 
-        {/* Agreement, support toggle, and the create button — full width */}
-        <div className="mt-1 border-t border-divider pt-4">
+        {/* ── Agreement, on its own plate ──────────────────────────── */}
+        <div className="rounded-2xl border border-border bg-field p-3.5">
           <Checkbox checked={accepted} onChange={setAccepted}>
             <Agreement onOpen={setLegal} />
           </Checkbox>
-
         </div>
 
         {error ? (
           <p role="alert" className="form-notice form-notice-error mt-3">{error}</p>
         ) : null}
 
-        <Button
-          type="submit"
-          variant="primary"
-          loading={busy}
-          disabled={!accepted || busy || !username.trim() || usernameBad}
-          className="mt-4"
-        >
-          {busy ? "Working…" : "Create account"}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            type="submit"
+            variant="primary"
+            loading={busy}
+            disabled={!accepted || busy || !username.trim() || usernameBad}
+          >
+            {busy ? "Creating your account…" : "Create account"}
+          </Button>
+          <p className="text-center text-footnote leading-relaxed text-text-4">
+            One account, one username. You stay signed in on this device.
+          </p>
+        </div>
       </form>,
       {
         wide: true,
-        title: name?.trim() ? `Welcome, ${name.trim().split(/\s+/)[0]}` : "Create your account",
+        kicker: "One last step",
+        title: firstName ? `Welcome, ${firstName}` : "Create your account",
         sub: (
           <>
-            {providerName} verified{" "}
-            <span className="font-medium text-fg">{pending?.email}</span>
-            <span className="mt-1 block text-text-3 text-small">
-              Pick a username and you&apos;re in.
-            </span>
+            {providerName} verified your email. Pick a username and you&apos;re in.
           </>
         ),
       },

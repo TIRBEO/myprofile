@@ -5,12 +5,16 @@
   "scripts": {
     "dev": "next dev -p 3005",
     "build": "next build --webpack",
+    "sync:tokens": "node scripts/sync-design-tokens.mjs",
     "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",
+    "@tirbeo/design-tokens": "file:vendor/design-tokens",
+    "firebase": "^12.19.0",
     "ioredis": "6.0.0",
     "jose": "^6.2.6",
     "mapbox-gl": "^3.32.0",
@@ -18,17 +22,21 @@
     "pg": "^8.22.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "@tirbeo/design-tokens": "file:../../packages/design-tokens"
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@next/eslint-plugin-next": "^16.4.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.15.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "tailwindcss": "^4.3.3",
     "typescript": "6.0.3",
+    "typescript-eslint": "^8.65.0",
     "vitest": "^4.1.12"
   }
 }

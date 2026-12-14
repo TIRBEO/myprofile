@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Tirbeo — Type System
+
+   The canonical type scale for every Tirbeo surface. Sizes are rem so
+   browser zoom and OS text-size settings both scale them, and every size
+   carries its own line-height so a component that only picks a size still
+   gets the leading the scale was designed around.
+
+   Tailwind v4 reads this block and turns each token into a utility:
+   `text-body`, `text-display`, `text-title2`, … Every app keeps a copy of
+   this block in its global stylesheet (so each app can build on its own)
+   — when a step changes, change it here first, then copy the block.
+
+   Roles:
+     nano     9/12   micro badges, counters
+     caption2 11/14  the smallest readable label
+     caption1 12/16  metadata, timestamps
+     footnote 13/18  secondary rows, help text
+     small    14/20  dense UI text
+     subhead  15/20  the app default
+     callout  16/21  comfortable body
+     body     17/22  reading text, the iOS default
+     lead     18/24  emphasised body, intros
+     subtitle 19/25  small section headings
+     title3   20/25  section titles
+     title2   22/28  page titles
+     title1   26/32  large page titles
+     large    30/37  feature headings
+     display  34/41  marketing + auth headings
+     hero     80/1    landing hero only
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  --text-nano: 0.5625rem; /* 9/12 */
+  --text-nano--line-height: 0.75rem;
+  --text-caption2: 0.6875rem; /* 11/14 */
+  --text-caption2--line-height: 0.875rem;
+  --text-caption1: 0.75rem; /* 12/16 */
+  --text-caption1--line-height: 1rem;
+  --text-footnote: 0.8125rem; /* 13/18 */
+  --text-footnote--line-height: 1.125rem;
+  --text-small: 0.875rem; /* 14/20 */
+  --text-small--line-height: 1.25rem;
+  --text-subhead: 0.9375rem; /* 15/20 */
+  --text-subhead--line-height: 1.25rem;
+  --text-callout: 1rem; /* 16/21 */
+  --text-callout--line-height: 1.3125rem;
+  --text-body: 1.0625rem; /* 17/22 — the platform default */
+  --text-body--line-height: 1.375rem;
+  --text-lead: 1.125rem; /* 18/24 */
+  --text-lead--line-height: 1.5rem;
+  --text-subtitle: 1.1875rem; /* 19/25 */
+  --text-subtitle--line-height: 1.5625rem;
+  --text-title3: 1.25rem; /* 20/25 */
+  --text-title3--line-height: 1.5625rem;
+  --text-title2: 1.375rem; /* 22/28 */
+  --text-title2--line-height: 1.75rem;
+  --text-title1: 1.625rem; /* 26/32 */
+  --text-title1--line-height: 2rem;
+  --text-large: 1.875rem; /* 30/37 */
+  --text-large--line-height: 2.3125rem;
+  --text-display: 2.125rem; /* 34/41 */
+  --text-display--line-height: 2.5625rem;
+  --text-hero: 5rem; /* 80/1 */
+  --text-hero--line-height: 1;
+
+  /* Weight is part of the scale, not a component decision. */
+  --text-headline: 1.0625rem; /* 17/22 semibold */
+  --text-headline--line-height: 1.375rem;
+  --text-headline--font-weight: 600;
+
+  /* Role aliases kept for surfaces that already name their steps. */
+  --text-page: 1.375rem; /* 22/28 */
+  --text-page--line-height: 1.75rem;
+  --text-section: 1.25rem; /* 20/25 */
+  --text-section--line-height: 1.5625rem;
+  --text-compact: 0.9375rem; /* 15/20 */
+  --text-compact--line-height: 1.25rem;
+  --text-label: 0.8125rem; /* 13/18 */
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem; /* 12/16 */
+  --text-caption--line-height: 1rem;
+}

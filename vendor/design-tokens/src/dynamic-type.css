@@ -1,0 +1,34 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Tirbeo — Dynamic Type (HIG, iOS Large default)
+
+   Apple's iOS text styles at the Large (default) size, rem-based so browser
+   zoom and OS text-size settings both scale them. Leading is paired with
+   every size — SF sets body leading near 1.29× the point size, not the
+   Tailwind default — because HIG legibility assumes the pair. Import this
+   file into each app's global stylesheet; a Tailwind v4 @theme block turns
+   the tokens into text-body / text-callout / … utilities automatically.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  --text-display: 2.125rem; /* Large Title 34/41 */
+  --text-display--line-height: 2.5625rem;
+  --text-title2: 1.375rem; /* Title 2 22/28 */
+  --text-title2--line-height: 1.75rem;
+  --text-title3: 1.25rem; /* Title 3 20/25 */
+  --text-title3--line-height: 1.5625rem;
+  --text-headline: 1.0625rem; /* Headline 17/22 semibold */
+  --text-headline--line-height: 1.375rem;
+  --text-headline--font-weight: 600;
+  --text-body: 1.0625rem; /* Body 17/22 — the platform default */
+  --text-body--line-height: 1.375rem;
+  --text-callout: 1rem; /* Callout 16/21 */
+  --text-callout--line-height: 1.3125rem;
+  --text-subhead: 0.9375rem; /* Subheadline 15/20 */
+  --text-subhead--line-height: 1.25rem;
+  --text-footnote: 0.8125rem; /* Footnote 13/18 */
+  --text-footnote--line-height: 1.125rem;
+  --text-caption1: 0.75rem; /* Caption 1 12/16 */
+  --text-caption1--line-height: 1rem;
+  --text-caption2: 0.6875rem; /* Caption 2 11/13 — the iOS minimum */
+  --text-caption2--line-height: 0.8125rem;
+}

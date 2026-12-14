@@ -38,6 +38,9 @@ const ALLOWED = new Set([
   "consent-history",
   // "Was this helpful?" on a help article.
   "feedback",
+  // Call setup: config, ICE credentials, and the Realtime session calls. The
+  // app API token stays on the brain; the browser only ever sees these routes.
+  "webrtc",
 ]);
 
 /** `auth/*` as a prefix would open the brain's whole signing-in surface —
@@ -138,7 +141,10 @@ async function forward(
     }
   }
 
-  const config = loadConfig();
+  /* This door carries the caller's own cookie; the internal token is a bonus,
+     not a requirement. Loading it with the token required made a blank local
+     secret answer every proxied call with a 500 before the brain ever saw it. */
+  const config = loadConfig({ requireToken: false });
   const target = new URL(`${config.mainApiBaseUrl}/api/${slug.join("/")}`);
   // Carry the query string straight through (?key=…, ?limit=… etc).
   new URL(request.url).searchParams.forEach((value: string, key: string) =>
@@ -231,7 +237,9 @@ async function forward(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.timeoutMs);
+  const budget =
+    request.method === "GET" || request.method === "HEAD" ? config.readTimeoutMs : config.timeoutMs;
+  const timer = setTimeout(() => controller.abort(), budget);
   try {
     const upstream = await fetch(target, {
       method: request.method,

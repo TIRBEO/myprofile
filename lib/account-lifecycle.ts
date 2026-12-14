@@ -278,8 +278,17 @@ export function loadAccountState(): Promise<AccountState | null> {
    every one refreshes the shared snapshot first so the gate reacts with
    no reload. apiSend attaches the CSRF token the edge demands.        */
 
-async function afterWrite(): Promise<AccountState | null> {
-  return loadAccountState();
+/* Writes that open an account (reactivate / cancel deletion) already have a
+   safe snapshot to paint — the kept lock — so a slow re-read must not hold the
+   toast and the next screen hostage. The read still runs and updates the gate
+   when it lands; after 1.2s the caller gets the snapshot it already had. */
+async function afterWrite(opts: { bounded?: boolean } = {}): Promise<AccountState | null> {
+  const read = loadAccountState();
+  if (!opts.bounded) return read;
+  return Promise.race([
+    read,
+    new Promise<AccountState | null>((resolve) => setTimeout(() => resolve(cached), 1_200)),
+  ]);
 }
 
 export async function apiDeactivate(reason: string | null): Promise<AccountState | null> {
@@ -293,7 +302,7 @@ export async function apiDeactivate(reason: string | null): Promise<AccountState
 
 export async function apiReactivate(): Promise<AccountState | null> {
   await apiSend("/api/user/reactivate", { method: "POST", body: "{}" });
-  return afterWrite();
+  return afterWrite({ bounded: true });
 }
 
 /* ── Coming back with no session to spend ─────────────────────────
@@ -341,7 +350,7 @@ export async function apiVerifyDeletion(
 
 export async function apiCancelDeletion(): Promise<AccountState | null> {
   await apiSend("/api/user/delete-account", { method: "DELETE" });
-  return afterWrite();
+  return afterWrite({ bounded: true });
 }
 
 /* ── The hook ───────────────────────────────────────────────────────

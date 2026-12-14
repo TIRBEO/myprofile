@@ -229,7 +229,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
       }
       if (!authRes.ok) {
         let msg = "Could not start the upload.";
-        try { const b = await authRes.json(); msg = b?.error || b?.message || msg; } catch {}
+        try { const b = await authRes.json(); msg = b?.error || b?.message || msg; } catch { /* keep the fallback message above */ }
         throw new Error(msg);
       }
       const auth = (await authRes.json()) as { uploadId: string; url: string; headers?: Record<string, string> };
@@ -270,7 +270,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
         }
         if (!fallback.ok) {
           let msg = "The upload did not finish.";
-          try { const b = await fallback.json(); msg = b?.error || b?.message || msg; } catch {}
+          try { const b = await fallback.json(); msg = b?.error || b?.message || msg; } catch { /* keep the fallback message above */ }
           throw new Error(msg);
         }
       }
@@ -289,7 +289,7 @@ export default function SupportThreadScreen({ code }: { code: string }) {
       }
       if (!completeRes.ok) {
         let msg = "The upload could not be confirmed.";
-        try { const b = await completeRes.json(); msg = b?.error || b?.message || msg; } catch {}
+        try { const b = await completeRes.json(); msg = b?.error || b?.message || msg; } catch { /* keep the fallback message above */ }
         throw new Error(msg);
       }
       const done = (await completeRes.json()) as { url: string };

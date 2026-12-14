@@ -20,7 +20,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     body = (await request.json()) ?? {};
   } catch {
-    
+    // No readable JSON body — fall through with {}.
   }
 
   const subject = typeof body.subject === "string" && body.subject.trim()

@@ -39,8 +39,8 @@ const CHOICE_KEY = "tirbeo:theme:local";
     `lib/tokens.test.ts` pins them against globals.css, because a
     picture of the app that quietly stops being the app is the exact drift
     the miniature was built to avoid. */
-const DARK_SWATCH = { bg: "#141414", bar: "#0095f6", card: "#1c1c1c", line: "#2f2f2f", ink: "#a8a8a8" };
-const LIGHT_SWATCH = { bg: "#f0f0f0", bar: "#0095f6", card: "#ffffff", line: "#dbdbdb", ink: "#6e6e6e" };
+const DARK_SWATCH = { bg: "#1b1b1b", bar: "#079fea", card: "#222222", line: "#333333", ink: "#a3a3a3" };
+const LIGHT_SWATCH = { bg: "#fafafa", bar: "#079fea", card: "#ffffff", line: "#e4e4e4", ink: "#6b6b6b" };
 
 export const THEMES: ThemeDef[] = [
   {

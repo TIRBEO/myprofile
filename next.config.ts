@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // Native/binary and runtime-resolved packages must stay out of the bundle
   // and be shipped as real node_modules directories (Vercel tracer handles
   // these with the webpack build; Turbopack's hashed externals do not).
-  serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "ioredis", "pg", "prisma"],
+  serverExternalPackages: ["ioredis", "pg"],
   // Pin the monorepo workspace root so Turbopack always resolves the hoisted
   // root node_modules — never infer it from stray lockfiles.
   turbopack: {
@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
        whoever the person connected their account to, and translates text
        through third-party APIs, and a guessed-narrow list breaks the page
        before it breaks the attack. */
+    /* Realtime Database, Auth and FCM are separate origins from the app. A
+       connect-src without them lets the UI render and then blocks the first
+       socket or token refresh, which looks like "calls/push are broken". */
+    const firebaseConnect =
+      "https://*.firebaseio.com wss://*.firebaseio.com " +
+      "https://*.firebasedatabase.app wss://*.firebasedatabase.app " +
+      "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " +
+      "https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com " +
+      "https://firebase.googleapis.com https://www.googleapis.com";
     const csp = [
       "default-src 'self'",
       /* Next.js dev mode needs unsafe-eval for React's development validation;
@@ -41,8 +50,8 @@ const nextConfig: NextConfig = {
       /* Local development talks to the API on a loopback port (no shared
          cookie jar across ports); production stays on the tirbeo.com origins. */
       ...(process.env.NODE_ENV === "development"
-        ? ["connect-src 'self' http://localhost:3000 ws://localhost:3000 https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]
-        : ["connect-src 'self' https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com"]),
+        ? [`connect-src 'self' http://localhost:3000 ws://localhost:3000 https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com ${firebaseConnect}`]
+        : [`connect-src 'self' https://api.tirbeo.com https://*.tirbeo.com wss://*.tirbeo.com https://*.pusher.com wss://*.pusher.com https://challenges.cloudflare.com https://api.mymemory.translated.net https://translate.googleapis.com ${firebaseConnect}`]),
       "frame-src 'self' https://www.openstreetmap.org https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "object-src 'none'",
@@ -63,7 +72,10 @@ const nextConfig: NextConfig = {
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=(), autoplay=(), display-capture=()',
+            /* The calls screen needs the camera and microphone on this origin;
+               `()` blocked getUserMedia before the page could even ask. */
+            value:
+              'camera=(self), microphone=(self), display-capture=(self), geolocation=(self), payment=(), usb=(), interest-cohort=(), autoplay=()',
           },
         ],
       },

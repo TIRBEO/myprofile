@@ -1,5 +1,5 @@
 "use client";
-import { Check, CircleAlert, Info, X } from '@tirbeo/design-tokens';
+import { X } from '@tirbeo/design-tokens';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -33,19 +33,13 @@ const MAX = 3;
 
 // Tone carries meaning, so the three of them are not interchangeable: green
 // for something now on, red for something now off or lost, blue for a plain
-// fact. The pill itself is the same frosted glass every time — only its border
-// and mark answer for the tone (see .tb-toast in globals.css).
+// fact. The pill is the same frosted glass every time — its hairline answers
+// for the tone, and the only glyph in it is the dismiss cross.
 const TONE: Record<ToastTone, { pill: string }> = {
   success: { pill: "tb-toast--success" },
   error: { pill: "tb-toast--error" },
   info: { pill: "tb-toast--info" },
 };
-
-/** The shape beside the colour — the tone can't be carried by hue alone. */
-function Mark({ tone }: { tone: ToastTone }) {
-  const Icon = tone === "success" ? Check : tone === "error" ? CircleAlert : Info;
-  return <Icon className="size-[14px]" strokeWidth={2.4} />;
-}
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -127,17 +121,14 @@ function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem[]; onDismiss: 
             key={t.id}
             className={`tb-toast pointer-events-auto ${tone.pill}${t.leaving ? " is-leaving" : ""}`}
           >
-            <span aria-hidden className="shrink-0 [&_svg]:size-[17px]">
-              <Mark tone={t.tone} />
-            </span>
-            <span className="min-w-0 flex-1 leading-snug">{t.message}</span>
+            <span className="tb-toast-copy">{t.message}</span>
             <button
               type="button"
               onClick={() => onDismiss(t.id)}
               aria-label="Dismiss"
-              className="relative grid size-6 shrink-0 place-items-center rounded-full text-text-4 transition-colors hover:bg-fg/10 hover:text-fg after:absolute after:-inset-2 after:content-['']"
+              className="tb-toast-close relative after:absolute after:-inset-2 after:content-['']"
             >
-              <X className="size-3.5" strokeWidth={2.25} />
+              <X className="size-3.5" strokeWidth={2.1} />
             </button>
           </div>
         );

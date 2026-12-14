@@ -31,25 +31,27 @@ import { haptic } from "@/lib/haptics";
     Tall on purpose: a row is a title and its explanation, and the line has to
     have room for both without the control at the end crowding the words. */
 export const ROW =
- "flex min-h-[52px] w-full items-center gap-4 px-4 py-[13px] text-left outline-none transition-colors sm:px-5 sm:py-[15px]";
+ "flex min-h-[62px] w-full items-center gap-3.5 px-4 py-4 text-left outline-none transition-colors sm:px-5";
 export const LIVE = "hover:bg-hover active:bg-field-focus";
-/** The HIG row anatomy: a bare glyph, no tile — matching the sidebar and macOS
-    System Settings. Sized up so a list reads as a column of clear destinations. */
-export const CHIP = "flex shrink-0 items-center justify-center text-text-3 [&_svg]:size-[21px]";
+/** The row's leading mark: one soft tile on every row, so a list reads as a
+    column of destinations rather than a wall of glyphs. The tile stays quiet
+    (`--fill`) and the state — danger, accent — only tints the glyph. */
+export const CHIP =
+  "flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-field text-text-3 [&_svg]:size-[18px]";
 /** The row's own line: 17px, Apple's body and headline size, and the one size
     every row shares — a title is a title whether it opens a page, holds a
     switch or just reports a fact. It wraps rather than clipping, because the
     label often IS the setting: "Share anonymous usage data with partners" cut
     to two lines and an ellipsis stops being a question you can answer. */
-export const TITLE = "block text-body leading-[1.35] font-medium";
-export const SUB = "mt-[3px] block text-subhead leading-[1.45] text-text-3";
+export const TITLE = "block text-subhead leading-[1.25] font-semibold";
+export const SUB = "mt-[3px] block text-footnote leading-[1.125] text-text-4";
 
 /** The square beside a record's heading — the same tile on every detail page,
     so a change, a sign-in and a deleted item are all introduced the same way.
     A clean raised surface with a strong glyph, not a tinted slab: the colour
     belongs to the record's state, which the heading and the flags carry. */
 export const TILE =
-  "flex size-[62px] shrink-0 items-center justify-center rounded-lg border border-hairline bg-field text-fg [&_svg]:size-[26px]";
+  "flex size-[64px] shrink-0 items-center justify-center rounded-xl border border-border bg-field text-fg [&_svg]:size-[26px]";
 
 export function SettingsPage({
   title,
@@ -99,8 +101,8 @@ export function SettingsPage({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 pt-3 pb-16 sm:px-6 sm:pt-8",
-        wide ? "max-w-[1040px]" : "max-w-[720px]",
+        "mx-auto w-full px-4 pt-4 pb-16 sm:px-6 sm:pt-10",
+        wide ? "max-w-[1080px]" : "max-w-[680px]",
       )}
     >
       {crumb ? crumb : null}
@@ -116,7 +118,7 @@ export function SettingsPage({
       ) : null}
 
       {inBar ? (
-        <div className="glass-bar sticky top-16 z-30 -mx-4 -mt-4 mb-3 flex items-center gap-1 border-b border-hairline px-1.5 py-1.5 sm:-mx-6 sm:-mt-9 lg:hidden">
+        <div className="glass-bar sticky top-0 z-30 -mx-4 -mt-4 mb-3 flex items-center gap-1 border-b border-hairline px-1.5 py-1.5 sm:-mx-6 sm:-mt-9 lg:hidden">
           {back ? (
             <Link
               href={back}
@@ -145,14 +147,12 @@ export function SettingsPage({
       ) : null}
 
       {title ? (
-        <h1
-          className={cn(
-            "hig-large-title mb-5 sm:mb-6",
-            !crumb && back && "mt-1",
-          )}
-        >
-          {t(title)}
-        </h1>
+        <header className="mb-7 sm:mb-8">
+          <p className="mb-2 text-caption1 font-bold tracking-[0.08em] uppercase text-accent-text">
+            {t("MyProfile")}
+          </p>
+          <h1 className="hig-large-title">{t(title)}</h1>
+        </header>
       ) : null}
 
       {children}
@@ -439,12 +439,12 @@ export function ToggleRow({
       }}
       className={cn(ROW, disabled ? "cursor-not-allowed opacity-55" : LIVE)}
     >
-      {icon ? <GlyphTile tint={tint}>{icon}</GlyphTile> : null}
+      {icon ? <GlyphTile tint={tint} className={CHIP}>{icon}</GlyphTile> : null}
       <span className="min-w-0 flex-1">
         {/* Same 17px line as TITLE. A switch row whose label sits two points
             smaller than the link row above it is the kind of drift that only
             shows when the two are on one screen. */}
-        <span className="flex items-start gap-1.5 text-body leading-[1.35] font-medium">
+        <span className={cn("flex items-start gap-1.5", TITLE)}>
           <span className="line-clamp-2">{title}</span>
           {locked ? <Lock className="mt-1 size-[13px] shrink-0 text-muted" strokeWidth={2} /> : null}
         </span>
@@ -533,7 +533,11 @@ export function LinkRow({
       {icon ? (
         <GlyphTile
           tint={tint}
-          className={cn(!tint && danger && "text-danger-text", !tint && accent && !danger && "text-accent-text")}
+          className={cn(
+            CHIP,
+            !tint && danger && "bg-danger/10 text-danger-text",
+            !tint && accent && !danger && "bg-accent-soft text-accent-text",
+          )}
         >
           {icon}
         </GlyphTile>
@@ -620,7 +624,11 @@ export function ActionRow({
       {icon ? (
         <GlyphTile
           tint={tint}
-          className={cn(!tint && danger && "text-danger-text", !tint && accent && !danger && "text-accent-text")}
+          className={cn(
+            CHIP,
+            !tint && danger && "bg-danger/10 text-danger-text",
+            !tint && accent && !danger && "bg-accent-soft text-accent-text",
+          )}
         >
           {icon}
         </GlyphTile>
@@ -740,7 +748,7 @@ function Trailing({ right, chevron }: { right?: ReactNode; chevron?: string }) {
   if (!right) return <ChevronRight className={cn("size-[18px] shrink-0", chevron ?? "text-muted")} strokeWidth={2} />;
   return (
     <span className="flex shrink-0 items-center gap-2 text-muted">
-      <span className="text-footnote tabular-nums">{right}</span>
+      <span className="text-footnote font-semibold tabular-nums text-accent-text">{right}</span>
       <ChevronRight className={cn("size-[18px]", chevron)} strokeWidth={2} />
     </span>
   );

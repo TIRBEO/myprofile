@@ -31,15 +31,21 @@ import { fileURLToPath } from "node:url";
    ═══════════════════════════════════════════════════════════════════ */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(path.join(here, "../app/globals.css"), "utf8");
+/* The palette now lives in the Tirbeo token package; the app's globals.css
+   only maps utility classes onto those tokens. */
+const css = readFileSync(
+  path.join(here, "../../../packages/design-tokens/src/tokens.css"),
+  "utf8",
+);
+const globals = readFileSync(path.join(here, "../app/globals.css"), "utf8");
 
 /** Declarations of one top-level block, keyed by custom-property name (the
     leading `--` dropped). Stops at the first `}` at column 0; no declaration
     in this file contains a brace. */
-function block(startAfter: string): Record<string, string> {
-  const at = css.indexOf(startAfter);
+function block(startAfter: string, source: string = css): Record<string, string> {
+  const at = source.indexOf(startAfter);
   if (at < 0) throw new Error(`no block starting ${startAfter}`);
-  const body = css.slice(css.indexOf("{", at) + 1);
+  const body = source.slice(source.indexOf("{", at) + 1);
   const end = body.search(/^\}/m);
   const out: Record<string, string> = {};
   for (const m of body.slice(0, end).matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
@@ -50,7 +56,7 @@ function block(startAfter: string): Record<string, string> {
 
 const dark = block(':root[data-theme="dark"]');
 const light = block(':root[data-theme="light"]');
-const theme = block("@theme inline");
+const theme = block("@theme inline", globals);
 const THEMES = [["dark", dark], ["light", light]] as const;
 
 /* ── colour arithmetic ────────────────────────────────────────────── */
@@ -224,17 +230,15 @@ describe("text contrast", () => {
 /* ── type ─────────────────────────────────────────────────────────── */
 
 describe("font stack", () => {
-  it("leads with the platform font and never names SF Pro", () => {
+  it("never names SF Pro", () => {
     const stack = value(dark, "stack-sans");
-    // `-apple-system` is the only route to SF Pro's automatic optical-size
-    // switching and per-size tracking. A locally installed "SF Pro Text"
-    // matches that name ahead of the generic family and pins one cut.
-    expect(stack.trim().startsWith("-apple-system")).toBe(true);
+    // No font stack in this fleet names SF Pro: a locally installed "SF Pro
+    // Text" would pin one cut ahead of the generic family.
     expect(stack).not.toMatch(/SF Pro/i);
   });
 
   it("asks the platform for optical sizing", () => {
-    expect(css).toMatch(/font-optical-sizing:\s*auto/);
+    expect(globals).toMatch(/font-optical-sizing:\s*auto/);
   });
 });
 

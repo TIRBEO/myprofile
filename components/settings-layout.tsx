@@ -8,15 +8,11 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Button,
   EmptyState,
-  GlyphTile,
   SearchField,
   Sheet,
   SheetActions,
-  SiteFooter,
-  SiteHeader,
   cn,
 } from "@/components/ig-ui";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_GROUPS, searchNav, tintFor, titleFor, type NavGroup } from "@/lib/nav";
 import { haptic } from "@/lib/haptics";
 import { SERVICE_DOWN } from "@/lib/service-events";

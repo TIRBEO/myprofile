@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Button, SearchField, Spinner, cn } from "@/components/ig-ui";
+import { Button, SearchField, Spinner } from "@/components/ig-ui";
 import { SignOutSheet } from "@/components/settings-layout";
 import { ActionRow, Group, Helper, LinkRow, SettingsPage } from "@/components/settings-shell";
 import { ProfilePicture } from "@/components/profile-picture";
@@ -92,17 +92,6 @@ export default function SettingsIndex() {
      is the store's own; the banner is its voice. */
   const [stuck, setStuck] = useState<string[] | null>(null);
   const [retrying, setRetrying] = useState(false);
-  /* The compact title only earns its place once the large one has scrolled
-     under the bar — the same handoff the rest of the settings pages make. */
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setCollapsed(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   useEffect(() => {
     const mq = window.matchMedia(WIDE_QUERY);
     const apply = () => setWide(mq.matches);
@@ -204,29 +193,19 @@ export default function SettingsIndex() {
   return (
     <SettingsPage>
       <div className="-mx-4 sm:-mx-6">
-        <div className="glass-bar sticky top-16 z-30 -mt-3 flex items-center justify-center relative border-b border-hairline py-2.5 sm:-mt-8">
-          <span
-            aria-hidden
-            className={cn(
-              "block text-center text-body font-semibold tracking-[-0.02em] transition-opacity duration-200 motion-reduce:transition-none",
-              collapsed ? "opacity-100" : "opacity-0",
-            )}
-          >
-            {t("Settings")}
-          </span>
-        </div>
-
-        <div className="px-4 pt-1 sm:px-6">
-          <h1 className="hig-large-title px-1 pb-4">{t("Settings")}</h1>
+        <div className="px-4 pt-2 text-center sm:px-6">
+          <p className="mb-2 text-caption1 font-bold tracking-[0.08em] uppercase text-accent-text">
+            {t("MyProfile")}
+          </p>
+          <h1 className="hig-large-title pb-6">{t("Settings")}</h1>
         </div>
 
         {/* Your account, first — the settings screen belongs to somebody, and
             which somebody is the first thing a phone app says. */}
         <AccountHeader profile={profile} />
 
-        <div className="px-4 pt-3 pb-1 sm:px-6">
-          {/* Instagram search: a grey pill, no border, no shadow. */}
-          <div className="[&_input]:h-11 [&_input]:rounded-full [&_input]:bg-fill">
+        <div className="px-4 pt-4 pb-1 sm:px-6">
+          <div className="[&_input]:h-14 [&_input]:rounded-[17px] [&_input]:border [&_input]:border-border [&_input]:bg-transparent [&_input]:hover:border-border-strong [&_input]:focus:border-border-strong">
             <SearchField value={query} onChange={setQuery} placeholder={t("Search settings")} />
           </div>
         </div>
@@ -308,8 +287,8 @@ export default function SettingsIndex() {
           ) : (
             <>
               {NAV_GROUPS.map((group) => (
-                <section key={group.id} className="mt-7 first:mt-2">
-                  <h2 className="mb-1 px-4 text-caption1 font-semibold tracking-[0.04em] uppercase text-text-3 sm:px-5">
+                <section key={group.id} className="mt-8 first:mt-2">
+                  <h2 className="mb-2 px-4 text-caption1 font-semibold tracking-[0.08em] uppercase text-text-3 sm:px-5">
                     {t(group.title)}
                   </h2>
                   <Group>
@@ -329,7 +308,7 @@ export default function SettingsIndex() {
                 </section>
               ))}
               <section className="mt-7">
-                <h2 className="mb-1 px-4 text-footnote font-semibold tracking-[0.01em] text-muted sm:px-5">
+                <h2 className="mb-2 px-4 text-caption1 font-semibold tracking-[0.08em] uppercase text-text-3 sm:px-5">
                   {t("Session")}
                 </h2>
                 <Group>
@@ -358,36 +337,35 @@ function AccountHeader({ profile }: { profile: ReturnType<typeof useProfile> }) 
   const t = useT();
   if (!profile) {
     return (
-      <div className="mx-4 mt-3 flex items-center gap-4 rounded-lg border border-hairline bg-card px-4 py-4 sm:mx-6" aria-busy="true">
-        <span className="skeleton size-[62px] shrink-0 rounded-full" />
-        <span className="min-w-0 flex-1 space-y-2">
-          <span className="skeleton block h-[11px] w-[32%] rounded-full" />
-          <span className="skeleton block h-[19px] w-[52%] rounded-full" />
-          <span className="skeleton block h-[13px] w-[40%] rounded-full" />
-        </span>
+      <div className="flex flex-col items-center gap-3 px-4 py-6 text-center" aria-busy="true">
+        <span className="skeleton size-[72px] shrink-0 rounded-full" />
+        <span className="skeleton h-3 w-24 rounded-full" />
+        <span className="skeleton h-5 w-40 rounded-full" />
+        <span className="skeleton h-3 w-28 rounded-full" />
       </div>
     );
   }
   const name = displayName(profile) || profile.email;
   return (
-    <Link
-      href="/settings/edit-profile"
-      onClick={() => haptic("light")}
-      className="mx-4 mt-3 flex items-center gap-4 rounded-lg border border-hairline bg-card px-4 py-4 outline-none transition-colors hover:bg-hover active:bg-field-focus sm:mx-6"
-    >
-      <ProfilePicture photo={profile.photo} seed={profile.username || profile.email} name={name} size={62} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-footnote font-medium tracking-[-0.004em] text-text-3">
-          {t("Tirbeo Account")}
-        </span>
-        <span className="mt-0.5 block truncate text-body leading-[1.2] font-semibold tracking-[-0.01em]">
-          {name}
-        </span>
-        <span className="mt-0.5 block truncate text-subhead leading-snug text-text-3">
-          {profile.username ? `@${profile.username}` : profile.email}
-        </span>
+    <div className="flex flex-col items-center px-4 pt-1 pb-2 text-center sm:px-6">
+      <ProfilePicture photo={profile.photo} seed={profile.username || profile.email} name={name} size={72} />
+      <span className="mt-3 block text-caption1 font-bold tracking-[0.08em] uppercase text-accent-text">
+        {t("Tirbeo Account")}
       </span>
-      <ChevronRight className="size-5 shrink-0 text-text-4" strokeWidth={2} />
-    </Link>
+      <span className="mt-1 block max-w-full truncate text-title2 font-semibold tracking-[-0.02em]">
+        {name}
+      </span>
+      <span className="mt-1 block max-w-full truncate text-subhead text-text-3">
+        {profile.username ? `@${profile.username}` : profile.email}
+      </span>
+      <Link
+        href="/settings/edit-profile"
+        onClick={() => haptic("light")}
+        className="mt-1.5 inline-flex min-h-10 items-center gap-0.5 rounded-lg px-2 text-footnote font-semibold text-accent-text outline-none transition-colors hover:text-fg active:text-fg"
+      >
+        {t("Manage profile")}
+        <ChevronRight className="size-4" strokeWidth={2.2} />
+      </Link>
+    </div>
   );
 }

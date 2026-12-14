@@ -376,7 +376,7 @@ function phrase(piece: string, id: string): Promise<string> {
    browser already put into the language the page is set to. */
 type Run = { text: string; english: boolean };
 
-const LATIN_RUN = /[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F0-9 .,'&:!?()%\-]*/g;
+const LATIN_RUN = /[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F0-9 .,'&:!?()%-]*/g;
 
 /** Cut a half-localised sentence into the parts worth asking about and the
     parts that must go back exactly as they came. `null` — nothing in this

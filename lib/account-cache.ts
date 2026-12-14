@@ -1,6 +1,6 @@
 "use client";
 
-import { ACCOUNT_EVENT, forgetAccountState } from "@/lib/account-lifecycle";
+import { ACCOUNT_EVENT, forgetAccountState, loadAccountState } from "@/lib/account-lifecycle";
 import { forgetSettings } from "@/lib/remote-store";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -116,5 +116,10 @@ export function bindAccount(id: string | null | undefined): boolean {
   } catch {
     /* private mode — the wipe still happened for this session */
   }
+  /* The wipe also forgets the account-state answer the gate was painting
+     from, so ask again for the account that now owns this browser. Without
+     this the gate sits on "nobody has asked yet" until its slow fallback —
+     the page that looks stuck and then offers a Retry. */
+  void loadAccountState();
   return true;
 }

@@ -69,7 +69,7 @@ export default function LanguagePage() {
       </Helper>
 
       <div className="mb-4 mt-6">
-        <SearchField value={query} onChange={setQuery} placeholder="Search languages" />
+        <SearchField value={query} onChange={setQuery} placeholder="Search languages" className="[&_input]:h-14 [&_input]:rounded-[17px] [&_input]:border-border [&_input]:bg-transparent" />
       </div>
 
       {matches.length ? (

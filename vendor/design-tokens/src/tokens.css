@@ -1,0 +1,319 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Tirbeo — canonical design tokens (PRD palette)
+
+   Source of truth for every Tirbeo surface:
+     apps/social/app/globals.css
+     apps/accounts/src/index.css
+     apps/myprofile/app/globals.css
+     apps/landing/app/globals.css
+     apps/console/app/globals.css (maps its own --color-* names onto these)
+
+   Rules
+   ─────
+   • Palette keyed off <html data-theme="dark|light"> + color-scheme.
+     "system" resolves client-side before first paint (THEME_BOOT).
+   • Ladder: ground (--bg) → plate (--card/--surface) → control
+     (--surface-2/--field) → hairline (--divider). Dark gets lighter as it
+     comes forward; light keeps white plates on a #FAFAFA canvas.
+   • Accent is #079FEA. It is a fill and a border; words on a plate take the
+     contrast variant (--accent-text). Filled buttons use --accent-solid so a
+     white label clears 4.5:1.
+   • Type: Inter with the platform stack behind it.
+   • Radii: 6–10px for components (sm 6, md 8, lg 10, card 10).
+   • No decorative shadows or gradients; only sheet/popover depth shadows.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #1b1b1b;
+  --card: #222222;
+  --surface: #222222;
+  --surface-2: #2a2a2a;
+  --surface-3: #333333;
+  --surface-hover: #2a2a2a;
+  --plate: #222222;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --field: #222222;
+  --field-hover: #2a2a2a;
+  --field-focus: #2a2a2a;
+  --rail: #1b1b1b;
+  --autofill-fill: #222222;
+
+  /* Text */
+  --fg: #f5f5f5;
+  --muted: #a3a3a3;
+  --text-2: #f5f5f5;
+  --text-3: #a3a3a3;
+  --text-4: #919191;
+  --placeholder: #919191;
+  --link: #4fc3ff;
+  --ink: #f5f5f5;
+  --ink-fg: #1b1b1b;
+
+  /* Borders */
+  --border: #333333;
+  --border-strong: #3d3d3d;
+  --border-hover: #474747;
+  --divider: #333333;
+  --hairline: #333333;
+  --hover: #2a2a2a;
+  --track: #333333;
+
+  /* Accent */
+  --accent: #079fea;
+  --accent-hover: #2fb1f4;
+  --accent-press: #0585c4;
+  --accent-solid: #0064e0;
+  --accent-solid-hover: #0058c7;
+  --accent-text: #4fc3ff;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(7, 159, 234, 0.16);
+  --accent-soft-ring: rgba(7, 159, 234, 0.35);
+  --accent-glow: rgba(7, 159, 234, 0.28);
+  --focus-ring: #079fea;
+  --focus-glow: 0 0 0 0 rgba(7, 159, 234, 0);
+  --accent-2: #f5f5f5;
+  --accent-2-hover: #ffffff;
+  --accent-2-press: #d4d4d4;
+  --ig: #079fea;
+  --ig-hover: #2fb1f4;
+  --ig-press: #0585c4;
+  --btn-primary-bg: #0064e0;
+  --btn-primary-bg-hover: #0058c7;
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0058c7;
+  --ig-btn-press: #004da8;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-disabled: #2a2a2a;
+  --ig-btn-disabled-fg: #6b6b6b;
+  --ig-btn-2: #2a2a2a;
+  --ig-btn-2-hover: #333333;
+  --ig-btn-2-fg: #f5f5f5;
+
+  /* Semantic */
+  --danger: #ff4d5b;
+  --danger-hover: #e63b49;
+  --danger-text: #ff6b77;
+  --danger-deep: #d93a47;
+  --success: #22c55e;
+  --success-text: #4ade80;
+  --warn: #f5a524;
+  --warn-text: #fbbf24;
+
+  /* Controls */
+  --fill: #2a2a2a;
+  --fill-hover: #333333;
+  --fill-press: #3d3d3d;
+  --btn-line: #333333;
+  --btn-line-hover: #3d3d3d;
+  --btn-disabled-bg: #2a2a2a;
+  --btn-disabled-fg: #6b6b6b;
+  --btn-label: rgba(245, 245, 245, 0.9);
+  --radius: 8px;
+  --press-shade: rgba(0, 0, 0, 0.28);
+  --ambient: rgba(255, 255, 255, 0.05);
+  --faint: rgba(255, 255, 255, 0.06);
+
+  /* Chrome */
+  --scrim: rgb(0 0 0 / 64%);
+  --glass: rgba(27, 27, 27, 0.9);
+  --glass-2: rgba(27, 27, 27, 0.96);
+  --glass-3: #222222;
+  --shadow-sheet: 0 -16px 48px -12px rgb(0 0 0 / 60%);
+  --shadow-pop: 0 12px 32px -12px rgb(0 0 0 / 60%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -24px rgb(0 0 0 / 70%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px -20px rgb(0 0 0 / 70%);
+
+  /* Charts */
+  --chart-1: #079fea;
+  --chart-2: #22c55e;
+  --chart-3: #f5a524;
+  --chart-4: #ff4d5b;
+  --chart-5: #a3a3a3;
+
+  /* App aliases kept on the same palette */
+  --card-divider: #333333;
+  --card-line: #333333;
+  --card-line-hover: #3d3d3d;
+  --x-bg: #1b1b1b;
+  --x-card: #222222;
+  --x-border: #333333;
+  --x-text: #f5f5f5;
+  --x-muted: #a3a3a3;
+  --x-blue: #079fea;
+  --glow-a: none;
+  --glow-b: none;
+
+  /* shadcn-style aliases */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent-solid);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --input: var(--border);
+  --ring: var(--accent);
+  --ring-color: var(--accent);
+
+  /* Type */
+  --stack-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Motion */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #fafafa;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-3: #ebebeb;
+  --surface-hover: #f0f0f0;
+  --plate: #ffffff;
+  --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
+  --field: #ffffff;
+  --field-hover: #f7f7f7;
+  --field-focus: #f0f0f0;
+  --rail: #ffffff;
+  --autofill-fill: #f5f5f5;
+
+  /* Text */
+  --fg: #171717;
+  --muted: #6b6b6b;
+  --text-2: #262626;
+  --text-3: #6b6b6b;
+  --text-4: #767676;
+  --placeholder: #767676;
+  --link: #0578b5;
+  --ink: #171717;
+  --ink-fg: #ffffff;
+
+  /* Borders */
+  --border: #e4e4e4;
+  --border-strong: #d4d4d4;
+  --border-hover: #c9c9c9;
+  --divider: #e4e4e4;
+  --hairline: #e4e4e4;
+  --hover: #f0f0f0;
+  --track: #d4d4d4;
+
+  /* Accent */
+  --accent: #079fea;
+  --accent-hover: #0585c4;
+  --accent-press: #004da8;
+  --accent-solid: #0064e0;
+  --accent-solid-hover: #0058c7;
+  --accent-text: #0578b5;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(7, 159, 234, 0.12);
+  --accent-soft-ring: rgba(7, 159, 234, 0.28);
+  --accent-glow: rgba(7, 159, 234, 0.28);
+  --focus-ring: #079fea;
+  --focus-glow: 0 0 0 0 rgba(7, 159, 234, 0);
+  --accent-2: #171717;
+  --accent-2-hover: #000000;
+  --accent-2-press: #333333;
+  --ig: #079fea;
+  --ig-hover: #0585c4;
+  --ig-press: #004da8;
+  --btn-primary-bg: #0064e0;
+  --btn-primary-bg-hover: #0058c7;
+  --ig-btn: #0064e0;
+  --ig-btn-hover: #0058c7;
+  --ig-btn-press: #004da8;
+  --ig-btn-fg: #ffffff;
+  --ig-btn-disabled: #d4d4d4;
+  --ig-btn-disabled-fg: #767676;
+  --ig-btn-2: #ebebeb;
+  --ig-btn-2-hover: #e4e4e4;
+  --ig-btn-2-fg: #171717;
+
+  /* Semantic */
+  --danger: #e63b49;
+  --danger-hover: #c92f3c;
+  --danger-text: #c92f3c;
+  --danger-deep: #a8232f;
+  --success: #16a34a;
+  --success-text: #15803d;
+  --warn: #b45309;
+  --warn-text: #b45309;
+
+  /* Controls */
+  --fill: #efefef;
+  --fill-hover: #e4e4e4;
+  --fill-press: #d4d4d4;
+  --btn-line: #e4e4e4;
+  --btn-line-hover: #d4d4d4;
+  --btn-disabled-bg: #f0f0f0;
+  --btn-disabled-fg: #a3a3a3;
+  --btn-label: rgba(23, 23, 23, 0.85);
+  --radius: 8px;
+  --press-shade: rgba(0, 0, 0, 0.06);
+  --ambient: rgba(18, 18, 18, 0.04);
+  --faint: rgba(18, 18, 18, 0.05);
+
+  /* Chrome */
+  --scrim: rgb(18 18 18 / 45%);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-2: rgba(255, 255, 255, 0.95);
+  --glass-3: #ffffff;
+  --shadow-sheet: 0 -16px 48px -12px rgb(18 18 18 / 24%), 0 2px 8px rgb(18 18 18 / 12%);
+  --shadow-pop: 0 12px 32px -12px rgb(18 18 18 / 20%), 0 2px 6px rgb(18 18 18 / 10%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 16px 40px -24px rgb(0 0 0 / 60%);
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 26px -18px rgb(0 0 0 / 55%);
+
+  /* Charts */
+  --chart-1: #079fea;
+  --chart-2: #16a34a;
+  --chart-3: #b45309;
+  --chart-4: #e63b49;
+  --chart-5: #6b6b6b;
+
+  /* App aliases kept on the same palette */
+  --card-divider: #e4e4e4;
+  --card-line: #e4e4e4;
+  --card-line-hover: #d4d4d4;
+  --x-bg: #fafafa;
+  --x-card: #ffffff;
+  --x-border: #e4e4e4;
+  --x-text: #171717;
+  --x-muted: #6b6b6b;
+  --x-blue: #0578b5;
+  --glow-a: none;
+  --glow-b: none;
+
+  /* shadcn-style aliases */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent-solid);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted-foreground: var(--muted);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --input: var(--border);
+  --ring: var(--accent);
+  --ring-color: var(--accent);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

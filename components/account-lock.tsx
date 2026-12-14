@@ -1,5 +1,5 @@
 "use client";
-import { Check } from '@tirbeo/design-tokens';
+import { Check, SfLock, SfWifiSlash } from '@tirbeo/design-tokens';
 
 /* ═══════════════════════════════════════════════════════════════════
    The screen a locked account sees
@@ -290,61 +290,92 @@ function SignedOut() {
   );
 }
 
-/** The account-state read failed. Say so, offer the two things that can
-    actually move it: ask again, or leave this device's session. */
+/** The account-state read failed.
+ *
+ * A recovery screen, not a document: one centred column with the reason, the
+ * one action that can fix it, and the two ways out. It sits in the middle of
+ * the viewport instead of stretching a notice over a full page — there is no
+ * long reading here, and a footer bar pinned to the bottom of an empty page
+ * reads as a broken layout.
+ *
+ * It also never claims more than it knows: nothing was changed, and the app
+ * cannot say which state the account is in until a read answers. */
 function CouldNotRead() {
+  useDocumentTitle("We can't load your account");
   const [busy, setBusy] = useState(false);
+  const [stillFailing, setStillFailing] = useState(false);
+
+  async function retry() {
+    setBusy(true);
+    setStillFailing(false);
+    await loadAccountState();
+    setBusy(false);
+    /* The gate repaints from the store; if it is still holding this screen a
+       moment later, the read did not answer, so say so under the button
+       instead of leaving the press with no visible result. */
+    window.setTimeout(() => setStillFailing(true), 600);
+  }
+
   return (
-    <StatementScreen
-      title="We couldn't read your account"
-      status="Can't read account"
-      lead="The network or the account did not answer, so nothing here can say which state the account is in. Until it does, this is the only page it opens."
-      blocks={[
-        {
-          label: "What you can do",
-          body: (
-            <>
-              <Prose>Try again below. If the first read was a timeout or a dropped connection, the second one usually answers.</Prose>
-              <Prose>If it keeps failing, sign out of this device and sign in again, or write to support with your reference code.</Prose>
-            </>
-          ),
-        },
-        {
-          label: "What this means",
-          body: (
-            <>
-              <Prose>This is a read failure, not a lock. The app could not confirm the account's state, so it is deliberately not showing your settings until it can.</Prose>
-              <Prose>Nothing was changed or deleted by this screen, and no action has been taken on the account.</Prose>
-            </>
-          ),
-        },
-      ]}
-      actions={
-        <StatementActions
-          primary={
-            <Full
-              label={busy ? "Trying again…" : "Try again"}
-              busy={busy}
-              onClick={async () => {
-                setBusy(true);
-                await loadAccountState();
-                setBusy(false);
-              }}
-            />
-          }
-          secondary={[
-            /* Same reason as the screen above: the door this page is standing
-               behind is the one that would have to carry the message. */
+    /* The lock header (64px) is already above this, and it is sticky rather
+       than part of this block — so this fills the rest of the screen instead
+       of adding a second full viewport under it. */
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col bg-bg">
+      <main className="flex flex-1 items-center justify-center px-5 pt-8 pb-12 sm:py-10">
+        <div className="w-full max-w-[420px] text-center">
+          {/* The mark is a quiet ring, not a red alarm: a dropped read is a
+              moment, and an error page that shouts makes it feel permanent. */}
+          <span
+            aria-hidden
+            className="mx-auto grid size-14 place-items-center rounded-2xl border border-border bg-card text-muted shadow-[0_1px_0_var(--border)] sm:size-16"
+          >
+            <SfWifiSlash className="size-6 sm:size-7" />
+          </span>
+
+          <h1 className="mt-5 text-title2 leading-[1.15] font-bold tracking-[-0.03em] text-balance">
+            We can’t load your account
+          </h1>
+          <p className="mx-auto mt-2 max-w-[38ch] text-subhead leading-[1.55] text-muted">
+            The connection or the service did not answer. Nothing was changed on
+            your account, and no action was taken.
+          </p>
+
+          {/* One short reassurance line, not a wall of explanation: the page's
+              job is the button, and on a small phone everything above it has
+              to fit without a scroll. */}
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 text-left">
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface-2 text-text-2">
+              <SfLock className="size-4" />
+            </span>
+            <p className="min-w-0 text-footnote leading-relaxed text-muted">
+              <span className="font-semibold text-fg">Your account is not locked.</span>{" "}
+              Settings stay hidden only until a read answers. A second try
+              usually works.
+            </p>
+          </div>
+
+          {stillFailing && !busy ? (
+            <p
+              role="alert"
+              className="mt-3 rounded-xl border border-border bg-surface-2 px-3.5 py-2.5 text-left text-footnote leading-relaxed text-muted"
+            >
+              Still no answer. You can try once more, sign out, or email support —
+              nothing on the account changed.
+            </p>
+          ) : null}
+
+          <div className="mt-5 flex w-full flex-col items-stretch gap-2">
+            <Full label={busy ? "Trying again…" : "Try again"} busy={busy} onClick={retry} />
             <SupportPill
               mailOnly
               subject="Account state could not be read"
               lines={["Account state: unknown — the account-state read failed"]}
-            />,
-          ]}
-          quiet={<SignOutPill />}
-        />
-      }
-    />
+            />
+            <SignOutPill />
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
 

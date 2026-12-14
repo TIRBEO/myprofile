@@ -1,0 +1,221 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Tirbeo — form controls (canonical recipe)
+
+   One class carries the whole field look, so a design change is made here
+   and every app that imports @tirbeo/design-tokens/forms.css follows.
+   Apps may copy this block verbatim into their global stylesheet instead
+   when they deploy without the package (see docs/design/apple-tokens.css).
+
+   Rules
+   ─────
+   • A field is always visibly bordered — a 1px --border hairline — so it
+     never reads as loose text on the page.
+   • Hover raises the edge one step (--border-strong) and the fill to
+     --field-hover; focus marks it with the accent edge plus a 3px soft ring.
+   • Placeholder text is --placeholder: quieter than --muted, still AA.
+   • Invalid fields take --danger on the edge and a soft danger ring.
+   • Height 44px (PRD: 42–44), radius 8px (PRD: 6–10px).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .tb-control {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    background-color: var(--field);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    outline: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.03);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .tb-control::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+
+  .tb-control:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--field-hover);
+  }
+
+  .tb-control:focus,
+  .tb-control:focus-visible {
+    border-color: var(--accent);
+    background-color: var(--field-focus);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 1px 3px rgb(0 0 0 / 0.06);
+  }
+
+  .tb-control:disabled,
+  .tb-control[readonly] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .tb-control[readonly] {
+    cursor: default;
+  }
+
+  .tb-control[aria-invalid="true"],
+  .tb-control.is-invalid {
+    border-color: var(--danger);
+  }
+
+  .tb-control[aria-invalid="true"]:focus,
+  .tb-control.is-invalid:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(255, 77, 91, 0.22);
+  }
+
+  /* Multiline */
+  .tb-control--textarea {
+    min-height: 96px;
+    height: auto;
+    padding: 11px 14px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* Native select, with room for the chevron the call site draws */
+  .tb-control--select {
+    appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  .tb-control--select > option {
+    background-color: var(--card);
+    color: var(--fg);
+  }
+
+  /* Quiet search pill — still bordered on focus so the field never floats */
+  .tb-control--pill {
+    border-radius: 999px;
+    border-color: transparent;
+    background-color: var(--fill);
+    padding-left: 38px;
+    padding-right: 38px;
+  }
+
+  .tb-control--pill:hover:not(:disabled) {
+    background-color: var(--fill-hover);
+    border-color: transparent;
+  }
+
+  .tb-control--pill:focus {
+    background-color: var(--field);
+    border-color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-control {
+    transition: none;
+  }
+}
+
+/* ── Field chrome shared by the smart inputs ──────────────────────────── */
+@layer components {
+  /* Field labels are the loudest thing above a control after the title, so
+     they take the body step from the type scale — 17px semibold ink — rather
+     than reading as quiet metadata. */
+  .tb-label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: var(--text-body, 1.0625rem);
+    line-height: var(--text-body--line-height, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+
+  .tb-label[aria-hidden="true"] {
+    display: block;
+  }
+
+  /* A label's escape hatch — "Forgot password?" — rides the label's own line
+     at callout size, so it reads as an action rather than a footnote. */
+  .tb-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .tb-label-row .tb-label {
+    margin-bottom: 0;
+  }
+
+  .label-action {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-callout, 1rem);
+    line-height: 1.3125rem;
+    font-weight: 500;
+    color: var(--accent-text, var(--accent));
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .label-action:hover {
+    color: var(--fg);
+  }
+
+  .label-action:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* Notes under a control follow the label up a step. Hint, error and
+     success share one size, weight and rhythm everywhere — only the
+     colour changes with the tone. */
+  .tb-hint {
+    margin-top: 8px;
+    font-size: var(--text-callout, 1.0625rem);
+    line-height: 1.3125rem;
+    font-weight: 500;
+    color: var(--text-3, var(--muted));
+  }
+
+  .tb-error {
+    color: var(--danger-text, var(--danger));
+    font-size: var(--text-callout, 1.0625rem);
+    line-height: 1.3125rem;
+    font-weight: 500;
+  }
+
+  .tb-hint-ok {
+    color: var(--success-text, var(--success));
+    font-size: var(--text-callout, 1.0625rem);
+    line-height: 1.3125rem;
+    font-weight: 500;
+  }
+
+  .tb-control.is-valid {
+    border-color: var(--success);
+  }
+
+  .tb-control.is-valid:focus,
+  .tb-control.is-valid:focus-visible {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent);
+  }
+
+  .tirbeo-field {
+    display: block;
+  }
+}

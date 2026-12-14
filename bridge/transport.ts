@@ -125,7 +125,10 @@ function safeHeaderValue(value: string | null): string | null {
 async function call<T>(opts: CallOptions): Promise<T> {
   const config = loadConfig();
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.timeoutMs);
+  const timer = setTimeout(
+    () => controller.abort(),
+    opts.method === "GET" ? config.readTimeoutMs : config.timeoutMs,
+  );
   if (opts.signal) {
     if (opts.signal.aborted) controller.abort();
     else opts.signal.addEventListener("abort", () => controller.abort(), { once: true });
@@ -290,6 +293,8 @@ export async function lookupSessionCookie(cookieValue: string): Promise<string |
 
   const config = loadConfig();
   const controller = new AbortController();
+  /* Keep the longer budget here: a timeout reads as "no session", and a slow
+     brain must not sign a real reader out. */
   const timer = setTimeout(() => controller.abort(), config.timeoutMs);
   try {
     const response = await fetch(`${config.mainApiBaseUrl}/api/auth/session`, {

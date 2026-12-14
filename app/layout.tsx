@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   // Follows the palette the boot script picks, so the browser chrome matches
   // the charcoal canvas underneath it.
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1b1b" },
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
   ],
 };
