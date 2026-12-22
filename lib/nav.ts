@@ -1,4 +1,4 @@
-import { LucideIcon, Activity, CircleAlert, CircleHelp, Download, Fingerprint, Globe, History, KeyRound, Mail, Monitor, Palette, Plug, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from '@tirbeo/design-tokens';
+import { LucideIcon, Activity, CircleAlert, CircleHelp, Clock, Download, Fingerprint, Globe, History, KeyRound, Lock, Mail, MailOpen, MessageCircle, Monitor, MonitorSmartphone, Palette, Plug, ShieldCheck, SlidersHorizontal, Trash2, UserRound } from '@tirbeo/design-tokens';
 import { ARTICLES } from "@/lib/docs";
 
 /* ── Navigation model ────────────────────────────────────────────
@@ -40,14 +40,14 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/settings/personal-details",
         label: "Personal details",
         description: "Work, education and skills",
-        icon: UserRound,
+        icon: SlidersHorizontal,
         keywords: "dob birthday age location company industry work",
       },
       {
         href: "/settings/notifications",
         label: "Email preferences",
         description: "Emails from Tirbeo, digests and pausing them",
-        icon: Mail,
+        icon: MailOpen,
         keywords: "email emails digest newsletter summary pause notifications alerts",
       },
       {
@@ -67,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/settings/security",
         label: "Password and security",
         description: "Change your password and sign-in options",
-        icon: ShieldCheck,
+        icon: Lock,
         keywords: "password change login saved session recovery",
       },
       {
@@ -88,14 +88,14 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/settings/login-activity",
         label: "Login activity",
         description: "Recent sign-ins and security events",
-        icon: History,
+        icon: Clock,
         keywords: "signin history audit suspicious unknown",
       },
       {
         href: "/settings/devices",
         label: "Devices and sessions",
         description: "Everywhere your account is signed in",
-        icon: Monitor,
+        icon: MonitorSmartphone,
         keywords: "sessions devices sign out revoke ip",
       },
     ],
@@ -183,7 +183,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/support/threads",
         label: "Support conversations",
         description: "Your open threads with the support team",
-        icon: Mail,
+        icon: MessageCircle,
         keywords: "support threads inbox messages conversations unread",
       },
     ],

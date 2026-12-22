@@ -39,8 +39,8 @@ const CHOICE_KEY = "tirbeo:theme:local";
     `lib/tokens.test.ts` pins them against globals.css, because a
     picture of the app that quietly stops being the app is the exact drift
     the miniature was built to avoid. */
-const DARK_SWATCH = { bg: "#1b1b1b", bar: "#079fea", card: "#222222", line: "#333333", ink: "#a3a3a3" };
-const LIGHT_SWATCH = { bg: "#fafafa", bar: "#079fea", card: "#ffffff", line: "#e4e4e4", ink: "#6b6b6b" };
+const DARK_SWATCH = { bg: "#141414", bar: "#079fea", card: "#1c1c1e", line: "#2a2a2c", ink: "#a8a8ad" };
+const LIGHT_SWATCH = { bg: "#fafafa", bar: "#079fea", card: "#ffffff", line: "#efefef", ink: "#6b6b6b" };
 
 export const THEMES: ThemeDef[] = [
   {
@@ -53,14 +53,14 @@ export const THEMES: ThemeDef[] = [
   {
     id: "dark",
     label: "Dark",
-    description: "Charcoal ground, lighter plates, one blue for what you can press",
+    description: "Premium charcoal ground, soft grey plates, one blue for what you can press",
     scheme: "dark",
     swatch: DARK_SWATCH,
   },
   {
     id: "light",
     label: "Light",
-    description: "Pale grey canvas, white plates, near-black ink, blue for what matters",
+    description: "White canvas, clean plates, dark ink, blue for what matters",
     scheme: "light",
     swatch: LIGHT_SWATCH,
   },
@@ -95,10 +95,6 @@ export type ResolvedTheme = "dark" | "light";
     and falls back to light where the media query is unavailable. */
 export function resolveTheme(id: ThemeId): ResolvedTheme {
   if (id === "dark") return "dark";
-  if (id === "light") return "light";
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
   return "light";
 }
 
@@ -162,4 +158,4 @@ export function onSystemThemeChange(onChange: () => void) {
 /** Inlined in <head> so the palette is correct on the very first paint.
     Mirrors readTheme + resolveTheme without importing anything — it runs
     before React. Only this device's own recorded choice outranks the OS. */
-export const THEME_BOOT = `(function(){try{var c=localStorage.getItem("${CHOICE_KEY}");var t=(c==="dark"||c==="light"||c==="system")?c:"system";var a=t==="dark"||(t==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",a);document.documentElement.style.colorScheme=a;}catch(e){}})();`;
+export const THEME_BOOT = `(function(){try{var c=localStorage.getItem("${CHOICE_KEY}");var t=(c==="dark"||c==="light"||c==="system")?c:"system";var a=t==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",a);document.documentElement.style.colorScheme=a;}catch(e){}})();`;

@@ -299,7 +299,7 @@ export function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: 
 /* One field skin for both apps: a 6px plate with a hairline that only firms
    up on hover/focus — no accent border, no glow ring. Transparent background. */
 const CONTROL =
-  "w-full rounded-xl border border-border bg-transparent px-3.5 text-callout text-fg outline-none " +
+  "w-full rounded-xl border border-border bg-transparent px-3.5 text-body text-fg outline-none " +
   "placeholder:text-placeholder " +
   "transition-[border-color,background-color] duration-150 " +
   "hover:border-border-strong hover:bg-transparent " +

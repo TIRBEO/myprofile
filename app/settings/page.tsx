@@ -194,9 +194,6 @@ export default function SettingsIndex() {
     <SettingsPage>
       <div className="-mx-4 sm:-mx-6">
         <div className="px-4 pt-2 text-center sm:px-6">
-          <p className="mb-2 text-caption1 font-bold tracking-[0.08em] uppercase text-accent-text">
-            {t("MyProfile")}
-          </p>
           <h1 className="hig-large-title pb-6">{t("Settings")}</h1>
         </div>
 

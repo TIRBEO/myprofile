@@ -44,7 +44,7 @@ import { retireDeletedTray } from "@/lib/retired-tray";
    Desktop  : fixed rail with live search, plus ⌘K anywhere.
    ═══════════════════════════════════════════════════════════════════ */
 
-const RAIL_WIDTH = "lg:pl-[25.5rem]";
+const RAIL_WIDTH = "lg:pl-[20%]";
 
 /* The unread count the rail paints, kept for one tab-session. The badge is the
    only reason the shell would ask the support inbox anything on a page that
@@ -365,7 +365,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
           badges={supportUnread > 0 ? { "/support/threads": supportUnread } : undefined}
         />
 
-        <main ref={mainRef} key={cycle} className={cn("min-h-dvh", RAIL_WIDTH)}>
+        <main ref={mainRef} key={cycle} className={cn("min-h-dvh overflow-x-auto", RAIL_WIDTH)}>
           {serviceDown ? <SessionNotice onRetry={retryProbe} rechecking={rechecking} /> : null}
           {children}
         </main>
@@ -422,7 +422,7 @@ function SideRail({
 }) {
   const t = useT();
   return (
-    <aside className="fixed top-0 bottom-0 left-0 z-40 hidden w-[25.5rem] flex-col border-r border-hairline bg-rail lg:flex">
+    <aside className="fixed top-0 bottom-0 left-0 z-40 hidden w-[20%] flex-col border-r border-hairline bg-rail lg:flex">
       <div className="px-5 pt-7 pb-4">
         <div className="flex items-center justify-between gap-2">
           <Wordmark />
@@ -435,7 +435,7 @@ function SideRail({
           value={query}
           onChange={onQuery}
           placeholder={t("Search")}
-          className="[&_input]:rounded-full [&_input]:bg-fill"
+          className="[&_input]:rounded-full [&_input]:bg-fill [&_input]:text-subhead"
         />
       </div>
 
@@ -459,12 +459,11 @@ function SideRail({
 
 function Wordmark() {
   /* Landing's wordmark is text at its nav weight — semibold, tracking-tight,
-     one step under the loudest thing on the page. "MyProfile" rides beside it
-     at a quarter off, naming the surface without competing with the brand. */
+     one step under the loudest thing on the page. */
   return (
     <span className="flex items-baseline gap-2 px-1 leading-none tracking-tight">
-      <span className="text-subtitle font-semibold tracking-[-0.02em]">Tirbeo</span>
-      <span className="text-subtitle font-medium tracking-[-0.02em] text-fg/40">MyProfile</span>
+      <span className="text-title2 font-semibold tracking-[-0.02em]">Tirbeo</span>
+      <span className="text-title2 font-medium tracking-[-0.02em] text-fg/40">MyProfile</span>
     </span>
   );
 }
@@ -495,17 +494,17 @@ function AccountChip() {
       href="/settings/edit-profile"
       aria-label={`${role}: ${name}`}
       onClick={() => haptic("light")}
-      className="mt-5 flex w-full items-center gap-3 rounded-xl px-1 py-1.5 outline-none transition-colors hover:bg-fill active:bg-fill-hover"
+      className="mt-5 flex w-full items-center gap-4 rounded-xl px-1 py-2 outline-none transition-colors hover:bg-fill active:bg-fill-hover"
     >
       <ProfilePicture
         photo={profile.photo}
         seed={profile.username || profile.email}
         name={name}
-        size={40}
+        size={52}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-subhead leading-tight font-semibold">{name}</span>
-        <span className="mt-0.5 block truncate text-caption1 leading-tight text-text-3">{profile.email}</span>
+        <span className="block truncate text-body leading-tight font-semibold">{name}</span>
+        <span className="mt-0.5 block truncate text-subhead leading-tight text-text-3">{profile.email}</span>
       </span>
     </Link>
   );
@@ -608,7 +607,7 @@ function NavGroups({ query, onNavigate, badges }: { query: string; onNavigate?: 
     <>
       {groups.map((group) => (
         <div key={group.id} className="mb-8 last:mb-0">
-          <p className="px-3 pt-3 pb-1.5 text-caption1 font-semibold text-text-3">
+          <p className="px-3 pt-3 pb-1.5 text-subhead font-semibold text-text-3">
             {t(group.title)}
           </p>
           <div className="flex flex-col gap-0.5">
@@ -625,7 +624,7 @@ function NavGroups({ query, onNavigate, badges }: { query: string; onNavigate?: 
                   }}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[49px] items-center gap-3 rounded-lg px-3 text-subhead outline-none transition-colors",
+                    "flex min-h-[56px] items-center gap-4 rounded-lg px-3 text-callout outline-none transition-colors",
                     active
                       ? "font-bold text-fg"
                       : "font-medium text-text-2 hover:bg-fill hover:text-fg active:bg-fill-press",
@@ -634,7 +633,7 @@ function NavGroups({ query, onNavigate, badges }: { query: string; onNavigate?: 
                   <Icon
                     aria-hidden
                     strokeWidth={active ? 2.1 : 1.8}
-                    className={cn("size-[21px] shrink-0", active ? "text-fg" : "text-text-3")}
+                    className={cn("size-[24px] shrink-0", active ? "text-fg" : "text-text-3")}
                   />
                   <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
                   {(badges?.[item.href] ?? 0) > 0 ? (

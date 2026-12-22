@@ -101,8 +101,8 @@ export function SettingsPage({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 pt-4 pb-16 sm:px-6 sm:pt-10",
-        wide ? "max-w-[1080px]" : "max-w-[680px]",
+        "mx-auto w-full overflow-x-auto pt-4 pb-16 sm:pt-10",
+        wide ? "max-w-none px-[5%]" : "max-w-[680px] px-4 sm:px-6",
       )}
     >
       {crumb ? crumb : null}
@@ -148,10 +148,12 @@ export function SettingsPage({
 
       {title ? (
         <header className="mb-7 sm:mb-8">
-          <p className="mb-2 text-caption1 font-bold tracking-[0.08em] uppercase text-accent-text">
-            {t("MyProfile")}
-          </p>
-          <h1 className="hig-large-title">{t(title)}</h1>
+          <h1
+            className="hig-large-title"
+            style={wide ? { textAlign: "left" } : undefined}
+          >
+            {t(title)}
+          </h1>
         </header>
       ) : null}
 

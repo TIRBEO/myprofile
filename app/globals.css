@@ -510,21 +510,21 @@ input[type="number"]::-webkit-outer-spin-button {
    and success alike. Only the colour changes with the tone. */
 .tb-hint {
   margin-top: 8px;
-  font-size: var(--text-small);
+  font-size: var(--text-subhead);
   line-height: 1.45;
   font-weight: 400;
   color: var(--text-3);
 }
 
 .tb-hint-ok {
-  font-size: var(--text-small);
+  font-size: var(--text-subhead);
   line-height: 1.45;
   font-weight: 500;
   color: var(--success-text);
 }
 
 .tb-error {
-  font-size: var(--text-small);
+  font-size: var(--text-subhead);
   line-height: 1.45;
   font-weight: 500;
   color: var(--danger-text);
@@ -1805,5 +1805,536 @@ body:has(.auth-dark) {
   }
   to {
     transform: scale(1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Edit profile — the accounts app's auth column.
+
+   The same recipe as signup step two: a centred 530px column on the
+   canvas, a tappable avatar circle with a camera badge, 48px hairline
+   fields under 17px semibold labels, a three-cell date-of-birth plate,
+   and one pair of actions at the foot. Everything is scoped under
+   `.ep-page` so nothing leaks into other settings screens.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.ep-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(530px, 100%);
+  margin: 0 auto;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  text-align: left;
+}
+
+.ep-head {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.ep-kicker {
+  margin: 0 0 8px;
+  font-size: var(--text-caption1);
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.ep-sub {
+  margin: 8px auto 0;
+  max-width: 42ch;
+  font-size: var(--text-callout);
+  line-height: 1.5;
+  color: var(--text-3);
+  text-wrap: balance;
+}
+
+/* ── Avatar: tappable circle with a camera badge, as in accounts ─────── */
+
+.ep-avatar-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 6px;
+  text-align: center;
+}
+
+.ep-avatar-btn {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.ep-avatar-btn:hover {
+  transform: scale(1.02);
+}
+
+.ep-avatar-btn:active {
+  transform: scale(0.98);
+}
+
+.ep-avatar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ep-avatar {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-ambient);
+}
+
+.ep-avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ep-avatar-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--fg);
+  box-shadow: var(--shadow-ambient);
+}
+
+.ep-avatar-badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ep-avatar-title {
+  margin: 2px 0 0;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.ep-avatar-hint {
+  margin: 0;
+  max-width: 36ch;
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+  color: var(--text-3);
+  text-wrap: balance;
+}
+
+.ep-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--danger-text);
+  font-family: inherit;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.ep-remove:hover {
+  opacity: 0.75;
+}
+
+.ep-remove:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ep-remove svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ── Banner: a quiet 16:5 plate, the same hairline as a field ────────── */
+
+.ep-banner-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.ep-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.ep-banner:hover {
+  border-color: var(--border-hover);
+}
+
+.ep-banner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ep-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ep-banner-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.ep-banner-empty svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ep-banner-chip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: var(--text-footnote);
+  line-height: 1.125rem;
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.ep-banner-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── Form stack ──────────────────────────────────────────────────────── */
+
+.ep-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.ep-textarea {
+  min-height: 132px;
+}
+
+/* ── Picker (gender, pronouns): the accounts sheet picker ────────────── */
+
+.ep-picker {
+  position: relative;
+}
+
+.ep-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--text-body);
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ep-picker-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ep-picker-btn:hover {
+  border-color: var(--border-hover);
+}
+
+.ep-picker-btn:focus-visible,
+.ep-picker-btn[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.ep-picker-btn.is-empty {
+  color: var(--text-3);
+}
+
+.ep-picker-btn.is-invalid {
+  border-color: var(--danger);
+}
+
+.ep-picker-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  transition: transform 180ms ease, color 150ms ease;
+}
+
+.ep-picker-btn:hover svg,
+.ep-picker-btn[aria-expanded='true'] svg {
+  color: var(--fg);
+}
+
+.ep-picker-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* ── Date of birth: three cells on one row ───────────────────────────── */
+
+.ep-dob-hint {
+  margin: 0 0 10px;
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.ep-dob-plate {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ep-dob-cell {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ep-dob-cell:hover {
+  border-color: var(--border-hover);
+}
+
+.ep-dob-cell:focus-within {
+  border-color: var(--border-strong);
+}
+
+.ep-dob-cell:focus-within svg {
+  color: var(--fg);
+}
+
+.ep-dob-plate.is-invalid .ep-dob-cell {
+  border-color: var(--danger);
+}
+
+.ep-dob-dropdown {
+  position: relative;
+  height: 100%;
+}
+
+.ep-dob-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--text-subhead);
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ep-dob-select-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ep-dob-select-btn.is-empty {
+  color: var(--text-3);
+}
+
+.ep-dob-select-btn:focus-visible {
+  outline: none;
+}
+
+.ep-dob-cell svg {
+  pointer-events: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  transition: transform 180ms ease, color 150ms ease;
+}
+
+.ep-dob-select-btn svg.is-open {
+  transform: rotate(180deg);
+  color: var(--fg);
+}
+
+.ep-dob-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 168px;
+  max-height: 264px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+  animation: fade-in 140ms ease both;
+}
+
+.ep-dob-cell:last-child .ep-dob-menu {
+  left: auto;
+  right: 0;
+}
+
+.ep-dob-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--text-subhead);
+  line-height: 1.3;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ep-dob-option:hover,
+.ep-dob-option:focus-visible {
+  background: var(--hover);
+  color: var(--fg);
+  outline: none;
+}
+
+.ep-dob-option:active {
+  background: var(--field-focus);
+}
+
+.ep-dob-option.is-selected {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.ep-dob-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fg);
+}
+
+/* ── Actions: the accounts signup pair, full width on the column ─────── */
+
+.ep-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.ep-actions > * {
+  width: 100%;
+}
+
+.ep-discard {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.ep-note {
+  margin: 18px auto 0;
+  max-width: 46ch;
+  text-align: center;
+  font-size: var(--text-footnote);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.ep-note a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.ep-note a:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 420px) {
+  .ep-avatar-btn {
+    width: 108px;
+    height: 108px;
   }
 }

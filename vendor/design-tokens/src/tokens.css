@@ -23,44 +23,43 @@
    • No decorative shadows or gradients; only sheet/popover depth shadows.
    ═══════════════════════════════════════════════════════════════════════ */
 
-:root,
 :root[data-theme="dark"] {
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: #1b1b1b;
-  --card: #222222;
-  --surface: #222222;
-  --surface-2: #2a2a2a;
-  --surface-3: #333333;
-  --surface-hover: #2a2a2a;
-  --plate: #222222;
+  --bg: #141414;
+  --card: #1c1c1e;
+  --surface: #1c1c1e;
+  --surface-2: #242426;
+  --surface-3: #2e2e30;
+  --surface-hover: #262628;
+  --plate: #1c1c1e;
   --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --field: #222222;
-  --field-hover: #2a2a2a;
-  --field-focus: #2a2a2a;
-  --rail: #1b1b1b;
-  --autofill-fill: #222222;
+  --field: #1e1e20;
+  --field-hover: #262628;
+  --field-focus: #2a2a2d;
+  --rail: #141414;
+  --autofill-fill: #1e1e20;
 
   /* Text */
   --fg: #f5f5f5;
-  --muted: #a3a3a3;
+  --muted: #a8a8ad;
   --text-2: #f5f5f5;
-  --text-3: #a3a3a3;
-  --text-4: #919191;
-  --placeholder: #919191;
+  --text-3: #a8a8ad;
+  --text-4: #8b8b90;
+  --placeholder: #8f8f94;
   --link: #4fc3ff;
   --ink: #f5f5f5;
-  --ink-fg: #1b1b1b;
+  --ink-fg: #141414;
 
   /* Borders */
-  --border: #333333;
-  --border-strong: #3d3d3d;
-  --border-hover: #474747;
-  --divider: #333333;
-  --hairline: #333333;
-  --hover: #2a2a2a;
-  --track: #333333;
+  --border: #2f2f33;
+  --border-strong: #3c3c41;
+  --border-hover: #4a4a50;
+  --divider: #2a2a2c;
+  --hairline: #2a2a2c;
+  --hover: #262628;
+  --track: #333338;
 
   /* Accent */
   --accent: #079fea;
@@ -104,13 +103,13 @@
   --warn-text: #fbbf24;
 
   /* Controls */
-  --fill: #2a2a2a;
-  --fill-hover: #333333;
-  --fill-press: #3d3d3d;
-  --btn-line: #333333;
-  --btn-line-hover: #3d3d3d;
-  --btn-disabled-bg: #2a2a2a;
-  --btn-disabled-fg: #6b6b6b;
+  --fill: #242426;
+  --fill-hover: #2e2e30;
+  --fill-press: #39393c;
+  --btn-line: #2f2f33;
+  --btn-line-hover: #3c3c41;
+  --btn-disabled-bg: #242426;
+  --btn-disabled-fg: #6b6b6f;
   --btn-label: rgba(245, 245, 245, 0.9);
   --radius: 8px;
   --press-shade: rgba(0, 0, 0, 0.28);
@@ -119,9 +118,9 @@
 
   /* Chrome */
   --scrim: rgb(0 0 0 / 64%);
-  --glass: rgba(27, 27, 27, 0.9);
-  --glass-2: rgba(27, 27, 27, 0.96);
-  --glass-3: #222222;
+  --glass: rgba(20, 20, 20, 0.88);
+  --glass-2: rgba(20, 20, 20, 0.96);
+  --glass-3: #1c1c1e;
   --shadow-sheet: 0 -16px 48px -12px rgb(0 0 0 / 60%);
   --shadow-pop: 0 12px 32px -12px rgb(0 0 0 / 60%);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -24px rgb(0 0 0 / 70%);
@@ -135,14 +134,14 @@
   --chart-5: #a3a3a3;
 
   /* App aliases kept on the same palette */
-  --card-divider: #333333;
-  --card-line: #333333;
-  --card-line-hover: #3d3d3d;
-  --x-bg: #1b1b1b;
-  --x-card: #222222;
-  --x-border: #333333;
+  --card-divider: #262628;
+  --card-line: #2f2f33;
+  --card-line-hover: #3c3c41;
+  --x-bg: #141414;
+  --x-card: #1c1c1e;
+  --x-border: #2f2f33;
   --x-text: #f5f5f5;
-  --x-muted: #a3a3a3;
+  --x-muted: #a8a8ad;
   --x-blue: #079fea;
   --glow-a: none;
   --glow-b: none;
@@ -175,6 +174,7 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+:root,
 :root[data-theme="light"] {
   color-scheme: light;
 
@@ -182,36 +182,36 @@
   --bg: #fafafa;
   --card: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f5f5f5;
-  --surface-3: #ebebeb;
-  --surface-hover: #f0f0f0;
+  --surface-2: #fafafa;
+  --surface-3: #efefef;
+  --surface-hover: #f5f5f5;
   --plate: #ffffff;
   --plate-edge: 0 0 0 0 rgba(0, 0, 0, 0);
-  --field: #ffffff;
-  --field-hover: #f7f7f7;
-  --field-focus: #f0f0f0;
+  --field: #fafafa;
+  --field-hover: #f0f0f0;
+  --field-focus: #ffffff;
   --rail: #ffffff;
-  --autofill-fill: #f5f5f5;
+  --autofill-fill: #efefef;
 
   /* Text */
-  --fg: #171717;
+  --fg: #262626;
   --muted: #6b6b6b;
   --text-2: #262626;
   --text-3: #6b6b6b;
-  --text-4: #767676;
-  --placeholder: #767676;
+  --text-4: #8e8e8e;
+  --placeholder: #737373;
   --link: #0578b5;
-  --ink: #171717;
+  --ink: #262626;
   --ink-fg: #ffffff;
 
   /* Borders */
-  --border: #e4e4e4;
-  --border-strong: #d4d4d4;
-  --border-hover: #c9c9c9;
-  --divider: #e4e4e4;
-  --hairline: #e4e4e4;
-  --hover: #f0f0f0;
-  --track: #d4d4d4;
+  --border: #dbdbdb;
+  --border-strong: #c7c7c7;
+  --border-hover: #b8b8b8;
+  --divider: #efefef;
+  --hairline: #efefef;
+  --hover: #f2f2f2;
+  --track: #dbdbdb;
 
   /* Accent */
   --accent: #079fea;
@@ -257,11 +257,11 @@
   /* Controls */
   --fill: #efefef;
   --fill-hover: #e4e4e4;
-  --fill-press: #d4d4d4;
-  --btn-line: #e4e4e4;
-  --btn-line-hover: #d4d4d4;
-  --btn-disabled-bg: #f0f0f0;
-  --btn-disabled-fg: #a3a3a3;
+  --fill-press: #d8d8d8;
+  --btn-line: #dbdbdb;
+  --btn-line-hover: #c7c7c7;
+  --btn-disabled-bg: #efefef;
+  --btn-disabled-fg: #a8a8a8;
   --btn-label: rgba(23, 23, 23, 0.85);
   --radius: 8px;
   --press-shade: rgba(0, 0, 0, 0.06);
@@ -270,8 +270,8 @@
 
   /* Chrome */
   --scrim: rgb(18 18 18 / 45%);
-  --glass: rgba(255, 255, 255, 0.86);
-  --glass-2: rgba(255, 255, 255, 0.95);
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-2: rgba(255, 255, 255, 0.96);
   --glass-3: #ffffff;
   --shadow-sheet: 0 -16px 48px -12px rgb(18 18 18 / 24%), 0 2px 8px rgb(18 18 18 / 12%);
   --shadow-pop: 0 12px 32px -12px rgb(18 18 18 / 20%), 0 2px 6px rgb(18 18 18 / 10%);
@@ -286,13 +286,13 @@
   --chart-5: #6b6b6b;
 
   /* App aliases kept on the same palette */
-  --card-divider: #e4e4e4;
-  --card-line: #e4e4e4;
-  --card-line-hover: #d4d4d4;
+  --card-divider: #efefef;
+  --card-line: #dbdbdb;
+  --card-line-hover: #c7c7c7;
   --x-bg: #fafafa;
   --x-card: #ffffff;
-  --x-border: #e4e4e4;
-  --x-text: #171717;
+  --x-border: #dbdbdb;
+  --x-text: #262626;
   --x-muted: #6b6b6b;
   --x-blue: #0578b5;
   --glow-a: none;
@@ -316,4 +316,8 @@
   --ring: var(--accent);
   --ring-color: var(--accent);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+
+  --stack-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --stack-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);}
