@@ -2415,3 +2415,240 @@ body:has(.auth-dark) {
 :root[data-theme="dark"] .ep-banner-text {
   color: var(--fg);
 }
+
+/* A locked input on the personal-details form looks like every other
+   input — same plate, same ink — only the lock says it cannot be edited. */
+.ep-form input:disabled {
+  opacity: 1;
+  color: var(--fg);
+  -webkit-text-fill-color: var(--fg);
+  background-color: transparent;
+  border-color: var(--border);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Email preferences — the edit-profile design language: 22px section
+   titles, muted descriptions, rows inside a bordered card plate.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.notif-page .label {
+  font-size: var(--text-title2);
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-transform: none;
+}
+
+.notif-page .label + p {
+  margin-top: 6px;
+  max-width: 62ch;
+  font-size: var(--text-callout);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.notif-page .grouped {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Dropdown — the accounts app picker (components/dropdown.tsx). Same class
+   names and look as the accounts date-of-birth dropdown, sized as a 56px
+   settings field. The menu is fixed to the viewport by the component.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.dob-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dob-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 56px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: var(--text-callout);
+  line-height: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dob-select-btn:hover,
+.dob-select-btn.is-open {
+  border-color: var(--border-strong);
+}
+
+.dob-select-btn:focus-visible {
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.dob-select-btn.is-invalid {
+  border-color: var(--danger);
+}
+
+.dob-select-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dob-select-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dob-select-btn.is-empty {
+  color: var(--text-3);
+}
+
+.dob-select-btn svg {
+  pointer-events: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.dob-select-btn svg.is-open {
+  transform: rotate(180deg);
+  color: var(--fg);
+}
+
+.dob-menu {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  top: 0;
+  min-width: 168px;
+  max-height: 264px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+  animation: picker-in 140ms ease both;
+}
+
+.dob-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: var(--text-subhead);
+  line-height: 1.3;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dob-option:hover,
+.dob-option:focus-visible {
+  background: var(--hover);
+  color: var(--fg);
+  outline: none;
+}
+
+.dob-option:active {
+  background: var(--field-focus);
+}
+
+.dob-option.is-selected {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.dob-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--fg);
+}
+
+/* Dropdown menu entrance — same picker-in the accounts app uses, with a
+   short lift that follows the side it opens on. */
+@keyframes picker-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes picker-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.dob-menu[data-float="down"] {
+  animation: picker-in-down 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.dob-menu[data-float="up"] {
+  animation: picker-in-up 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dob-menu,
+  .dob-menu[data-float="down"],
+  .dob-menu[data-float="up"] {
+    animation: none;
+  }
+
+  .dob-select-btn svg,
+  .dob-option {
+    transition: none;
+  }
+}
+
+/* larger field for the Appearance colour-theme picker */
+.dob-select-btn.is-large {
+  height: 60px;
+  padding: 0 16px;
+  font-size: var(--text-headline);
+  font-weight: 600;
+}
+
+.dob-select-btn.is-large svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* larger selection menu for the Appearance colour-theme picker */
+.dob-menu.is-large {
+  padding: 6px;
+}
+
+.dob-menu.is-large .dob-option {
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: var(--text-subhead);
+}

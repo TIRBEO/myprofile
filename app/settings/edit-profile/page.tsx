@@ -1,8 +1,8 @@
 "use client";
-import { SfCamera, SfCheckmark, SfChevronDown, SfPencil, SfPhotoBadgePlus } from '@tirbeo/design-tokens';
+import { SfCamera, SfPencil, SfPhotoBadgePlus } from '@tirbeo/design-tokens';
 
-import type { ChangeEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Field,
@@ -14,6 +14,7 @@ import {
   SettingsPage,
 } from "@/components/settings-shell";
 import { RandomAvatar } from "@/components/random-avatar";
+import { Dropdown } from "@/components/dropdown";
 import { AvatarEditor } from "@/components/avatar-editor";
 import { BannerEditor } from "@/components/banner-editor";
 import {
@@ -127,213 +128,6 @@ function daysFor(month: string, year: string): number {
   const m = Number(month);
   if (m === 1) return year ? new Date(Number(year), 2, 0).getDate() : 29;
   return new Date(2000, m + 1, 0).getDate();
-}
-
-/** Inline dropdown used by date of birth and gender: the same 48px hairline
-    plate as the accounts picker, a menu pinned to the trigger, and a tick on
-    the current choice. The menu opens below, flips above when there is no
-    room, stays inside the screen edges, and follows the page while scrolling. */
-function Dropdown({
-  label,
-  placeholder,
-  options,
-  value,
-  align = "left",
-  abbreviate,
-  full,
-  invalid,
-  onSelect,
-}: {
-  label: string;
-  placeholder: string;
-  options: { value: string; label: string }[];
-  value: string;
-  align?: "left" | "center" | "right";
-  /** Month style: show the short name. */
-  abbreviate?: boolean;
-  /** The list takes the trigger's full width. */
-  full?: boolean;
-  invalid?: boolean;
-  onSelect: (next: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [float, setFloat] = useState<"down" | "up" | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const listRef = useRef<HTMLUListElement | null>(null);
-
-  const close = (refocus = true) => {
-    setOpen(false);
-    setFloat(null);
-    if (refocus) requestAnimationFrame(() => triggerRef.current?.focus());
-  };
-
-  /* Keep the menu under its trigger, inside the viewport, and flip it up
-     when the space below is too small. */
-  useLayoutEffect(() => {
-    if (!open) return;
-    const place = () => {
-      const trigger = triggerRef.current;
-      if (!trigger) return;
-      const rect = trigger.getBoundingClientRect();
-      const list = listRef.current;
-      const gap = 8;
-      const edge = 8;
-      /* The list is wider than a small field (200px for the date cells) and
-         a touch narrower than the wide gender field (at most 260px). It sits
-         centred under its field and stays inside the screen edges. */
-      const menuWidth = Math.min(
-        window.innerWidth - edge * 2,
-        full ? Math.min(rect.width, 260) : 200,
-      );
-      if (list) list.style.width = `${menuWidth}px`;
-      const menuHeight = list?.offsetHeight || Math.min(options.length * 44 + 12, 264);
-      const below = window.innerHeight - rect.bottom - gap - edge;
-      const above = rect.top - gap - edge;
-      const up = below < Math.min(menuHeight, 220) && above > below;
-      const maxHeight = Math.max(132, Math.min(264, up ? above : below));
-      const centered = rect.left + rect.width / 2 - menuWidth / 2;
-      const left = Math.max(edge, Math.min(centered, window.innerWidth - menuWidth - edge));
-      if (list) {
-        list.style.top = up ? `${rect.top - gap - Math.min(menuHeight, maxHeight)}px` : `${rect.bottom + gap}px`;
-        list.style.left = `${left}px`;
-        list.style.maxHeight = `${maxHeight}px`;
-        list.style.minWidth = "0";
-      }
-      if (float !== (up ? "up" : "down")) setFloat(up ? "up" : "down");
-    };
-    place();
-    /* Any page scroll dismisses the menu; scrolling inside the list itself
-       does not. */
-    const onScroll = (e: Event) => {
-      if (listRef.current?.contains(e.target as Node)) return;
-      close(false);
-    };
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", onScroll, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", onScroll, true);
-    };
-  }, [open, full, align, options.length, float]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) close(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(true);
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    requestAnimationFrame(() => {
-      const list = listRef.current;
-      if (!list) return;
-      const active = list.querySelector('[aria-selected="true"]') as HTMLElement | null;
-      if (!active) return;
-      /* Scroll only the list itself, and focus without moving the page. */
-      const top = active.offsetTop - list.clientHeight / 2 + active.clientHeight / 2;
-      list.scrollTop = Math.max(0, top);
-      active.focus({ preventScroll: true });
-    });
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const current = options.find((o) => o.value === value);
-
-  const move = (e: ReactKeyboardEvent<HTMLUListElement>) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    const items = Array.from(
-      listRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
-    );
-    if (!items.length) return;
-    e.preventDefault();
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? items.length - 1
-          : (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-    items[next]?.focus({ preventScroll: true });
-  };
-
-  return (
-    <div className="relative w-full" ref={rootRef}>
-      <button
-        type="button"
-        ref={triggerRef}
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-invalid={invalid || undefined}
-        onClick={() => (open ? close(true) : setOpen(true))}
-        onKeyDown={(e) => {
-          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) {
-            e.preventDefault();
-            setOpen(true);
-          }
-        }}
-        className={
-          "flex w-full items-center justify-between gap-2 rounded-xl border bg-transparent text-left outline-none transition-colors hover:border-border-strong focus:border-border-strong " +
-          "h-14 px-3.5 text-callout " +
-          (invalid ? "border-danger " : "border-border ") +
-          (current ? "text-fg" : "text-text-3")
-        }
-      >
-        <span className="min-w-0 truncate">
-          {current ? (abbreviate ? current.label.slice(0, 3) : current.label) : placeholder}
-        </span>
-        <SfChevronDown
-          className={
-            "pointer-events-none shrink-0 text-text-3 transition-transform " +
-            (full ? "size-[18px] " : "size-4 ") +
-            (open ? "rotate-180 text-fg" : "")
-          }
-        />
-      </button>
-      {open ? (
-        <ul
-          data-float={float ?? undefined}
-          style={float ? undefined : { visibility: "hidden" }}
-          className="fixed z-50 overflow-y-auto rounded-2xl border border-border bg-card p-1.5 shadow-[var(--shadow-pop)]"
-          role="listbox"
-          aria-label={label}
-          ref={listRef}
-          onKeyDown={move}
-        >
-          {options.map((o) => {
-            const selected = o.value === value;
-            return (
-              <li key={o.value}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  tabIndex={-1}
-                  className={
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 text-left text-subhead outline-none transition-colors hover:bg-hover focus-visible:bg-hover active:bg-field-focus " +
-                    (selected ? "font-semibold text-fg" : "font-normal text-text-2")
-                  }
-                  onClick={() => {
-                    onSelect(o.value);
-                    close(true);
-                  }}
-                >
-                  <span className="min-w-0 truncate">{o.label}</span>
-                  {selected ? <SfCheckmark className="size-[18px] shrink-0 text-accent-text" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-    </div>
-  );
 }
 
 function DobPicker({

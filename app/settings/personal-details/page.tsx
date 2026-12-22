@@ -1,26 +1,10 @@
 "use client";
 
-import type { ChangeEvent, KeyboardEvent } from "react";
+import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Chip,
-  cn,
-  Input,
-  Sheet,
-  SheetActions,
-} from "@/components/ig-ui";
-import {
-  Group,
-  Helper,
-  PageSkeleton,
-  ROW,
-  SectionTitle,
-  SettingsPage,
-  StaticRow,
-  SUB,
-  TITLE,
-} from "@/components/settings-shell";
+import { Button, Input } from "@/components/ig-ui";
+import { Lock } from "@tirbeo/design-tokens";
+import { Helper, PageSkeleton, SettingsPage } from "@/components/settings-shell";
 import { useToast } from "@/lib/use-toast";
 import { haptic } from "@/lib/haptics";
 import {
@@ -37,19 +21,15 @@ import { usePageRefresh } from "@/lib/page-refresh";
 /* ═══════════════════════════════════════════════════════════════════
    Personal details.
 
-   Two contained panels and one tag cloud, each editable block stated as
-   read-only values with a single big blue action underneath — never a
-   row-level chevron competing with a heading-level Edit. Phone and
-   website share one sheet, so there is one edit gesture for contact and
-   one for work. Skills are plain pills; tapping one asks before it goes.
+   The same inline form as Edit profile: every value is an input on the
+   page itself, nothing opens a popup, and one big Save changes button
+   writes all edits at once. Email is read-only — it is what the account
+   was created with. Skills are pills you tap to remove, with an inline
+   box to add another.
 
-   The store is the server: email arrives read-only off the account row,
-   website and the four job answers save through the profile endpoint, the
-   number through the endpoint that owns its own column, and the local copy
-   is only the cache that paints first. Every field on this page has a real
-   column, so "Saved" is only said when the account took the write — and a
-   field the account refused keeps its sheet open, with the reason under the
-   input that caused it.
+   The store is the server: the local copy is only the cache that paints
+   first. A field the account refuses keeps its reason under the input
+   that caused it.
    ═══════════════════════════════════════════════════════════════════ */
 
 const MAX_SKILLS = 8;
@@ -88,10 +68,9 @@ const JOB_FIELDS: Record<JobKey, { label: string; placeholder: string }> = {
 
 const JOB_KEYS = Object.keys(JOB_FIELDS) as JobKey[];
 
-/** Which saved-field name each sheet input's refusal comes back under. The
-    account names a field for its column (`jobRole`, `jobStartedOn`), the sheet
-    lays it out for the question it asks, and the note has to land on the row
-    that caused it. */
+/** Which saved-field name each input's refusal comes back under. The
+    account names a field for its column (`jobRole`, `jobStartedOn`), and
+    the note has to land on the input that caused it. */
 const JOB_ERROR_KEY: Record<JobKey, string> = {
   role: "jobRole",
   company: "jobCompany",
@@ -107,27 +86,6 @@ const FIELD_WORDS: Record<string, string> = {
   followers: "followers",
   following: "following",
 };
-
-type SheetId = "job" | "contact";
-
-const CONTACT_FIELDS = [
-  {
-    key: "phone" as const,
-    label: "Phone",
-    placeholder: "+977 98XXXXXXXX",
-    hint: "The contact number stored with your account. Clearing the box removes it.",
-    type: "tel",
-    errorKey: "phone",
-  },
-  {
-    key: "website" as const,
-    label: "Website",
-    placeholder: "https://yoursite.com",
-    hint: "Shown as a link on your public profile.",
-    type: "url",
-    errorKey: "website",
-  },
-];
 
 function detailsOf(profile: Profile): Details {
   return {
@@ -148,11 +106,7 @@ function detailsOf(profile: Profile): Details {
 
 export default function PersonalDetailsPage() {
   const [form, setForm] = useState<Details>(EMPTY);
-  const [sheet, setSheet] = useState<SheetId | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [skillSheet, setSkillSheet] = useState(false);
-  const [draftSkill, setDraftSkill] = useState("");
-  const [removingSkill, setRemovingSkill] = useState<string | null>(null);
+  const [skillDraft, setSkillDraft] = useState("");
   const [saving, setSaving] = useState(false);
   /** Why the account refused the last save, keyed by saved-field name — the
       note is printed under the input that caused it, not as one toast. */
@@ -202,7 +156,7 @@ export default function PersonalDetailsPage() {
   /** Saves the whole Details shape: the job answers, the website and the skills
       through the profile endpoint, the number through the endpoint that owns
       its column. Resolves true only when every part the person changed was
-      taken — a sheet that closed on a refusal would hide the reason. */
+      taken. */
   async function commit(next: Details): Promise<boolean> {
     const merged: Profile = {
       ...baselineRef.current,
@@ -233,8 +187,7 @@ export default function PersonalDetailsPage() {
       }
       /* The cache has gone back to the account's answer, so the page shows it:
          a skill the account refused must not sit in the cloud as though it
-         saved. A sheet keeps its own draft — the text being typed is not the
-         cache, and throwing it away would lose the edit. */
+         saved. */
       setForm(detailsOf(readProfile()));
       return false;
     }
@@ -252,56 +205,64 @@ export default function PersonalDetailsPage() {
     return true;
   }
 
-  /* ── Sheets ── */
-
-  function openSheet(id: SheetId) {
-    setErrors({});
-    if (id === "job") {
-      const next: Record<string, string> = {};
-      for (const k of JOB_KEYS) next[k] = form.job[k] ?? "";
-      setDraft(next);
-    } else {
-      // Both contact answers are edited here: the number writes to
-      // `user_phone`, the address to the profile row.
-      setDraft({ phone: form.phone, website: form.website });
-    }
-    setSheet(id);
+  function patch(patch: Partial<Details>) {
+    setForm((f) => ({ ...f, ...patch }));
   }
 
-  async function saveSheet() {
-    if (!sheet) return;
-    const ok =
-      sheet === "job"
-        ? await commit({
-            ...form,
-            job: JOB_KEYS.reduce((acc, k) => {
-              acc[k] = (draft[k] ?? "").trim();
-              return acc;
-            }, {} as Record<JobKey, string>),
-          })
-        : await commit({
-            ...form,
-            /* An emptied box is a clear, not a no-op: `|| form.phone` used to
-               make the number impossible to remove. */
-            phone: (draft.phone ?? "").trim(),
-            website: (draft.website ?? "").trim(),
-          });
-    // Stay open on a refusal, with the draft and the reason still on screen.
-    if (ok) setSheet(null);
+  function patchJob(key: JobKey, value: string) {
+    setForm((f) => ({ ...f, job: { ...f.job, [key]: value } }));
+  }
+
+  async function saveAll(e?: FormEvent) {
+    e?.preventDefault();
+    await commit({
+      ...form,
+      phone: form.phone.trim(),
+      website: form.website.trim(),
+      job: JOB_KEYS.reduce((acc, k) => {
+        acc[k] = (form.job[k] ?? "").trim();
+        return acc;
+      }, {} as Record<JobKey, string>),
+    });
   }
 
   /* ── Skills ── */
 
-  /** A skill is only added once the account has taken the list. Closing the
-      sheet and clearing the box before that answer is what let a refused edit
-      vanish without a trace. */
+  /** Saves only the skill list — the other inputs keep their edits, and the
+      add box stays exactly where it is. */
+  async function commitSkills(nextSkills: string[]): Promise<boolean> {
+    const merged: Profile = { ...baselineRef.current, skills: nextSkills };
+    setSaving(true);
+    const result = await persistProfile(baselineRef.current, merged);
+    setSaving(false);
+    if (!result.ok) {
+      haptic("error");
+      setErrors(result.errors ?? {});
+      if (result.errors) {
+        toast.error(Object.values(result.errors)[0] ?? "Some fields need attention");
+      } else {
+        toast.error(result.message ?? "The change could not be saved.");
+      }
+      return false;
+    }
+    setErrors({});
+    baselineRef.current = result.outcome.profile;
+    const kept = result.outcome.profile.skills ?? nextSkills;
+    const held = result.outcome.unsupported.map((field) => FIELD_WORDS[field] ?? field);
+    setForm((f) => ({ ...f, skills: kept }));
+    if (held.length > 0) {
+      toast.error(`Saved — kept on this device only: ${held.join(", ")}`);
+    }
+    return true;
+  }
+
+  /** A skill is only added once the account has taken the list. */
   async function addSkill() {
-    const name = draftSkill.trim();
+    const name = skillDraft.trim();
     if (!name) return;
     if (form.skills.length >= MAX_SKILLS) {
       haptic("error");
       toast.error(`You can list up to ${MAX_SKILLS} skills`);
-      setSkillSheet(false);
       return;
     }
     if (form.skills.some((s) => s.toLowerCase() === name.toLowerCase())) {
@@ -309,199 +270,119 @@ export default function PersonalDetailsPage() {
       toast.error("That skill is already listed");
       return;
     }
-    if (await commit({ ...form, skills: [...form.skills, name] })) {
-      setDraftSkill("");
-      setSkillSheet(false);
+    if (await commitSkills([...form.skills, name])) {
+      setSkillDraft("");
+      toast.success(`${name} added`);
     }
   }
 
-  /** Only ever called from the confirm sheet, never straight off the pill. */
-  async function removeSkill(skill: string): Promise<boolean> {
-    const ok = await commit({ ...form, skills: form.skills.filter((s) => s !== skill) });
+  async function removeSkill(skill: string) {
+    const ok = await commitSkills(form.skills.filter((s) => s !== skill));
     // Said as removed only when the account agreed it was.
     if (ok) toast.success(`${skill} removed`);
-    return ok;
   }
 
   const full = form.skills.length >= MAX_SKILLS;
-  const hasJob = !!(form.job.role || form.job.company);
 
   if (!loaded) return <PageSkeleton title="Personal details" sections={2} />;
 
   return (
-    <SettingsPage title="Personal details">
-      {/* ── Contact — read-only values, one edit for the whole block.
-          The email is fixed; it's what the account was created with. ── */}
-      <SectionTitle>Contact</SectionTitle>
-      <Group>
-        <StaticRow title="Email" sub={form.email || "Not added"} right={form.email ? "Confirmed" : undefined} />
-        <StaticRow title="Phone" sub={form.phone || "Not added"} />
-        <StaticRow title="Website" sub={form.website || "Not added"} />
-      </Group>
-      <Button variant="secondary" size="lg" block className="mt-3" onClick={() => openSheet("contact")}>
-        Edit contact details
-      </Button>
+    <SettingsPage title="Personal details" wide>
+      <form onSubmit={(e) => void saveAll(e)} noValidate className="ep-form">
+        {/* ── Contact ─────────────────────────────────────────────── */}
+        <section>
+          <h2 className="text-title2 font-semibold tracking-[-0.02em] text-fg">Contact</h2>
+          <p className="mt-1.5 max-w-[62ch] text-callout leading-[1.5] text-text-3">
+            How people reach you. Your email is fixed to the account.
+          </p>
 
-      {/* ── Work — the job said the way it appears on a profile, one row,
-          one blue button. Four label/value rows read as a form you can't
-          edit; this reads as a fact you can. ── */}
-      <SectionTitle>Work</SectionTitle>
-      <Group>
-        <div className={ROW}>
-          <span className="min-w-0 flex-1">
-            {hasJob ? (
-              <>
-                <span className={TITLE}>
-                  {[form.job.role, form.job.company].filter(Boolean).join(" · ")}
-                </span>
-                <span className={SUB}>
-                  {form.job.place || "Location not added"}
-                  {form.job.start ? (
-                    <>
-                      {" · "}
-                      <span className="tabular-nums">since {form.job.start}</span>
-                    </>
-                  ) : null}
-                </span>
-              </>
-            ) : (
-              <span className={cn(SUB, "mt-0")}>No job added yet.</span>
-            )}
-          </span>
-        </div>
-      </Group>
-      <Button variant="secondary" size="lg" block className="mt-3" onClick={() => openSheet("job")}>
-        Edit work details
-      </Button>
-
-      {/* ── Skills — plain pills on the canvas; each opens a confirm sheet.
-          No X inside a pill: the tap itself is the affordance. ── */}
-      <SectionTitle desc={`${form.skills.length} of ${MAX_SKILLS} used. A few topics that describe you.`}>
-        Skills
-      </SectionTitle>
-      <div className="flex flex-wrap gap-2">
-        {form.skills.map((skill) => (
-          <Chip
-            key={skill}
-            onClick={() => {
-              haptic("light");
-              setRemovingSkill(skill);
-            }}
-            className="min-h-10 hover:border-danger/45 hover:text-danger-text"
-          >
-            {skill}
-          </Chip>
-        ))}
-        <Button
-          size="sm"
-          disabled={full}
-          onClick={() => {
-            if (full) {
-              toast.error(`You can list up to ${MAX_SKILLS} skills`);
-              return;
-            }
-            haptic("light");
-            setSkillSheet(true);
-          }}
-        >
-          Add skill
-        </Button>
-      </div>
-      {errors.skills ? (
-        <Helper className="mt-3" tone="danger">
-          {errors.skills}
-        </Helper>
-      ) : full ? (
-        <Helper className="mt-3">
-          {"That's all"} {MAX_SKILLS} {"— remove one to make room for another."}
-        </Helper>
-      ) : null}
-
-      {/* ── Contact sheet: the two editable fields, one Save ── */}
-      {sheet === "contact" ? (
-        <Sheet
-          title="Contact details"
-          onClose={() => setSheet(null)}
-          footer={
-            <SheetActions
-              cancelLabel="Cancel"
-              onCancel={() => setSheet(null)}
-              confirmLabel={saving ? "Saving…" : "Save"}
-              disabled={saving}
-              onConfirm={() => void saveSheet()}
-            />
-          }
-        >
-          <div>
-            {CONTACT_FIELDS.map((f, i) => (
-              <div key={f.key} className="px-1 py-3 sm:px-2 sm:py-4">
-                <p className="tb-label">{f.label}</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 [&>*]:min-w-0">
+            <div className="sm:col-span-2">
+              <span className="tb-label">Email</span>
+              <div className="relative">
                 <Input
-                  aria-label={f.label}
-                  value={draft[f.key] ?? ""}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setDraft((d) => ({ ...d, [f.key]: e.target.value }))
-                  }
-                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void saveSheet();
-                    }
-                  }}
-                  type={f.type}
-                  placeholder={f.placeholder}
-                  invalid={!!errors[f.errorKey]}
-                  autoFocus={i === 0}
-                  className="h-11"
+                  aria-label="Email"
+                  type="email"
+                  value={form.email}
+                  disabled
+                  readOnly
+                  autoComplete="email"
+                  className="cursor-not-allowed pr-11 text-callout"
                 />
-                {errors[f.errorKey] ? (
-                  <p role="alert" className="tb-hint tb-error">
-                    {errors[f.errorKey]}
-                  </p>
-                ) : (
-                  <p className="tb-hint">{f.hint}</p>
-                )}
+                <Lock
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 right-3.5 size-[18px] -translate-y-1/2 text-text-3"
+                  strokeWidth={2}
+                />
               </div>
-            ))}
-          </div>
-        </Sheet>
-      ) : null}
+              {form.email ? (
+                <p className="tb-hint tb-hint-ok">Confirmed — email is fixed to your account.</p>
+              ) : (
+                <p className="tb-hint">No email on this account.</p>
+              )}
+            </div>
 
-      {/* ── Job sheet ── */}
-      {sheet === "job" ? (
-        <Sheet
-          title="Current job"
-          onClose={() => setSheet(null)}
-          footer={
-            <SheetActions
-              cancelLabel="Cancel"
-              onCancel={() => setSheet(null)}
-              confirmLabel={saving ? "Saving…" : "Save"}
-              disabled={saving}
-              onConfirm={() => void saveSheet()}
-            />
-          }
-        >
-          <div>
-            {JOB_KEYS.map((k, i) => (
-              <div key={k} className="px-1 py-3 sm:px-2 sm:py-4">
-                <p className="tb-label">{JOB_FIELDS[k].label}</p>
+            <div>
+              <span className="tb-label">Phone</span>
+              <Input
+                aria-label="Phone"
+                type="tel"
+                value={form.phone}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => patch({ phone: e.target.value })}
+                placeholder="+977 98XXXXXXXX"
+                invalid={!!errors.phone}
+                autoComplete="tel"
+              />
+              {errors.phone ? (
+                <p role="alert" className="tb-hint tb-error">
+                  {errors.phone}
+                </p>
+              ) : (
+                <p className="tb-hint">Clearing the box removes it.</p>
+              )}
+            </div>
+
+            <div>
+              <span className="tb-label">Website</span>
+              <Input
+                aria-label="Website"
+                type="url"
+                value={form.website}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  patch({ website: e.target.value })
+                }
+                placeholder="https://yoursite.com"
+                invalid={!!errors.website}
+                autoComplete="url"
+              />
+              {errors.website ? (
+                <p role="alert" className="tb-hint tb-error">
+                  {errors.website}
+                </p>
+              ) : (
+                <p className="tb-hint">Shown as a link on your public profile.</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Work ────────────────────────────────────────────────── */}
+        <section className="mt-10 border-t border-divider pt-8">
+          <h2 className="text-title2 font-semibold tracking-[-0.02em] text-fg">Work</h2>
+          <p className="mt-1.5 max-w-[62ch] text-callout leading-[1.5] text-text-3">
+            Your current role, shown on your profile. Optional — fill what you like.
+          </p>
+
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 [&>*]:min-w-0">
+            {JOB_KEYS.map((k) => (
+              <div key={k}>
+                <span className="tb-label">{JOB_FIELDS[k].label}</span>
                 <Input
                   aria-label={JOB_FIELDS[k].label}
-                  value={draft[k] ?? ""}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    setDraft((d) => ({ ...d, [k]: e.target.value }))
-                  }
-                  onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void saveSheet();
-                    }
-                  }}
+                  value={form.job[k] ?? ""}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => patchJob(k, e.target.value)}
                   placeholder={JOB_FIELDS[k].placeholder}
                   invalid={!!errors[JOB_ERROR_KEY[k]]}
-                  autoFocus={i === 0}
-                  className="h-11"
                 />
                 {errors[JOB_ERROR_KEY[k]] ? (
                   <p role="alert" className="tb-hint tb-error">
@@ -518,75 +399,96 @@ export default function PersonalDetailsPage() {
               </div>
             ))}
           </div>
-        </Sheet>
-      ) : null}
+        </section>
 
-      {/* ── Add skill ── */}
-      {skillSheet ? (
-        <Sheet
-          title="Add a skill"
-          description="Shown on your profile."
-          onClose={() => {
-            setSkillSheet(false);
-            setDraftSkill("");
-          }}
-          footer={
-            <SheetActions
-              cancelLabel="Cancel"
-              onCancel={() => {
-                setSkillSheet(false);
-                setDraftSkill("");
-              }}
-              confirmLabel="Add skill"
-              onConfirm={() => void addSkill()}
-              disabled={!draftSkill.trim() || saving}
-            />
-          }
-        >
-          <div className="px-1 py-4 sm:px-2">
-            <Input
-              aria-label="New skill"
-              value={draftSkill}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setDraftSkill(e.target.value)}
-              onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addSkill();
-                }
-              }}
-              placeholder="TypeScript"
-              autoFocus
-            />
+        {/* ── Skills ──────────────────────────────────────────────── */}
+        <section className="mt-10 border-t border-divider pt-8">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-title2 font-semibold tracking-[-0.02em] text-fg">Skills</h2>
+            <span className="text-caption1 font-semibold tabular-nums text-text-3">
+              {form.skills.length}/{MAX_SKILLS}
+            </span>
           </div>
-        </Sheet>
-      ) : null}
+          <p className="mt-1.5 max-w-[62ch] text-callout leading-[1.5] text-text-3">
+            A few topics that describe you. Tap one to remove it.
+          </p>
 
-      {/* ── Remove skill ────────────────────────────────────────────
-          Deliberately bodyless: Sheet focuses the first field it finds, and
-          with no field in here the focus lands on a button, so the phone
-          keyboard stays shut on a question that has nothing to type. ────── */}
-      {removingSkill ? (
-        <Sheet
-          title={`Remove ${removingSkill}?`}
-          onClose={() => setRemovingSkill(null)}
-          footer={
-            <SheetActions
-              cancelLabel="Cancel"
-              onCancel={() => setRemovingSkill(null)}
-              confirmLabel={saving ? "Removing…" : "Remove"}
-              confirmVariant="danger"
-              loading={saving}
-              onConfirm={() => {
-                if (saving || !removingSkill) return;
-                const skill = removingSkill;
-                void removeSkill(skill).then((ok) => {
-                  if (ok) setRemovingSkill(null);
-                });
-              }}
-            />
-          }
-        />
-      ) : null}
+          {form.skills.length > 0 ? (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Your skills">
+              {form.skills.map((skill) => (
+                <li key={skill}>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={`Remove ${skill}`}
+                    onClick={() => {
+                      if (saving) return;
+                      haptic("light");
+                      void removeSkill(skill);
+                    }}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-fill px-3.5 font-sans text-footnote leading-none font-semibold text-fg transition-colors hover:bg-danger/15 hover:text-danger-text disabled:opacity-60"
+                  >
+                    {skill}
+                    <span aria-hidden className="text-text-3">×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="min-w-0 flex-1">
+              <Input
+                aria-label="New skill"
+                value={skillDraft}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setSkillDraft(e.target.value)}
+                onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void addSkill();
+                  }
+                }}
+                placeholder="Add a skill — TypeScript"
+                disabled={full || saving}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={() => void addSkill()}
+              disabled={full || saving || !skillDraft.trim()}
+              className="h-14 w-full shrink-0 text-headline sm:w-auto sm:min-w-[160px]"
+            >
+              Add skill
+            </Button>
+          </div>
+
+          {errors.skills ? (
+            <Helper className="mt-3" tone="danger">
+              {errors.skills}
+            </Helper>
+          ) : full ? (
+            <Helper className="mt-3">
+              {"That's all"} {MAX_SKILLS} {"— remove one to make room for another."}
+            </Helper>
+          ) : null}
+        </section>
+
+        {/* ── Save ────────────────────────────────────────────────── */}
+        <div className="mt-10 border-t border-divider pt-7">
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            loading={saving}
+            disabled={saving}
+            className="h-14 w-full text-headline"
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </Button>
+        </div>
+      </form>
     </SettingsPage>
   );
 }
