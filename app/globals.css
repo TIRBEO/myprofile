@@ -2338,3 +2338,80 @@ body:has(.auth-dark) {
     height: 108px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Edit profile form — the accounts app's signup typography.
+
+   Hints, errors and ok notes share one size (16px medium) exactly as on
+   the accounts screens, so a note under a field reads the same in both
+   apps. Scoped to the edit-profile form only.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.ep-form .tb-label {
+  margin-bottom: 10px;
+}
+
+.ep-form .tb-label-row {
+  margin-bottom: 8px;
+}
+
+.ep-form .tb-hint,
+.ep-form .tb-error,
+.ep-form .tb-hint-ok {
+  margin-top: 8px;
+  font-size: var(--text-callout);
+  line-height: 1.3125rem;
+  font-weight: 500;
+}
+
+.ep-form .tb-hint {
+  color: var(--text-3);
+}
+
+.ep-form .tb-error {
+  color: var(--danger-text);
+}
+
+.ep-form .tb-hint-ok {
+  color: var(--success-text);
+}
+
+/* A refused field shows the accounts focus ring in systemRed. */
+.ep-form input[aria-invalid='true']:focus,
+.ep-form textarea[aria-invalid='true']:focus,
+.ep-form [aria-invalid='true']:focus-visible {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+/* Guide footer links — the app's global `a { color: inherit }` rule is
+   unlayered, so a utility class cannot paint them blue. */
+.guide-link {
+  color: var(--accent-text);
+  transition: color 150ms ease;
+}
+
+.guide-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* Empty banner colour by theme: charcoal black with white text on the dark
+   theme, a soft light plate with dark text on the light theme. */
+.ep-banner-plate {
+  background-color: var(--fill);
+  border-color: var(--border);
+}
+
+.ep-banner-text {
+  color: var(--fg);
+}
+
+:root[data-theme="dark"] .ep-banner-plate {
+  background-color: var(--field);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .ep-banner-text {
+  color: var(--fg);
+}

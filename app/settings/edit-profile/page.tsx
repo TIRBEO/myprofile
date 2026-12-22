@@ -1,13 +1,12 @@
 "use client";
-import { SfCamera, SfCheckmark, SfChevronDown, SfPencil, SfPhoto, SfPhotoBadgePlus } from '@tirbeo/design-tokens';
+import { SfCamera, SfCheckmark, SfChevronDown, SfPencil, SfPhotoBadgePlus } from '@tirbeo/design-tokens';
 
-import type { ChangeEvent, FormEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
   Field,
   Input,
-  Select,
   Textarea,
 } from "@/components/ig-ui";
 import {
@@ -15,6 +14,8 @@ import {
   SettingsPage,
 } from "@/components/settings-shell";
 import { RandomAvatar } from "@/components/random-avatar";
+import { AvatarEditor } from "@/components/avatar-editor";
+import { BannerEditor } from "@/components/banner-editor";
 import {
   DEFAULT_PROFILE,
   displayName,
@@ -43,16 +44,14 @@ const PHOTO_LIMIT = 5 * 1024 * 1024;
 /* Mirrors apps/accounts/src/lib/profile-fields.ts — kept identical by hand;
    apps/api/tests/work-fields.test.ts fails if the arrays drift. */
 const GENDERS = ["Female", "Male", "Non-binary", "Prefer not to say"];
-const PRONOUNS = ["Prefer not to say", "He/him", "She/her", "They/them"];
 const BIO_MAX = 2000;
 
-const REQUIRED = ["name", "username", "pronouns", "dob", "gender"] as const;
+const REQUIRED = ["name", "username", "dob", "gender"] as const;
 type ReqKey = (typeof REQUIRED)[number];
 
 const REQ_LABELS: Record<ReqKey, string> = {
   name: "Full name",
   username: "Username",
-  pronouns: "Pronouns",
   dob: "Date of birth",
   gender: "Gender",
 };
@@ -100,12 +99,6 @@ function hasEdits(draft: typeof EMPTY, form: Profile): boolean {
   return (Object.keys(EMPTY) as (keyof typeof EMPTY)[]).some((k) => draft[k] !== saved[k]);
 }
 
-const maxDob = () => {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - 13);
-  return d.toISOString().slice(0, 10);
-};
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -136,13 +129,18 @@ function daysFor(month: string, year: string): number {
   return new Date(2000, m + 1, 0).getDate();
 }
 
-/** The accounts app's three-part date dropdown: flush menu, ticking the choice. */
-function DobDropdown({
+/** Inline dropdown used by date of birth and gender: the same 48px hairline
+    plate as the accounts picker, a menu pinned to the trigger, and a tick on
+    the current choice. The menu opens below, flips above when there is no
+    room, stays inside the screen edges, and follows the page while scrolling. */
+function Dropdown({
   label,
   placeholder,
   options,
   value,
   align = "left",
+  abbreviate,
+  full,
   invalid,
   onSelect,
 }: {
@@ -150,19 +148,74 @@ function DobDropdown({
   placeholder: string;
   options: { value: string; label: string }[];
   value: string;
-  align?: "left" | "right";
+  align?: "left" | "center" | "right";
+  /** Month style: show the short name. */
+  abbreviate?: boolean;
+  /** The list takes the trigger's full width. */
+  full?: boolean;
   invalid?: boolean;
   onSelect: (next: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [float, setFloat] = useState<"down" | "up" | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
 
   const close = (refocus = true) => {
     setOpen(false);
+    setFloat(null);
     if (refocus) requestAnimationFrame(() => triggerRef.current?.focus());
   };
+
+  /* Keep the menu under its trigger, inside the viewport, and flip it up
+     when the space below is too small. */
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const list = listRef.current;
+      const gap = 8;
+      const edge = 8;
+      /* The list is wider than a small field (200px for the date cells) and
+         a touch narrower than the wide gender field (at most 260px). It sits
+         centred under its field and stays inside the screen edges. */
+      const menuWidth = Math.min(
+        window.innerWidth - edge * 2,
+        full ? Math.min(rect.width, 260) : 200,
+      );
+      if (list) list.style.width = `${menuWidth}px`;
+      const menuHeight = list?.offsetHeight || Math.min(options.length * 44 + 12, 264);
+      const below = window.innerHeight - rect.bottom - gap - edge;
+      const above = rect.top - gap - edge;
+      const up = below < Math.min(menuHeight, 220) && above > below;
+      const maxHeight = Math.max(132, Math.min(264, up ? above : below));
+      const centered = rect.left + rect.width / 2 - menuWidth / 2;
+      const left = Math.max(edge, Math.min(centered, window.innerWidth - menuWidth - edge));
+      if (list) {
+        list.style.top = up ? `${rect.top - gap - Math.min(menuHeight, maxHeight)}px` : `${rect.bottom + gap}px`;
+        list.style.left = `${left}px`;
+        list.style.maxHeight = `${maxHeight}px`;
+        list.style.minWidth = "0";
+      }
+      if (float !== (up ? "up" : "down")) setFloat(up ? "up" : "down");
+    };
+    place();
+    /* Any page scroll dismisses the menu; scrolling inside the list itself
+       does not. */
+    const onScroll = (e: Event) => {
+      if (listRef.current?.contains(e.target as Node)) return;
+      close(false);
+    };
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [open, full, align, options.length, float]);
 
   useEffect(() => {
     if (!open) return;
@@ -175,9 +228,14 @@ function DobDropdown({
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     requestAnimationFrame(() => {
-      const active = listRef.current?.querySelector('[aria-selected="true"]') as HTMLElement | null;
-      active?.scrollIntoView({ block: "center" });
-      active?.focus();
+      const list = listRef.current;
+      if (!list) return;
+      const active = list.querySelector('[aria-selected="true"]') as HTMLElement | null;
+      if (!active) return;
+      /* Scroll only the list itself, and focus without moving the page. */
+      const top = active.offsetTop - list.clientHeight / 2 + active.clientHeight / 2;
+      list.scrollTop = Math.max(0, top);
+      active.focus({ preventScroll: true });
     });
     return () => {
       document.removeEventListener("pointerdown", onDown);
@@ -187,8 +245,25 @@ function DobDropdown({
 
   const current = options.find((o) => o.value === value);
 
+  const move = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const items = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
+    );
+    if (!items.length) return;
+    e.preventDefault();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? items.length - 1
+          : (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items[next]?.focus({ preventScroll: true });
+  };
+
   return (
-    <div className="relative h-full" ref={rootRef}>
+    <div className="relative w-full" ref={rootRef}>
       <button
         type="button"
         ref={triggerRef}
@@ -204,27 +279,32 @@ function DobDropdown({
           }
         }}
         className={
-          "flex h-12 w-full items-center justify-between gap-2 rounded-xl border bg-transparent px-3.5 text-left text-subhead outline-none transition-colors hover:border-border-strong focus:border-border-strong " +
+          "flex w-full items-center justify-between gap-2 rounded-xl border bg-transparent text-left outline-none transition-colors hover:border-border-strong focus:border-border-strong " +
+          "h-14 px-3.5 text-callout " +
           (invalid ? "border-danger " : "border-border ") +
           (current ? "text-fg" : "text-text-3")
         }
       >
         <span className="min-w-0 truncate">
-          {current ? (label === "Birth month" ? current.label.slice(0, 3) : current.label) : placeholder}
+          {current ? (abbreviate ? current.label.slice(0, 3) : current.label) : placeholder}
         </span>
         <SfChevronDown
-          className={"pointer-events-none size-4 shrink-0 text-text-3 transition-transform " + (open ? "rotate-180 text-fg" : "")}
+          className={
+            "pointer-events-none shrink-0 text-text-3 transition-transform " +
+            (full ? "size-[18px] " : "size-4 ") +
+            (open ? "rotate-180 text-fg" : "")
+          }
         />
       </button>
       {open ? (
         <ul
-          className={
-            "absolute top-[calc(100%+8px)] z-30 max-h-[264px] min-w-[168px] overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-pop)] " +
-            (align === "right" ? "right-0 left-auto" : "left-0")
-          }
+          data-float={float ?? undefined}
+          style={float ? undefined : { visibility: "hidden" }}
+          className="fixed z-50 overflow-y-auto rounded-2xl border border-border bg-card p-1.5 shadow-[var(--shadow-pop)]"
           role="listbox"
           aria-label={label}
           ref={listRef}
+          onKeyDown={move}
         >
           {options.map((o) => {
             const selected = o.value === value;
@@ -244,8 +324,8 @@ function DobDropdown({
                     close(true);
                   }}
                 >
-                  <span>{o.label}</span>
-                  {selected ? <SfCheckmark className="size-[18px] shrink-0 text-fg" /> : null}
+                  <span className="min-w-0 truncate">{o.label}</span>
+                  {selected ? <SfCheckmark className="size-[18px] shrink-0 text-accent-text" /> : null}
                 </button>
               </li>
             );
@@ -297,25 +377,27 @@ function DobPicker({
       role="group"
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
-      className="grid grid-cols-3 gap-2.5 sm:gap-3.5"
+      className="grid grid-cols-[1.2fr_1fr_1.1fr] gap-3"
     >
-      <DobDropdown
+      <Dropdown
         label="Birth month"
         placeholder="Month"
         options={MONTHS.map((m, i) => ({ value: String(i), label: m }))}
         value={parts.month}
+        abbreviate
         invalid={invalid}
         onSelect={(v) => update({ ...parts, month: v })}
       />
-      <DobDropdown
+      <Dropdown
         label="Birth day"
         placeholder="Day"
         options={dayOptions}
         value={parts.day}
+        align="center"
         invalid={invalid}
         onSelect={(v) => update({ ...parts, day: v })}
       />
-      <DobDropdown
+      <Dropdown
         label="Birth year"
         placeholder="Year"
         options={YEARS.map((y) => ({ value: y, label: y }))}
@@ -337,6 +419,7 @@ export default function EditProfilePage() {
   const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<UsernameCheck>("idle");
+  const [pending, setPending] = useState<{ kind: "photo" | "banner"; src: string } | null>(null);
 
   const toast = useToast();
   const photoRef = useRef<HTMLInputElement>(null);
@@ -365,12 +448,12 @@ export default function EditProfilePage() {
     };
   }, [draft.username, form.username]);
 
-  /* Bio grows with its paragraphs up to 300px, then scrolls. */
+  /* Bio grows with its paragraphs up to 240px, then scrolls. */
   useEffect(() => {
     const el = bioRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 300)}px`;
+    el.style.height = `${Math.max(132, Math.min(el.scrollHeight, 240))}px`;
   }, [draft.bio, loaded]);
 
   /* The server is the store; the cache paints first. A sync never overwrites
@@ -395,7 +478,6 @@ export default function EditProfilePage() {
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const load = () => {
@@ -507,7 +589,7 @@ export default function EditProfilePage() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => set(key, String(reader.result));
+    reader.onload = () => setPending({ kind: key, src: String(reader.result) });
     reader.readAsDataURL(file);
   }
 
@@ -519,38 +601,39 @@ export default function EditProfilePage() {
     err("username") ?? (usernameBad ? USERNAME_NOTES[usernameStatus] : undefined);
   const usernameHint = usernameError
     ? undefined
-    : usernameStatus !== "idle"
-      ? USERNAME_NOTES[usernameStatus]
-      : "3–30 characters: letters, numbers, hyphens or underscores.";
+    : usernameStatus === "available"
+      ? <span className="tb-hint-ok">{USERNAME_NOTES.available}</span>
+      : usernameStatus !== "idle"
+        ? USERNAME_NOTES[usernameStatus]
+        : "3–30 characters: letters, numbers, hyphens or underscores.";
 
   const req = <span className="text-danger">*</span>;
 
   return (
     <SettingsPage title="Edit profile" wide>
-      <form onSubmit={(e) => void save(e)} noValidate className="border-0 bg-transparent">
-        {/* Wide banner hero for desktop */}
+      <form onSubmit={(e) => void save(e)} noValidate className="ep-form border-0 bg-transparent">
+        {/* Wide banner hero */}
         <section className="relative border-0 bg-transparent">
           <button
             type="button"
             onClick={() => bannerRef.current?.click()}
             aria-label="Change banner"
-            className="relative block h-64 w-full cursor-pointer overflow-hidden rounded-3xl bg-surface-2 transition-opacity hover:opacity-95"
+            className="ep-banner-plate relative block h-52 w-full cursor-pointer overflow-hidden rounded-2xl border transition-opacity hover:opacity-95 sm:h-64"
           >
             {draft.banner ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={draft.banner} alt="" className="size-full object-cover" />
-                <span className="absolute right-5 bottom-5 inline-flex items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-subhead font-medium text-white backdrop-blur-sm">
+                <span className="absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3.5 py-2 text-footnote font-semibold text-white backdrop-blur-md">
                   <SfPhotoBadgePlus className="size-4" />
                   Change banner
                 </span>
               </>
             ) : (
-              <span className="flex size-full flex-col items-center justify-center gap-3 text-footnote font-medium text-muted">
-                <span className="grid size-14 place-items-center rounded-full bg-fill">
-                  <SfPhotoBadgePlus className="size-6" />
+              <span className="flex size-full items-center justify-center px-4 text-center">
+                <span className="ep-banner-text text-body font-semibold tracking-[-0.01em]">
+                  Add a banner
                 </span>
-                <span className="text-subhead">Add a banner</span>
               </span>
             )}
           </button>
@@ -560,7 +643,7 @@ export default function EditProfilePage() {
               type="button"
               onClick={() => photoRef.current?.click()}
               aria-label="Change profile photo"
-              className="relative size-32 shrink-0 cursor-pointer overflow-hidden rounded-full bg-surface-2 ring-4 ring-bg transition-transform active:scale-95 sm:size-40"
+              className="group relative size-32 shrink-0 cursor-pointer overflow-hidden rounded-full bg-surface-2 ring-4 ring-bg transition-transform active:scale-95 sm:size-40"
             >
               {draft.photo && brokenPhoto !== draft.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -573,7 +656,7 @@ export default function EditProfilePage() {
               ) : (
                 <RandomAvatar seed={username} className="size-full" />
               )}
-              <span className="pointer-events-none absolute right-1.5 bottom-1.5 grid size-9 place-items-center rounded-full bg-surface-2 text-fg">
+              <span className="pointer-events-none absolute top-1 right-1 grid size-9 place-items-center rounded-full border border-border bg-card text-fg shadow-[var(--shadow-ambient)] ring-2 ring-bg transition-transform group-hover:scale-105">
                 <SfPencil className="size-4" />
               </span>
             </button>
@@ -591,6 +674,7 @@ export default function EditProfilePage() {
                 variant="secondary"
                 icon={<SfCamera className="size-4" />}
                 onClick={() => photoRef.current?.click()}
+                className="h-14"
               >
                 Photo
               </Button>
@@ -599,6 +683,7 @@ export default function EditProfilePage() {
                 variant="secondary"
                 icon={<SfPhotoBadgePlus className="size-4" />}
                 onClick={() => bannerRef.current?.click()}
+                className="h-14"
               >
                 Banner
               </Button>
@@ -610,21 +695,23 @@ export default function EditProfilePage() {
           <h2 className="text-title1 font-semibold tracking-[-0.02em] text-fg">
             Profile details
           </h2>
-          <p className="mt-1.5 text-subhead leading-[1.5] text-muted">
+          <p className="mt-1.5 max-w-[62ch] text-callout leading-[1.5] text-text-3">
             Changes here show on your public profile.
           </p>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Field padded={false} label={<>Full name {req}</>} error={err("name") || undefined}>
-            <Input
-              value={draft.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder="Your name"
-              autoComplete="name"
-              invalid={!!err("name")}
-            />
-          </Field>
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 [&>*]:min-w-0">
+          <div className="sm:col-span-2">
+            <Field padded={false} label={<>Full name {req}</>} error={err("name") || undefined}>
+              <Input
+                value={draft.name}
+                onChange={(e) => set("name", e.target.value)}
+                placeholder="Your name"
+                autoComplete="name"
+                invalid={!!err("name")}
+              />
+            </Field>
+          </div>
 
           <Field
             padded={false}
@@ -642,38 +729,29 @@ export default function EditProfilePage() {
             />
           </Field>
 
-          <Field
-            padded={false}
-            label={<>Pronouns {req}</>}
-            error={err("pronouns") || undefined}
-          >
-            <Select
-              options={["Select pronouns", ...PRONOUNS]}
-              value={draft.pronouns || "Select pronouns"}
-              onChange={(e) =>
-                set("pronouns", e.target.value === "Select pronouns" ? "" : e.target.value)
-              }
-              className={err("pronouns") ? "!border-danger" : undefined}
+          <div className="min-w-0">
+            <div className="tb-label-row">
+              <span className="tb-label">Gender {req}</span>
+            </div>
+            <Dropdown
+              label="Gender"
+              placeholder="Select gender"
+              options={GENDERS.map((g) => ({ value: g, label: g }))}
+              value={draft.gender}
+              full
+              invalid={!!err("gender")}
+              onSelect={(v) => set("gender", v)}
             />
-          </Field>
+            {err("gender") ? (
+              <p role="alert" className="tb-hint tb-error">
+                {err("gender")}
+              </p>
+            ) : (
+              <p className="tb-hint">This won't be part of your public profile.</p>
+            )}
+          </div>
 
-          <Field
-            padded={false}
-            label={<>Gender {req}</>}
-            error={err("gender") || undefined}
-            hint={!err("gender") ? "This won't be part of your public profile." : undefined}
-          >
-            <Select
-              options={["Select gender", ...GENDERS]}
-              value={draft.gender || "Select gender"}
-              onChange={(e) =>
-                set("gender", e.target.value === "Select gender" ? "" : e.target.value)
-              }
-              className={err("gender") ? "!border-danger" : undefined}
-            />
-          </Field>
-
-          <div className="lg:col-span-2">
+          <div className="sm:col-span-2">
             <span className="tb-label">Date of birth {req}</span>
             <DobPicker
               value={draft.dob}
@@ -689,7 +767,7 @@ export default function EditProfilePage() {
             )}
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="sm:col-span-2">
             <Field
               padded={false}
               label="Bio"
@@ -704,38 +782,57 @@ export default function EditProfilePage() {
                 ref={bioRef}
                 value={draft.bio}
                 maxLength={BIO_MAX}
-                rows={5}
+                rows={4}
                 placeholder="Who you are, in your own words. Line breaks are kept."
                 onChange={(e) => set("bio", e.target.value)}
-                className="min-h-[200px]"
+                className="min-h-[132px] px-3.5 py-3.5"
               />
             </Field>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-[62ch] text-footnote leading-[1.6] text-muted">
-            Your name, username, photo, bio and profile details are visible to everyone on Tirbeo.
-          </p>
+        <div className="mt-10 border-t border-divider pt-7">
           <Button
             type="submit"
             variant="primary"
             size="lg"
             loading={saving}
             disabled={saving}
-            className="h-14 w-full text-headline sm:w-auto sm:min-w-[260px]"
+            className="mt-6 h-14 w-full text-headline"
           >
             {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>
 
-        {/* Off-screen file inputs */}
+        {pending?.kind === "photo" ? (
+          <AvatarEditor
+            src={pending.src}
+            onCancel={() => setPending(null)}
+            onApply={(url) => {
+              set("photo", url);
+              setBrokenPhoto(null);
+              setPending(null);
+            }}
+          />
+        ) : null}
+        {pending?.kind === "banner" ? (
+          <BannerEditor
+            src={pending.src}
+            onCancel={() => setPending(null)}
+            onApply={(url) => {
+              set("banner", url);
+              setPending(null);
+            }}
+          />
+        ) : null}
+
+        {/* Hidden file inputs — the buttons above open them */}
         <input
           ref={photoRef}
           type="file"
           accept="image/*"
           aria-label="Choose a new profile photo"
-          className="sr-only"
+          className="hidden"
           onChange={(e) => pickImage("photo", e)}
         />
         <input
@@ -743,7 +840,7 @@ export default function EditProfilePage() {
           type="file"
           accept="image/*"
           aria-label="Choose a new banner image"
-          className="sr-only"
+          className="hidden"
           onChange={(e) => pickImage("banner", e)}
         />
       </form>

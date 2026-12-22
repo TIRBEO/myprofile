@@ -176,26 +176,27 @@ function Guides({ pathname }: { pathname: string }) {
   const guides = guidesFor(pathname);
   if (!guides.length) return null;
   return (
-    <nav aria-label="Guides about this page" className="mt-12">
-      <p className="label mb-3 px-1">{t("Read about this page")}</p>
-      {/* Rows, not chips: a guide is a page you go to, and the app already has
-          one look for that. Chips made three real links read as three tags. */}
-      <Group>
-        {guides.map((guide) => (
-          <Link
-            key={guide.slug}
-            href={`/settings/help/${guide.slug}`}
-            onClick={() => haptic("light")}
-            className={cn(ROW, LIVE, "group")}
-          >
-            <span className="min-w-0 flex-1 text-subhead font-medium">{guide.label}</span>
-            <ChevronRight
-              className="size-[17px] shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={2.2}
-            />
-          </Link>
+    <nav
+      aria-label="Guides about this page"
+      className="mt-12 border-t border-divider pt-6"
+    >
+      {/* A footer line, not a section: label and links sit on one line, the
+          links in the accent colour like every other text action. */}
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-body font-semibold leading-[1.375rem] tracking-[-0.015em] text-fg">
+        <span>{t("Read about this page")}:</span>
+        {guides.map((guide, i) => (
+          <span key={guide.slug} className="inline-flex items-baseline gap-2">
+            {i > 0 ? <span aria-hidden className="text-fg">·</span> : null}
+            <Link
+              href={`/settings/help/${guide.slug}`}
+              onClick={() => haptic("light")}
+              className="guide-link font-normal underline-offset-4"
+            >
+              {guide.label}
+            </Link>
+          </span>
         ))}
-      </Group>
+      </p>
     </nav>
   );
 }
